@@ -24,7 +24,7 @@ The section numbers are kept so older notes still refer to the same work.
 | Default-mode targets | 1,404 (6.0%) |
 | Answers under 100 characters | 25 |
 | Assistant chatter / filler openers | 17 / 5 |
-| Markdown leakage / typographic punctuation | 15 / 0 |
+| Markdown leakage / typographic punctuation | 5 / 0 |
 
 ## 1. Fabricated specifics — **done 15 Nov 2026**, 0 remaining
 
@@ -79,8 +79,12 @@ day first, taking the file 23,925 → **23,535**; cells stayed 138/138 and the s
 Two side effects to keep: **four more subjects fell under 20 questions** (C++ 19 → 12, Career
 Goals 43 → 19, LLM Fine-Tuning 31 → 10, Leadership & Teamwork 35 → 12, so the thin set is six
 subjects / 82 rows), and **10 of the rewrites came back with fenced code** for coding
-questions. `validate()` now rejects a code fence, so that cannot recur, but those 10 rows still
-need a prose rewrite. `clean_answers.py` ran after the apply (typography 222 → 0). The
+questions. `validate()` now rejects a code fence, so that cannot recur, and those 10 rows were rewritten to
+prose the same day: 10 calls, 2 retries for answers that stopped mid-sentence and 4 for answers
+that kept inline code spans. Note for the prompt: "no markdown" in the system prompt does not
+stop a coding question producing code spans - the working instruction names backticks and object
+literals explicitly ("never use backticks, never write an object literal, name the option in
+words"). Answer-only edits kept the index: no rebuild was needed. `clean_answers.py` ran after the apply (typography 222 → 0). The
 `--only-duplicated` pool is still 967 rows; resume with `--out answers_duplicated4.csv --resume`.
 
 **1 Dec, the pass is not idempotent:** re-running `python dedupe_answers.py` straight after the
