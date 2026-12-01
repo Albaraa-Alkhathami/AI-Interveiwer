@@ -14,7 +14,7 @@ The section numbers are kept so older notes still refer to the same work.
 
 | Metric | Value |
 |---|---:|
-| Rows | 23,535 |
+| Rows | 23,513 |
 | Subjects | 46 |
 | Coverage | 138/138 cells (Easy/Medium/Hard) |
 | Subjects under 20 questions | 6 (LLM Fine-Tuning 10, C++ 12, General Computer Science 12, Leadership & Teamwork 12, Version Control 17, Career Goals & Motivation 19) |
@@ -75,7 +75,8 @@ python regenerate_answers.py --only-template --resume --workers 2 --max-requests
 per-minute 429s that used up their retries; no per-day cap was reached. Shared answers
 1,076 → **831** (136 texts), under-100-character answers 73 → 25, numeric personal claims
 7 → 2, chatter 26 → 17, filler openers 9 → 5. The 390-row question pass was applied the same
-day first, taking the file 23,925 → **23,535**; cells stayed 138/138 and the smallest cell 1.
+day first, taking the file 23,925 → 23,535, and further question passes removed 13, 7 and 2 more
+rows the same day → **23,513**; cells stayed 138/138 and the smallest cell 1.
 Two side effects to keep: **four more subjects fell under 20 questions** (C++ 19 → 12, Career
 Goals 43 → 19, LLM Fine-Tuning 31 → 10, Leadership & Teamwork 35 → 12, so the thin set is six
 subjects / 82 rows), and **10 of the rewrites came back with fenced code** for coding
@@ -87,12 +88,16 @@ literals explicitly ("never use backticks, never write an object literal, name t
 words"). Answer-only edits kept the index: no rebuild was needed. `clean_answers.py` ran after the apply (typography 222 → 0). The
 `--only-duplicated` pool is still 967 rows; resume with `--out answers_duplicated4.csv --resume`.
 
-**1 Dec, the pass is not idempotent:** re-running `python dedupe_answers.py` straight after the
-apply reports **13 further deletable rows** ("Can you tell me is your research peer-reviewed?"
-vs "Could you tell me is your research peer-reviewed?"). Deleting a representative changes which
-row the star rule compares against, so new pairs clear 0.98 that were protected a run earlier.
-Run it twice to converge - the second pass is cheap and needs no new measurement. Those 13 rows
-are still in the file as of this entry.
+**1 Dec, the question pass converges only by re-running it:** deleting a representative changes
+which row the star rule compares against, so new pairs clear 0.98 that the previous run protected
+("Can you tell me…" vs "Could you tell me…", and the TameMini-GS paraphrases in 3D Gaussian
+Splatting). Straight after the 390-row apply it reported **13** further rows, then 7, then 2, then
+**0** on the fourth pass; the file went 23,535 → **23,513** with cells at 138/138 and the smallest
+cell 1. Each non-zero pass has to be applied before the next can see the change, and every apply
+invalidates the embedding index: `dedupe_answers.py` loads question vectors through
+`search_app.build_index`, so a check pass after an apply pays a ~25-minute rebuild of 23.5k
+questions. Budget a few passes and stop only when one reports 0 rows. The pass that reported 0
+also wrote the 23,513 x 384 embeddings, so no separate `--rebuild` was needed.
 
 **16 Nov 2026, first attempt:** the daily cap was already spent. 200 requests returned 4 ok and
 196 `429 ... tokens per day`, and the run stopped cleanly. Nothing was applied, so the dataset is
