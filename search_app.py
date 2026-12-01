@@ -259,6 +259,8 @@ def main() -> None:
             sys.exit(f"FATAL: unknown subject {args.subject!r} (exact match required); {hint}")
 
     vectors = build_index(rows, rebuild=args.rebuild)
+    if args.rebuild and not (args.query or args.interactive):
+        return
     embedder = Embedder()
 
     if args.interactive:
@@ -276,7 +278,7 @@ def main() -> None:
         return
 
     if not args.query:
-        ap.error("provide --query, --interactive or --validate")
+        ap.error("provide --query, --interactive, --validate or --rebuild")
 
     show(args.query, search(rows, vectors, embedder, args.query, args.k, args.subject, args.difficulty),
          args.subject, args.difficulty)

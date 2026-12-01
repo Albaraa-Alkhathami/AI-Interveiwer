@@ -88,6 +88,22 @@ def test_unknown_difficulty_is_rejected():
     assert out.returncode != 0, "an invalid difficulty must fail, not silently return nothing"
 
 
+def test_rebuild_alone_finishes_without_loading_the_embedder(monkeypatch):
+    """`--rebuild` rebuilt the index and then exited 2 asking for a query."""
+    import search_app as sa
+
+    monkeypatch.setattr(sa, "load_dataset", lambda: ([], {}))
+    monkeypatch.setattr(sa, "print_report", lambda report: None)
+    monkeypatch.setattr(sa, "build_index", lambda rows, rebuild=False: None)
+
+    def refuse(self):
+        raise AssertionError("--rebuild alone must not load the embedder")
+
+    monkeypatch.setattr(sa.Embedder, "__init__", refuse)
+    monkeypatch.setattr(sys, "argv", ["search_app.py", "--rebuild"])
+    sa.main()  # a SystemExit here is the bug this pins
+
+
 def test_difficulty_filter_returns_only_that_level():
     out = subprocess.run(
         [sys.executable, "search_app.py", "-q", "memory management and pointers", "-d", "Hard", "-k", "5"],

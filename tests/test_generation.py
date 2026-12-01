@@ -165,6 +165,10 @@ class TestValidate:
             ra.validate(GOOD_ANSWER + " A good answer should address the requirements.", set()) or ""
         )
 
+    def test_rejects_a_fenced_code_block(self):
+        """The contract is plain prose; a snippet answers a coding question in the wrong format."""
+        assert ra.validate("```py\nprint(1)\n```", set()) == "contains a code fence"
+
     def test_rejects_duplicate_of_another_generated_answer(self):
         assert ra.validate(GOOD_ANSWER, {ra.norm(GOOD_ANSWER)}) == (
             "duplicate of another generated answer"

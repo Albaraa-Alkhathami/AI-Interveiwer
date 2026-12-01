@@ -117,6 +117,10 @@ def pick_targets(rows: list[dict], only_template: bool = False,
 def validate(answer: str, seen: set[str]) -> str | None:
     """Return a rejection reason, or None if the answer is acceptable."""
     a = (answer or "").strip()
+    if "```" in a:
+        # A coding question invites a snippet, but the contract is plain prose: 10 of the
+        # 226 rewrites on 1 Dec came back fenced and had to be targeted again.
+        return "contains a code fence"
     if len(a) < 300:
         return "too short"
     if len(a) > 2500:
