@@ -163,7 +163,7 @@ The answers are machine-generated and were not fact-checked.
   Machine Translation (Gwen) 84 -> 26, Behavioral & Career 636 -> 600, Java 472 -> 442. Cells
   stay 138/138 and the smallest cell stays at 1 row. The earlier 457 figure counted the chained
   groups and so overstates; run `python dedupe_answers.py` for the current numbers, or
-  `--basis answer` for the answer-body lens.
+  `--lens answer` for every answer-body scope (body duplicates are counted separately).
 - **21,145 answers (88.3%) open with a sentence that appears verbatim in another answer.**
   There are about six stock openings, each covering roughly 2,500 rows ("Before choosing a
   direction I would make the trade-off explicit..."). The bodies after them differ - the

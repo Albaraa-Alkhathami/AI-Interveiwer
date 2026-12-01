@@ -2,11 +2,12 @@
 
 Two lenses, because they find different defects:
 
-    question  (default) rows whose questions match at 0.98 are the same question asked twice.
-              Deleting one costs nothing: the question survives in the representative.
-    answer    rows whose stripped answer bodies match at 0.98. This mostly finds different
-              questions sharing one stock body, so deletion is scoped (see --scope) and the
-              default only deletes when the question matches too.
+    question    (default) rows whose questions match at 0.98 are the same question asked twice.
+                Deleting one costs nothing: the question survives in the representative.
+    answer-*    rows whose stripped answer bodies match at 0.98. This mostly finds different
+                questions sharing one stock body, so the lens also fixes what may be deleted:
+                `answer-question` only deletes when the question matches too, `answer-subject`
+                only within one subject, `answer` deletes anything in the cluster.
 
 Templated answers are never chosen as the representative of a question cluster but are still
 eligible for deletion when their question duplicates another row: the question survives either
@@ -15,9 +16,10 @@ the last row of a cell is never removed.
 
 Dry run by default; --apply writes the CSV (with a one-off backup).
 
-    python dedupe_answers.py                      # question basis, report only
-    python dedupe_answers.py --basis answer       # the answer-body lens, all scopes shown
-    python dedupe_answers.py --apply              # remove the question-basis duplicates
+    python dedupe_answers.py                        # question lens, report only
+    python dedupe_answers.py --lens answer          # the answer-body lens, every scope counted
+    python dedupe_answers.py --lens answer-subject  # body duplicates inside one subject
+    python dedupe_answers.py --apply                # remove the question-lens duplicates
 """
 
 from __future__ import annotations
@@ -40,10 +42,23 @@ import cluster_duplicates as cd  # noqa: E402
 COLS = ["prompt", "question", "answer", "subject", "difficulty", "data_flag"]
 MIN_CELL = 1  # never leave a subject x difficulty cell empty
 
+# The answer-body lenses, and the deletion scope each one grants.
+ANSWER_SCOPES = {"answer-question": "question", "answer-subject": "subject", "answer": "answer"}
 
-def _cell_guard(rows: list[dict], cell: Counter, index: int,
+
+def cell_counts(rows: list[dict], skip: set[int] | None = None) -> Counter:
+    skip = skip or set()
+    return Counter((r["subject"], r["difficulty"])
+                   for i, r in enumerate(rows) if i not in skip)
+
+
+def _cell_guard(cell: Counter, rows: list[dict], index: int,
                 protected: list[tuple[int, str]]) -> bool:
-    """True when the row may go: its cell keeps at least MIN_CELL rows without it."""
+    """True when the row may go: its cell keeps at least MIN_CELL rows without it.
+
+    The single expression of the coverage constraint; every candidate of every lens goes
+    through it, and it spends the cell's allowance as it goes.
+    """
     key = (rows[index]["subject"], rows[index]["difficulty"])
     if cell[key] <= MIN_CELL:
         protected.append((index, f"last row in {key[0]} / {key[1]}"))
@@ -52,33 +67,50 @@ def _cell_guard(rows: list[dict], cell: Counter, index: int,
     return True
 
 
+def _question_close(qvectors: np.ndarray | None, index: int, kept: int,
+                    threshold: float) -> tuple[bool, str]:
+    """The star rule: a row stands in for `kept` only when its own question is that close.
+
+    Union-find groups chain (A~B~C with A and C unrelated), and on this dataset that turned 29
+    different TameMini-GS questions into one cluster whose worst pair scored 0.954 - deleting on
+    the group alone removes questions rather than duplicates. Both lenses call this, so a row is
+    judged against the row that will actually be kept, never against a neighbour.
+    """
+    if qvectors is None:
+        return False, "question vectors unavailable"
+    similarity = float(qvectors[index] @ qvectors[kept])
+    if similarity < threshold:
+        return False, f"too far from the kept row: a different question (cos {similarity:.2f})"
+    return True, ""
+
+
+def _question_rank(index: int, specific: set[int], bodies: list[str]) -> tuple[int, int, int]:
+    """A specific answer first, then the longest, then dataset order."""
+    return (-int(index in specific), -len(bodies[index]), index)
+
+
+def _body_rank(j: int, bodies: list[str], keep: list[int]) -> tuple[int, int]:
+    """The longest specific body, ties to dataset order."""
+    return (-len(bodies[j]), keep[j])
+
+
 def plan_question_removals(rows: list[dict], groups: list[list[int]],
                            specific: set[int], bodies: list[str],
                            qvectors: np.ndarray | None = None,
                            threshold: float = 0.98) -> tuple[list[int], list[tuple[int, str]]]:
-    """One row per question cluster: prefer a specific answer, then the longest one.
-
-    A row is deleted only when it is within `threshold` of the row that will be kept. Union-find
-    groups chain (A~B~C with A and C unrelated), and on this dataset that turned 29 different
-    TameMini-GS questions into one cluster whose worst pair scored 0.954 - deleting on that basis
-    removes questions rather than duplicates.
-    """
-    def rank(index: int) -> tuple[int, int, int]:
-        return (-int(index in specific), -len(bodies[index]), index)
-
-    cell = Counter((r["subject"], r["difficulty"]) for r in rows)
+    """One row per question cluster: prefer a specific answer, then the longest one."""
+    cell = cell_counts(rows)
     removed: list[int] = []
     protected: list[tuple[int, str]] = []
     for group in sorted(groups, key=len, reverse=True):
-        ordered = sorted(group, key=rank)
+        ordered = sorted(group, key=lambda i: _question_rank(i, specific, bodies))
         kept = ordered[0]
         for index in ordered[1:]:
-            if qvectors is not None:
-                similarity = float(qvectors[index] @ qvectors[kept])
-                if similarity < threshold:
-                    protected.append((index, f"too far from the kept row (cos {similarity:.2f})"))
-                    continue
-            if _cell_guard(rows, cell, index, protected):
+            close, reason = _question_close(qvectors, index, kept, threshold)
+            if not close:
+                protected.append((index, reason))
+                continue
+            if _cell_guard(cell, rows, index, protected):
                 removed.append(index)
     return removed, protected
 
@@ -93,11 +125,11 @@ def plan_answer_removals(rows: list[dict], groups: list[list[int]], keep: list[i
     """
     if scope not in ("question", "subject", "answer"):
         raise ValueError(f"unknown scope {scope!r}")
-    cell = Counter((r["subject"], r["difficulty"]) for r in rows)
+    cell = cell_counts(rows)
     removed: list[int] = []
     protected: list[tuple[int, str]] = []
     for group in sorted(groups, key=len, reverse=True):
-        ordered = sorted(group, key=lambda j: (-len(bodies[j]), keep[j]))
+        ordered = sorted(group, key=lambda j: _body_rank(j, bodies, keep))
         representative = keep[ordered[0]]
         for j in ordered[1:]:
             index = keep[j]
@@ -106,22 +138,31 @@ def plan_answer_removals(rows: list[dict], groups: list[list[int]], keep: list[i
                 protected.append((index, "different subject from its representative"))
                 continue
             if scope == "question":
-                if qvectors is None:
-                    protected.append((index, "question vectors unavailable"))
+                close, reason = _question_close(qvectors, index, representative, qthreshold)
+                if not close:
+                    protected.append((index, reason))
                     continue
-                similarity = float(qvectors[index] @ qvectors[representative])
-                if similarity < qthreshold:
-                    protected.append((index, f"different question (cos {similarity:.2f})"))
-                    continue
-            if _cell_guard(rows, cell, index, protected):
+            if _cell_guard(cell, rows, index, protected):
                 removed.append(index)
     return removed, protected
 
 
-def cell_counts(rows: list[dict], skip: set[int] | None = None) -> Counter:
-    skip = skip or set()
-    return Counter((r["subject"], r["difficulty"])
-                   for i, r in enumerate(rows) if i not in skip)
+def _example_removals(groups: list[list[int]], rank, to_row, removed: list[int],
+                      per_group: int = 3, max_groups: int = 5) -> list[tuple[int, int]]:
+    """(drop, keep) pairs the planner actually drops, ranked the way it ranks them.
+
+    Only rows in `removed` appear: a row the star rule or the cell guard protects is still a
+    member of a group, and printing it as a removal would misdescribe the pass.
+    """
+    dropped = set(removed)
+    pairs: list[tuple[int, int]] = []
+    for group in sorted(groups, key=len, reverse=True):
+        if len(pairs) >= per_group * max_groups:
+            break
+        ordered = sorted(group, key=rank)
+        pairs.extend((to_row(i), to_row(ordered[0])) for i in ordered[1:1 + per_group]
+                     if to_row(i) in dropped)
+    return pairs
 
 
 def report(rows: list[dict], groups: list[list[int]], label: str,
@@ -193,10 +234,9 @@ def apply_removals(rows: list[dict], removed: list[int]) -> Path:
 def main() -> int:
     ap = argparse.ArgumentParser(description="Remove duplicate rows, keep one per cluster")
     ap.add_argument("--apply", action="store_true", help="write the CSV (dry run otherwise)")
-    ap.add_argument("--basis", choices=["question", "answer"], default="question",
-                    help="what makes two rows duplicates (default question)")
-    ap.add_argument("--scope", choices=["question", "subject", "answer"], default="question",
-                    help="answer basis only: what may be deleted")
+    ap.add_argument("--lens", choices=["question", *ANSWER_SCOPES], default="question",
+                    help="what makes two rows duplicates, and for the answer lenses what "
+                         "may be deleted (default question)")
     ap.add_argument("--threshold", type=float, default=0.98,
                     help="cosine similarity that makes two items duplicates")
     ap.add_argument("--slot-min-count", type=int, default=25,
@@ -218,18 +258,17 @@ def main() -> int:
                                                args.slot_min_count,
                                                [r["subject"] for r in rows])
     keep = info["keep"]
-    specific = set(keep)
     print(f"rows: {len(rows):,} | fully templated (never the representative): "
           f"{info['rows_fully_templated']:,}")
 
-    if args.basis == "question":
+    scope = ANSWER_SCOPES.get(args.lens)
+    if scope is None:
+        specific = set(keep)
         groups = cd.pair_clusters(qvectors, args.threshold)
         removed, protected = plan_question_removals(rows, groups, specific, bodies,
                                                     qvectors, args.threshold)
-        examples = []
-        for group in sorted(groups, key=len, reverse=True):
-            ordered = sorted(group, key=lambda i: (-int(i in specific), -len(bodies[i]), i))
-            examples.extend((i, ordered[0]) for i in ordered[1:4])
+        examples = _example_removals(groups, lambda i: _question_rank(i, specific, bodies),
+                                     lambda i: i, removed)
         report(rows, groups, "question clusters", removed, protected, examples, args.show)
     else:
         body_vectors, source = cd.body_vectors(
@@ -238,28 +277,25 @@ def main() -> int:
         print(f"body vectors: {source} for {len(keep):,} specific answers")
         groups = cd.pair_clusters(body_vectors, args.threshold)
 
-        counts = {}
-        for scope in ("question", "subject", "answer"):
-            counts[scope] = len(plan_answer_removals(rows, groups, keep, bodies, scope,
-                                                     qvectors, args.threshold)[0])
+        counts = {each: len(plan_answer_removals(rows, groups, keep, bodies, each,
+                                                 qvectors, args.threshold)[0])
+                  for each in ("question", "subject", "answer")}
         print("\nwhat each answer-basis scope would remove:")
-        for scope, count in counts.items():
-            print(f"  {scope:<8} {count:5,} rows")
+        for each, count in counts.items():
+            print(f"  {each:<8} {count:5,} rows")
         print()
 
-        removed, protected = plan_answer_removals(rows, groups, keep, bodies, args.scope,
+        removed, protected = plan_answer_removals(rows, groups, keep, bodies, scope,
                                                   qvectors, args.threshold)
-        position = {index: j for j, index in enumerate(keep)}
-        examples = [(keep[j], keep[sorted(g, key=lambda x: (-len(bodies[x]), keep[x]))[0]])
-                    for g in sorted(groups, key=len, reverse=True)[:5]
-                    for j in g[1:2]]
-        report(rows, groups, f"answer clusters (scope {args.scope})",
+        examples = _example_removals(groups, lambda j: _body_rank(j, bodies, keep),
+                                     keep.__getitem__, removed)
+        report(rows, groups, f"answer clusters (scope {scope})",
                removed, protected, examples, args.show)
 
     if args.apply:
         apply_removals(rows, removed)
     else:
-        print(f"\ndry run: nothing written (use --apply --basis {args.basis} to remove "
+        print(f"\ndry run: nothing written (use --apply --lens {args.lens} to remove "
               f"these {len(removed):,} rows)")
     return 0
 
