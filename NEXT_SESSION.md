@@ -1,6 +1,6 @@
 # Next session — priority order
 
-Updated 15 Nov 2026. **Improving existing rows comes before generating new ones**, so the
+Updated 1 Dec 2026. **Improving existing rows comes before generating new ones**, so the
 remaining daily token budget is spent in this order and generation only gets the leftovers.
 
 Before spending anything: `python audit_dataset.py combined_dataset.csv` gives the current
@@ -10,21 +10,21 @@ defect counts in one pass (it exits non-zero while invented specifics remain).
 A shared answer misleads the reader by answering the wrong question; boilerplate merely bores.
 The section numbers are kept so older notes still refer to the same work.
 
-## Where the dataset stands (measured 15 Nov 2026)
+## Where the dataset stands (measured 1 December 2026)
 
 | Metric | Value |
 |---|---:|
-| Rows | 23,954 |
+| Rows | 23,535 |
 | Subjects | 46 |
 | Coverage | 138/138 cells (Easy/Medium/Hard) |
-| Subjects under 20 questions | 2 (General Computer Science 12, Version Control 17) |
+| Subjects under 20 questions | 6 (LLM Fine-Tuning 10, C++ 12, General Computer Science 12, Leadership & Teamwork 12, Version Control 17, Career Goals & Motivation 19) |
 | Invented specifics (metrics / companies) | **0** (was 85) |
-| Boilerplate answers | 799 (was 1,058) |
-| Duplicated answer texts | 167 distinct texts across 1,086 extra rows; 1,253 rewrite targets |
-| Default-mode targets | 2,015 (8.4%) |
-| Answers under 100 characters | 74 |
-| Assistant chatter / filler openers | 32 / 12 |
-| Markdown leakage / typographic punctuation | 3 / 0 |
+| Boilerplate answers | 789 (was 1,058) |
+| Duplicated answer texts | 136 distinct texts across 831 extra rows; 967 rewrite targets |
+| Default-mode targets | 1,404 (6.0%) |
+| Answers under 100 characters | 25 |
+| Assistant chatter / filler openers | 17 / 5 |
+| Markdown leakage / typographic punctuation | 15 / 0 |
 
 ## 1. Fabricated specifics — **done 15 Nov 2026**, 0 remaining
 
@@ -69,7 +69,26 @@ boilerplate plus duplicated answers:
 python regenerate_answers.py --only-template --resume --workers 2 --max-requests 250 --out answers_template.csv
 ```
 
-## 3. Shared answers — 1,265 rows (1,145 rewrite targets)
+## 3. Shared answers — 831 rows (967 rewrite targets)
+
+**1 Dec 2026, full day:** 240 calls, **226 accepted**, 8 rejected by the guard, 6 failed on
+per-minute 429s that used up their retries; no per-day cap was reached. Shared answers
+1,076 → **831** (136 texts), under-100-character answers 73 → 25, numeric personal claims
+7 → 2, chatter 26 → 17, filler openers 9 → 5. The 390-row question pass was applied the same
+day first, taking the file 23,925 → **23,535**; cells stayed 138/138 and the smallest cell 1.
+Two side effects to keep: **four more subjects fell under 20 questions** (C++ 19 → 12, Career
+Goals 43 → 19, LLM Fine-Tuning 31 → 10, Leadership & Teamwork 35 → 12, so the thin set is six
+subjects / 82 rows), and **10 of the rewrites came back with fenced code** for coding
+questions. `validate()` now rejects a code fence, so that cannot recur, but those 10 rows still
+need a prose rewrite. `clean_answers.py` ran after the apply (typography 222 → 0). The
+`--only-duplicated` pool is still 967 rows; resume with `--out answers_duplicated4.csv --resume`.
+
+**1 Dec, the pass is not idempotent:** re-running `python dedupe_answers.py` straight after the
+apply reports **13 further deletable rows** ("Can you tell me is your research peer-reviewed?"
+vs "Could you tell me is your research peer-reviewed?"). Deleting a representative changes which
+row the star rule compares against, so new pairs clear 0.98 that were protected a run earlier.
+Run it twice to converge - the second pass is cheap and needs no new measurement. Those 13 rows
+are still in the file as of this entry.
 
 **16 Nov 2026, first attempt:** the daily cap was already spent. 200 requests returned 4 ok and
 196 `429 ... tokens per day`, and the run stopped cleanly. Nothing was applied, so the dataset is
