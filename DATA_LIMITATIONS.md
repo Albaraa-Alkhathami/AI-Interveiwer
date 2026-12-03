@@ -206,7 +206,13 @@ The answers are machine-generated and were not fact-checked.
   question pairs inside those 136 groups, 92.7% score below 0.7 cosine, so the sharing
   is one template reused across unrelated questions rather than near-duplicate
   questions; the shared text belongs to the same filler family as the opening-template
-  concentration.
+  concentration. A semantic cross-check found no answer aimed at the wrong question,
+  but it covers 1.8% of the rows it set out to test: of the 2,539 rows left after the
+  789-row boilerplate pool and the 20,185 rows in opening-template families were
+  removed, the worst 600 were embedded (23.6%) and only the worst 45 of those were
+  read. The remaining 555 embedded pairs and 1,939 unembedded rows were not read, and
+  the 20,185 excluded rows were never tested semantically, so the absence of a
+  mismatched pair is unmeasured outside that 1.8%.
 
 **Impact:** the file is suitable as a question bank and as style-consistent generation data; it is **not** suitable as a factual reference, a source of ground truth, or evidence of anyone's real experience.
 
