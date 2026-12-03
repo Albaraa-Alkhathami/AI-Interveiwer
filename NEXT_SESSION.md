@@ -19,6 +19,7 @@ The section numbers are kept so older notes still refer to the same work.
 | Coverage | 138/138 cells (Easy/Medium/Hard) |
 | Subjects under 20 questions | 6 (LLM Fine-Tuning 10, C++ 12, General Computer Science 12, Leadership & Teamwork 12, Version Control 17, Career Goals & Motivation 19) |
 | Invented specifics (metrics / companies) | **0** (was 85) |
+| Numeric personal claims (score, tenure) | **0** (was 2) |
 | Boilerplate answers | 789 (was 1,058) |
 | Duplicated answer texts | 136 distinct texts across 831 extra rows; 967 rewrite targets |
 | Default-mode targets | 1,404 (6.0%) |
@@ -56,7 +57,10 @@ terminal punctuation, overlapping). The run used **48 of a hard 60-request cap**
 rejected 4 because the guard caught a company name (3 named LinkedIn) and a percentage, and the
 4 retries with company names and percentages banned were accepted: **52 requests, no quota
 stop**. After apply and `clean_answers.py`, the audit reports **0** for chatter, filler openers,
-markdown, thin answers and missing terminal punctuation, and numeric personal claims fell 2 to 1.
+markdown, thin answers and missing terminal punctuation, and numeric personal claims fell 2 to 1. The remaining one, a fabricated TOEIC score, was rewritten
+the same day to describe the proficiency band and the official report rather than a figure, taking
+that warning to 0 as well: the question asks for a score but never supplies one, so a number there
+is an invented benchmark, not context.
 Targeting lives in `.qkeep/rewrite_small.py`: it selects rows with `audit_dataset`'s own
 regexes and re-checks the specific defect on the rewrite, so a row only changes status when the
 warning it had is gone. Answer-only edits, so the index was untouched.
