@@ -20,7 +20,7 @@ Use this document whenever the dataset is used for training, evaluation, reporti
 | Subject × difficulty combinations | 138 of 138 (complete) |
 | Average answer length | 1,378 characters (min 32, max 2,268) |
 | Median answer length | 250 words |
-| Rows flagged `limited data (<20 questions)` | 82 |
+| Rows flagged `limited data (<20 questions)` | 87 |
 
 ## 2. Provenance and lineage
 
@@ -37,7 +37,7 @@ Consequences of step 3 are covered in §4 and §5 and remain the most important 
 
 - The twelve industry subjects (Cybersecurity, AI & Data Platforms, Drones & Aerial Platforms, E-Commerce & Global Trade, HealthTech & BioTech, FinTech, Gaming, AdTech, DefenseTech, SaaS & Cloud Platforms, Logistics & Supply Chain, FoodTech) hold **86.9%** of all rows.
 - The remaining 34 subjects share **13.1%**, and 14 of them have fewer than 30 questions.
-- Six subjects hold fewer than 20 questions and are marked `limited data (<20 questions)` in the `data_flag` column (82 rows). The 390-row dedupe of 1 December pushed four more subjects across that threshold: C++ fell from 19 to 12, Career Goals & Motivation from 43 to 19, LLM Fine-Tuning from 31 to 10 and Leadership & Teamwork from 35 to 12.
+- Six subjects hold fewer than 20 questions and are marked `limited data (<20 questions)` in the `data_flag` column (87 rows: 82 after the 1 December dedupe, 87 once the subject-label repair moved five more rows into General Computer Science). The 390-row dedupe of 1 December pushed four more subjects across that threshold: C++ fell from 19 to 12, Career Goals & Motivation from 43 to 19, LLM Fine-Tuning from 31 to 10 and Leadership & Teamwork from 35 to 12.
 
 | Subject | Questions |
 |---|---:|
@@ -88,6 +88,7 @@ Difficulty is inherited from the source and was not re-checked against content.
 
 - Hard is the smallest class (7,182 vs 8,112 Medium), but **every subject now carries all three levels** after the gap-filling pass.
 - Labels appear to track question type rather than measured complexity (Easy ≈ definitional, Medium ≈ comparison, Hard ≈ design/debug/scenario).
+- **Subject labels were inherited from the source files and were never audited until 1 December 2026.** A nearest-centroid check (`audit_subject_labels.py`) compares each question against every subject centroid; the soft-vs-technical subset found 39 rows whose *Behavioural & Career*, *Education* or *Machine Learning* label held plainly technical content. 38 were relabelled (`subject_relabels.csv`, applied by `relabel_subjects.py`): 37 out of Behavioral & Career, one Vue question out of Machine Learning. Three rows were kept because their soft label is correct. The check is not exhaustive: language-vs-language confusion (Java, JavaScript, C++) is unmeasured, so treat `subject` as trustworthy for the soft/technical split and approximate within the technical subjects.
 - Row counts are not level-balanced within a subject: the generated cells were filled to a fixed target, not to proportional depth.
 
 **Impact:** "Hard" is not calibrated across subjects, so difficulty-balanced sampling is possible but not difficulty-comparable.

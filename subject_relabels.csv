@@ -1,0 +1,39 @@
+question,old_subject,new_subject
+"Explain the difference between: `function Person(){}`, `var person = Person()`, and `var person = new Person()`?",Behavioral & Career,JavaScript
+Find the Kth largest element in a stream of numbers.,Behavioral & Career,Data Structures & Algorithms
+Why do we use array destructuring (square brackets notation) in useState?,Behavioral & Career,React
+How to check if an object is an array or not?,Behavioral & Career,JavaScript
+How Redux Form initialValues get updated from state?,Behavioral & Career,React
+Why do array indexes start with '0' in most languages?,Behavioral & Career,General Computer Science
+How to access Redux store outside a component?,Behavioral & Career,React
+Design a data pipeline for processing big data in real-time.,Behavioral & Career,AI & Data Platforms
+Can you give an example of generating a string with ES6 Template Literals?,Behavioral & Career,JavaScript
+Create a real-time sports analytics system using sensor data.,Behavioral & Career,Data Science
+"What do you know about Cross-Site Forgery Attack? If you don't remember it, let's review online its definition and let's discuss about it.",Behavioral & Career,Cybersecurity
+Explain the differences on the usage of `foo` between `function foo() {}` and `var foo = function() {}`,Behavioral & Career,JavaScript
+Write a function called deepClone which takes an object and creates a object copy of it.,Behavioral & Career,JavaScript
+How to check if the value of a variable in an array?,Behavioral & Career,JavaScript
+"How can you prevent the user's session from being stolen? Chances are you remember what session or cookie hijacking is, otherwise let's read its Wikipedia page together.",Behavioral & Career,Cybersecurity
+What is index property in ngFor directive?,Behavioral & Career,Angular
+How do you create specific number of copies of a string,Behavioral & Career,Java
+Design a system to manage and process Internet of Things (IoT) data.,Behavioral & Career,System Design
+How to create props proxy for HOC component?,Behavioral & Career,React
+Explain the difference between stack and heap memory.,Behavioral & Career,General Computer Science
+"Immutability is the practice of setting values once, at the moment of their creation, and never changing them. How can immutability help write safer code?",Behavioral & Career,Object-Oriented Programming
+Why are Redux state functions called reducers?,Behavioral & Career,React
+Tell me the 3 worst defects of your preferred language,Behavioral & Career,General Computer Science
+How do you print numbers with commas as thousand separators,Behavioral & Career,Python
+"What are the differences between variables created using `let`, `var` or `const`?",Behavioral & Career,JavaScript
+Why is DevTools not loading in Chrome for local files?,Behavioral & Career,Front-end Development
+How do you check whether an array includes a particular value or not,Behavioral & Career,JavaScript
+How would you implement a web design comp that uses non-standard fonts?,Behavioral & Career,Front-end Development
+Do Hooks replace render props and higher order components?,Behavioral & Career,React
+Why are global and static objects evil? Can you show it with a code example?,Behavioral & Career,Object-Oriented Programming
+What is the difference between dense and sparse arrays?,Behavioral & Career,Data Structures & Algorithms
+How do you reverse an array without modifying original array?,Behavioral & Career,Java
+"What does an operating system do when it has got no custom code to run, and therefore it looks idle? I would like to start a discussions about interrupts, daemons, background services, polling, event handling and so on.",Behavioral & Career,General Computer Science
+Explain about ArrayList with an example?,Behavioral & Career,Java
+Create an AI that can play a complex board game at a competitive level.,Behavioral & Career,Machine Learning
+"Is goto evil? You may have heard of the famous paper ""Go To Statement Considered Harmful"" by Edsger Dijkstra, in which he criticized the use of the `goto` statement and advocated structured programming instead. The use of `goto` has always been controversial, so much that even Dijkstra's letter was criticized with articles such as ""'GOTO Considered Harmful' Considered Harmful"". What's your opinion on the use of `goto`?",Behavioral & Career,General Computer Science
+How do you use for directive with a range?,Behavioral & Career,Vue.js
+How to use model directive with two way computed property?,Machine Learning,Vue.js

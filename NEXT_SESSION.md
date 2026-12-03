@@ -17,7 +17,7 @@ The section numbers are kept so older notes still refer to the same work.
 | Rows | 23,513 |
 | Subjects | 46 |
 | Coverage | 138/138 cells (Easy/Medium/Hard) |
-| Subjects under 20 questions | 6 (LLM Fine-Tuning 10, C++ 12, General Computer Science 12, Leadership & Teamwork 12, Version Control 17, Career Goals & Motivation 19) |
+| Subjects under 20 questions | 6, 87 rows (LLM Fine-Tuning 10, C++ 12, Leadership & Teamwork 12, General Computer Science 17, Version Control 17, Career Goals & Motivation 19) |
 | Invented specifics (metrics / companies) | **0** (was 85) |
 | Numeric personal claims (score, tenure) | **0** (was 2) |
 | Boilerplate answers | 789 (was 1,058) |
