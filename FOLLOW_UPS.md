@@ -12,7 +12,7 @@ Status values: `queued`, `in progress`, `blocked on <x>`, `done`, `dropped`.
 |---:|---|---|---|---|
 | 1 | Subject-label accuracy audit + relabel | `subject` is the brief's filter and the unit of the 138/138 coverage claim; a mislabeled row is unreachable for the reader who wants it | Local embeddings, no API spend; one index rebuild after relabels | done (38 rows; language-subject confusion still unaudited) |
 | 2 | Answer-correctness sample (≈200 rows, rubric) | Every guard checks style and lexicon; nobody has measured whether the answers are *right* | 200 judged rows | queued |
-| 3 | Question↔answer alignment scan | 831 shared answers are the visible wrong-question symptom; semantically unrelated pairs are the hidden version | Local embeddings, ~free | queued |
+| 3 | Question↔answer alignment scan | 831 shared answers are the visible wrong-question symptom; semantically unrelated pairs are the hidden version | Local embeddings, ~free | in progress — tool built, 22 defective answers found, dataset untouched |
 | 4 | Retrieval evaluation + "no confident match" state | The prototype's only value claim is unmeasured, and it always returns k answers even when nothing fits | 150–200 pooled queries | queued |
 | 5 | CI: tests, audit, workbook freshness, index fingerprint | This session kept finding stale-workbook, stale-index and doc-drift bugs that a workflow catches on push | Hours, no tokens | queued |
 | 6 | Provenance sidecar + data card + release assets | Rows carry no model, date, run or prompt version; the repo grew ~240 MB because a 60 MB CSV is committed per version | A sidecar CSV, a data card, a GitHub release | queued |
@@ -21,6 +21,8 @@ Status values: `queued`, `in progress`, `blocked on <x>`, `done`, `dropped`.
 | 9 | Restate or enforce the answer-length contract | Measured median 250 words, 58% above the documented 220-word target; every future rewrite pays ~2x the intended tokens | Doc edit, or a shorter target for new work | queued |
 | 10 | Quota forecaster | Real numbers exist (48 requests for 41 small rows, ~215 answers/day); converts a pool size into days | Trivial | queued |
 | 11 | Personal-data question cleanup | Measured at 28 rows (0.1%) — already nearly clean | Trivial | dropped (measurement says it is not a project) |
+| 12 | Repair the 22 defective answers the alignment scan found | 4 answers reply as the *source chatbot* ("I am an AI assistant chatbot developed by Dinh Xuan Huy…") to "Who are you?"; 16 contain a literal placeholder "n"; 2 invent a different person | ~22 rewrite calls | queued — cheap, jump the queue |
+| 13 | Decide the policy for opening-template concentration | 16 openings share the first 80 characters of ~20,700 rows (88%); another 65 use an unmeasured "It is important because…" family | regeneration at scale, or document and accept | queued |
 
 ## Evidence behind the ranking (measured 1 December 2026)
 
@@ -76,3 +78,36 @@ JavaScript vs C++ mix-ups are not measured and would need a second pass.
 
 Next: item 2 (answer-correctness sample), which needs a rubric and ~200 judged
 rows.
+
+### 1 Dec 2026 — item 3 started: alignment scan, findings only (no dataset change)
+
+`audit_alignment.py`: TF-IDF lexical screen over all 23,513 rows, then semantic
+confirmation of the worst 400 with the shipped embedder.
+
+- Lexical screen: median question↔answer cosine 0.031; **920 rows** whose answer
+  reuses no question term at all. That number is mostly template usage, not
+  misalignment: dropping the 789 boilerplate rows and every opening-template
+  family leaves 2,317 rows whose median rises to 0.167.
+- Worst semantic matches after those exclusions fall into three classes:
+  (a) **4 rows** answer as the source chatbot — "I am an AI assistant chatbot
+  developed by Dinh Xuan Huy, fine-tuned on his resume…" for "Who are you?",
+  "What is your full name?", "What name is on your CV?";
+  (b) **16 rows** contain a literal placeholder `n` from a broken template
+  ("If I owned n event-driven architecture…", "For n efficient system…");
+  (c) **65 rows** come from an unmeasured generic family ("It is important
+  because it helps address common challenges in X"), several under a subject
+  that does not fit — an MVC question labelled Machine Learning.
+- **2 rows** invent a full name (Alex Martinez, Alexei Mikhailovich), so the
+  persona differs between rows.
+- Separately measured: **16 opening templates cover ~20,700 rows (88%)** — the
+  template concentration is far larger than the 789-row "boilerplate" figure
+  `DATA_LIMITATIONS.md` quotes, and that figure measures only whole-answer
+  boilerplate.
+
+Caveat recorded here so it is not lost: semantic cosine ranks, it does not
+judge. Several low-scoring pairs are correct answers to short questions (the 3D
+Gaussian Splatting answer is on topic); the defects above were identified by
+reading the text, not by the score alone.
+
+Next: the owner reviews this list. (a)+(b)+names are queued as item 12, the
+template policy as item 13, both after the decision on item 2's rubric.
