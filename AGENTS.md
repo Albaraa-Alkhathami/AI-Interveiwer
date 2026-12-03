@@ -98,6 +98,7 @@ enforces the mechanical ones:
 | `audit_dataset.py` | read-only quality audit, no model | `--question/--answer/--subject/--difficulty`, `--json`; exits 1 on blockers |
 | `audit_subject_labels.py` | read-only subject-label check against the cached question embeddings | `--margin`, `--show`, `--json`; needs a fresh index |
 | `audit_alignment.py` | read-only question↔answer alignment scan; lexical screen, then embedding confirmation of the tail | `--embed N`, `--top`, `--exclude-boilerplate`, `--exclude-family N`, `--json` |
+| `sample_correctness.py` | reproducible stratified sample for the correctness review (see `CORRECTNESS_RUBRIC.md`) | `--n`, `--seed`, `--out`, `--exclude`, `--show` |
 | `relabel_subjects.py` | apply a reviewed `question, old_subject, new_subject` file | dry run by default, `--apply`; recomputes `data_flag`, refuses to empty a cell |
 | `build_final_workbook.py` | regenerate `final_dataset.xlsx` from the CSV | none; needs `openpyxl`, writes next to the script |
 

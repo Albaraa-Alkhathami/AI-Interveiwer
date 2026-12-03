@@ -11,7 +11,7 @@ Status values: `queued`, `in progress`, `blocked on <x>`, `done`, `dropped`.
 | # | Follow-up | Why it matters | Cost | Status |
 |---:|---|---|---|---|
 | 1 | Subject-label accuracy audit + relabel | `subject` is the brief's filter and the unit of the 138/138 coverage claim; a mislabeled row is unreachable for the reader who wants it | Local embeddings, no API spend; one index rebuild after relabels | done (38 rows; language-subject confusion still unaudited) |
-| 2 | Answer-correctness sample (≈200 rows, rubric) | Every guard checks style and lexicon; nobody has measured whether the answers are *right* | 200 judged rows | queued |
+| 2 | Answer-correctness sample (≈200 rows, rubric) | Every guard checks style and lexicon; nobody has measured whether the answers are *right* | 200 judged rows | in progress — rubric written, 40-row pilot graded at 35% correct-or-generic, standard awaiting sign-off |
 | 3 | Question↔answer alignment scan | 831 shared answers are the visible wrong-question symptom; semantically unrelated pairs are the hidden version | Local embeddings, ~free | in progress — tool built, 22 defective answers found, dataset untouched |
 | 4 | Retrieval evaluation + "no confident match" state | The prototype's only value claim is unmeasured, and it always returns k answers even when nothing fits | 150–200 pooled queries | queued |
 | 5 | CI: tests, audit, workbook freshness, index fingerprint | This session kept finding stale-workbook, stale-index and doc-drift bugs that a workflow catches on push | Hours, no tokens | queued |
@@ -137,3 +137,34 @@ answering without a rebuild. Workbook regenerated, audit PASS, 133 tests pass.
 
 Remaining: item 13 (opening-template policy) is still open, and item 2 needs
 the rubric decision.
+
+### 1 Dec 2026 — item 2 started: rubric + 40-row pilot
+
+`CORRECTNESS_RUBRIC.md` defines five verdicts (`C` correct and specific, `S`
+correct but generic, `P` partly correct, `W` wrong, `U` unjudgeable), eight
+decision rules, seven error tags, the sampling frame and the reporting format.
+`sample_correctness.py` draws the sample reproducibly: strata are
+`subject x difficulty`, visited in a seeded order (seed 20261201), one row each.
+
+Pilot: 40 rows, 30 subjects, 13 Easy / 14 Medium / 13 Hard.
+**`C` 8 (20%), `S` 6 (15%), `P` 10 (25%), `W` 16 (40%)** — correct-or-generic
+14/40 = **35%**. By difficulty: Easy 46%, Medium 21%, Hard 38%. Tags: off-topic
+9, boilerplate 6, factual 5, incomplete 5, fabricated 1. Grades and reasons are
+in `correctness_pilot_grades.csv`.
+
+The pilot's main finding is structural: **15 of the 16 `W` rows are the same
+generic delivery-process prose** (the family behind the 88% opening-template
+concentration in item 13). They are not wrong claims, they are no claims — a
+question about Kafka partitioning gets "clarify the outcome the business needs".
+Only one `W` is a fabricated figure in the ordinary sense. The genuinely wrong
+technical statements are a smaller group inside `P`: React Router v4 has no
+`useLocation`, React does not diff children with a two-pointer walk, and the
+TameMini-GS "O(N) to O(1)" claim cannot hold.
+
+Two rubric rules were added because the sample forced them: unverifiable project
+narratives cap at `S` (rule 9), and questions that cannot be answered in the
+requested medium are graded on what prose can supply (rule 10).
+
+Open before the 200: owner sign-off on the standard, and a human spot-check of
+≥10 pilot rows, since the grades come from the same model family that wrote the
+answers.
