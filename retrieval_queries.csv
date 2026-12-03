@@ -1,0 +1,151 @@
+kind,query,expected
+exact,What motivates you to pursue this role?,What motivates you to pursue this role?
+exact,Implement logistic regression on the 'heart' dataset in R where the dependent variable is 'target' and the independent variable is 'age'.,Implement logistic regression on the 'heart' dataset in R where the dependent variable is 'target' and the independent variable is 'age'.
+exact,Provide your phone number?,Provide your phone number?
+exact,Why is it generally a good idea to position CSS `<link>`s between `<head></head>` and JS `<script>`s just before `</body>`? Do you know any exceptions?,Why is it generally a good idea to position CSS `<link>`s between `<head></head>` and JS `<script>`s just before `</body>`? Do you know any exceptions?
+exact,Explain the constant() function and its purposes.,Explain the constant() function and its purposes.
+exact,What are the differences between SOA and microservice?,What are the differences between SOA and microservice?
+exact,How do you approach the challenge of ensuring accessibility and inclusion for students with diverse learning needs?,How do you approach the challenge of ensuring accessibility and inclusion for students with diverse learning needs?
+exact,Implement a robust text editor with features like auto-complete and syntax highlighting.,Implement a robust text editor with features like auto-complete and syntax highlighting.
+exact,"Suppose our team is building a new data pipeline for real-time fraud scoring models, and we're considering Apache Kafka as our event streaming platform. Discuss the key challenges you foresee in setting up and operating a secure, scalable, and highly available Kafka cluster, and what strategies would you employ to address them.","Suppose our team is building a new data pipeline for real-time fraud scoring models, and we're considering Apache Kafka as our event streaming platform. Discuss the key challenges you foresee in setting up and operating a secure, scalable, and highly available Kafka cluster, and what strategies would you employ to address them."
+exact,"Optimize a global, high-traffic content delivery network.","Optimize a global, high-traffic content delivery network."
+exact,Mention the key advantages of Magento?,Mention the key advantages of Magento?
+exact,What is maximum likelihood estimation? Could there be any case where it doesn't exist?,What is maximum likelihood estimation? Could there be any case where it doesn't exist?
+exact,What is the purpose of the 'explicit' keyword in C++ and how does it affect constructor overload resolution?,What is the purpose of the 'explicit' keyword in C++ and how does it affect constructor overload resolution?
+exact,"You've been tasked with integrating a new, complex banking application into our existing test suite. The application uses React Native for the mobile app and has over 100 unique UI elements that need automated tests. You notice that the Selenium WebDriver approach isn't efficient due to slow test execution times and unreliable results. What steps would you take to optimize this process using Appium, and what specific strategies would you employ to ensure maintainability and reusability of your tests?","You've been tasked with integrating a new, complex banking application into our existing test suite. The application uses React Native for the mobile app and has over 100 unique UI elements that need automated tests. You notice that the Selenium WebDriver approach isn't efficient due to slow test execution times and unreliable results. What steps would you take to optimize this process using Appium, and what specific strategies would you employ to ensure maintainability and reusability of your tests?"
+exact,"You're tasked with scaling our fraud detection ML pipeline for our meal delivery service. The system is currently processing 10,000 requests per minute but needs to handle up to 50,000 by the end of Q2. You've identified Apache Kafka and TensorFlow as potential technologies to use. Walk me through your approach to designing a scalable, robust, and efficient system using these tools that can meet our performance requirements while ensuring data privacy with HIPAA compliance.","You're tasked with scaling our fraud detection ML pipeline for our meal delivery service. The system is currently processing 10,000 requests per minute but needs to handle up to 50,000 by the end of Q2. You've identified Apache Kafka and TensorFlow as potential technologies to use. Walk me through your approach to designing a scalable, robust, and efficient system using these tools that can meet our performance requirements while ensuring data privacy with HIPAA compliance."
+exact,"You're tasked with scaling our drone control system to handle multiple simultaneous flights in complex environments. Currently, we use MAVLink for communication and OpenCV for image processing. We've noticed increased latency during high load scenarios. You have a team of 5 senior developers and 3 months until the release of our next software update. How would you utilize your team to implement a solution that improves system efficiency while maintaining low latency?","You're tasked with scaling our drone control system to handle multiple simultaneous flights in complex environments. Currently, we use MAVLink for communication and OpenCV for image processing. We've noticed increased latency during high load scenarios. You have a team of 5 senior developers and 3 months until the release of our next software update. How would you utilize your team to implement a solution that improves system efficiency while maintaining low latency?"
+exact,Please tell me what was the compression ratio?,Please tell me what was the compression ratio?
+exact,"Imagine our BI team is preparing a data pipeline for real-time user behavior analysis, using Apache Kafka as our streaming platform. We've identified a critical bottleneck that affects the efficiency of our ETL process. Given that we're working on improving the performance and reducing the time to load new data into our data warehouse by 30%, what specific optimization technique would you suggest for this situation, and why do you think it would be effective in our context?","Imagine our BI team is preparing a data pipeline for real-time user behavior analysis, using Apache Kafka as our streaming platform. We've identified a critical bottleneck that affects the efficiency of our ETL process. Given that we're working on improving the performance and reducing the time to load new data into our data warehouse by 30%, what specific optimization technique would you suggest for this situation, and why do you think it would be effective in our context?"
+exact,Could you tell me what did you do as Team Leader?,Could you tell me what did you do as Team Leader?
+exact,"What does effective teamwork look like to you, and what role do you naturally take on a team?","What does effective teamwork look like to you, and what role do you naturally take on a team?"
+exact,Design a scalable notification system for a social network.,Design a scalable notification system for a social network.
+exact,"You are tasked with setting up an incident response plan for our Kubernetes cluster running a mission-critical application. Upon identifying a potential data breach, the team has 2 hours to respond and minimize impact. Walk me through your approach, focusing on tools you would use for investigation, how you would prioritize tasks, and the steps you'd take to notify stakeholders while ensuring HIPAA compliance.","You are tasked with setting up an incident response plan for our Kubernetes cluster running a mission-critical application. Upon identifying a potential data breach, the team has 2 hours to respond and minimize impact. Walk me through your approach, focusing on tools you would use for investigation, how you would prioritize tasks, and the steps you'd take to notify stakeholders while ensuring HIPAA compliance."
+exact,"Imagine our FoodTech startup is about to launch a new mobile app that integrates user recipes, nutrition information, and personalized meal recommendations. The database that powers this app is experiencing frequent performance issues due to high concurrent user requests. You've been tasked with optimizing the database for better scalability. How would you approach prioritizing the optimization tasks given our limited resources (people, budget, time)? What specific database management techniques or tools from the FoodTech industry would you leverage in this scenario, and how would you ensure minimal impact on user experience?","Imagine our FoodTech startup is about to launch a new mobile app that integrates user recipes, nutrition information, and personalized meal recommendations. The database that powers this app is experiencing frequent performance issues due to high concurrent user requests. You've been tasked with optimizing the database for better scalability. How would you approach prioritizing the optimization tasks given our limited resources (people, budget, time)? What specific database management techniques or tools from the FoodTech industry would you leverage in this scenario, and how would you ensure minimal impact on user experience?"
+exact,How did you ensure that Gwen could handle real-time translation for a chat application?,How did you ensure that Gwen could handle real-time translation for a chat application?
+exact,How do you access parent instance?,How do you access parent instance?
+exact,What is the purpose of some method in arrays,What is the purpose of some method in arrays
+exact,"If our gaming platform was experiencing a significant increase in user traffic and microservice communication latency, how would you use service mesh technology to improve performance while ensuring fault tolerance and scalability? Specifically, discuss your strategies for implementing Istio or Linkerd, managing traffic routing and load balancing, and monitoring the impact on overall system health.","If our gaming platform was experiencing a significant increase in user traffic and microservice communication latency, how would you use service mesh technology to improve performance while ensuring fault tolerance and scalability? Specifically, discuss your strategies for implementing Istio or Linkerd, managing traffic routing and load balancing, and monitoring the impact on overall system health."
+exact,Can you tell me what optimization techniques did you implement in TameMini-GS?,Can you tell me what optimization techniques did you implement in TameMini-GS?
+exact,Describe the use of Docker in a DevOps environment.,Describe the use of Docker in a DevOps environment.
+exact,Explain how you would use mutation testing to evaluate the quality of an existing test suite for a legacy application with no documentation.,Explain how you would use mutation testing to evaluate the quality of an existing test suite for a legacy application with no documentation.
+exact,Why are global and static objects evil? Can you show it with a code example?,Why are global and static objects evil? Can you show it with a code example?
+exact,"You are the Robotics Engineer leading a team that has been tasked with integrating a new autonomous navigation system into our platform by next Friday. However, during testing, you discover a critical issue affecting the safety of the system. The root cause requires complex refactoring that will take several days to fix and you only have one day left before the deadline. Simultaneously, your team has been working on another crucial project with an imminent client meeting scheduled tomorrow. How do you prioritize and manage this conflict while ensuring both projects meet their deadlines?","You are the Robotics Engineer leading a team that has been tasked with integrating a new autonomous navigation system into our platform by next Friday. However, during testing, you discover a critical issue affecting the safety of the system. The root cause requires complex refactoring that will take several days to fix and you only have one day left before the deadline. Simultaneously, your team has been working on another crucial project with an imminent client meeting scheduled tomorrow. How do you prioritize and manage this conflict while ensuring both projects meet their deadlines?"
+exact,"Immutability is the practice of setting values once, at the moment of their creation, and never changing them. How can immutability help write safer code?","Immutability is the practice of setting values once, at the moment of their creation, and never changing them. How can immutability help write safer code?"
+exact,What are the various PHP array functions?,What are the various PHP array functions?
+exact,How do you design a CI/CD pipeline that ensures zero downtime deployment while maintaining data consistency across services?,How do you design a CI/CD pipeline that ensures zero downtime deployment while maintaining data consistency across services?
+exact,"You're on the Data Science team for our SIEM (Security Information and Event Management) system. A critical incident has been detected, and your anomaly detection model is flagging an unusual pattern in network traffic from a particular IP address. The alert includes the top 10 most likely threats according to your model, but none of them seem to fully match the situation. What steps would you take to identify the threat and minimize potential damage?","You're on the Data Science team for our SIEM (Security Information and Event Management) system. A critical incident has been detected, and your anomaly detection model is flagging an unusual pattern in network traffic from a particular IP address. The alert includes the top 10 most likely threats according to your model, but none of them seem to fully match the situation. What steps would you take to identify the threat and minimize potential damage?"
+exact,[Quora] You have N i.i.d. draws from a normal distribution with parameters mu and sigma. What is the probability that k of those draws are larger than some value Y?,[Quora] You have N i.i.d. draws from a normal distribution with parameters mu and sigma. What is the probability that k of those draws are larger than some value Y?
+exact,How do you handle dynamic parallelism in CUDA when launching child kernels with varying workloads?,How do you handle dynamic parallelism in CUDA when launching child kernels with varying workloads?
+exact,"You've been tasked with implementing a new CI/CD pipeline for our e-commerce platform, which currently supports multiple microservices and handles millions of transactions daily. The deadline is tight - two weeks before Black Friday, one of the busiest shopping periods of the year. You discover that the existing Jenkins setup isn't scalable enough to handle the anticipated traffic. The team suggests moving to GitLab CI/CD due to its native support for Kubernetes and our current use of GitLab for version control. However, a stakeholder insists on sticking with Jenkins, citing concerns about the learning curve for Jenkins plugins that are critical for our business operations. What steps would you take to ensure the success of this project while navigating these conflicting priorities?","You've been tasked with implementing a new CI/CD pipeline for our e-commerce platform, which currently supports multiple microservices and handles millions of transactions daily. The deadline is tight - two weeks before Black Friday, one of the busiest shopping periods of the year. You discover that the existing Jenkins setup isn't scalable enough to handle the anticipated traffic. The team suggests moving to GitLab CI/CD due to its native support for Kubernetes and our current use of GitLab for version control. However, a stakeholder insists on sticking with Jenkins, citing concerns about the learning curve for Jenkins plugins that are critical for our business operations. What steps would you take to ensure the success of this project while navigating these conflicting priorities?"
+exact,How is C++ useful for your AI work?,How is C++ useful for your AI work?
+exact,Which loss function is preferred for multi-category classification?,Which loss function is preferred for multi-category classification?
+exact,What is the purpose of compareFunction while sorting arrays,What is the purpose of compareFunction while sorting arrays
+exact,"Given that we're experiencing a peak shipping season and our warehouse automation system has unexpectedly gone down, causing delays in order fulfillment. As the Data Scientist on the Logistics Operations team, you've been working on developing a predictive maintenance model for our warehouse machinery. You only have 24 hours before the deadline to present this solution to the management. The current state of the data is disorganized and inconsistent due to various sources. What steps would you prioritize to ensure the success of the presentation, while minimizing the impact on the ongoing operations?","Given that we're experiencing a peak shipping season and our warehouse automation system has unexpectedly gone down, causing delays in order fulfillment. As the Data Scientist on the Logistics Operations team, you've been working on developing a predictive maintenance model for our warehouse machinery. You only have 24 hours before the deadline to present this solution to the management. The current state of the data is disorganized and inconsistent due to various sources. What steps would you prioritize to ensure the success of the presentation, while minimizing the impact on the ongoing operations?"
+exact,What is infrastructure as code (IaC)?,What is infrastructure as code (IaC)?
+exact,Can you tell me what is 3D Gaussian Splatting?,Can you tell me what is 3D Gaussian Splatting?
+exact,Can you tell me which year of university are you in and when do you graduate?,Can you tell me which year of university are you in and when do you graduate?
+exact,"Scenario: Our data pipeline, which is critical for compliance reporting and relies on Apache Kafka and Spark, has been experiencing intermittent failures over the past few days. These issues have caused delays in our daily food safety reports to the FDA. The deadline for this week's report is tomorrow at 9 AM. Your team of 5 data engineers is divided on the cause and solution. Some propose a quick fix but warn it might not be permanent, while others suggest a more complex long-term solution that requires more time. What would you do to ensure compliance while minimizing the impact on your team's productivity and maintaining transparency with stakeholders?","Scenario: Our data pipeline, which is critical for compliance reporting and relies on Apache Kafka and Spark, has been experiencing intermittent failures over the past few days. These issues have caused delays in our daily food safety reports to the FDA. The deadline for this week's report is tomorrow at 9 AM. Your team of 5 data engineers is divided on the cause and solution. Some propose a quick fix but warn it might not be permanent, while others suggest a more complex long-term solution that requires more time. What would you do to ensure compliance while minimizing the impact on your team's productivity and maintaining transparency with stakeholders?"
+exact,What is transition function?,What is transition function?
+exact,What is the Transformer architecture?,What is the Transformer architecture?
+exact,"You've been assigned to collaborate with our Legal and Compliance teams on a project involving Smart Contracts for international trade documentation. A legal requirement is for every contract to be signed by both parties before execution, but the current smart contract design doesn't support this feature. The Legal team has proposed using Ethereum Signer for digital signatures, but there are concerns about scalability and security implications. What would be your approach to address these issues and collaborate effectively with other teams to deliver a compliant and efficient solution?","You've been assigned to collaborate with our Legal and Compliance teams on a project involving Smart Contracts for international trade documentation. A legal requirement is for every contract to be signed by both parties before execution, but the current smart contract design doesn't support this feature. The Legal team has proposed using Ethereum Signer for digital signatures, but there are concerns about scalability and security implications. What would be your approach to address these issues and collaborate effectively with other teams to deliver a compliant and efficient solution?"
+exact,What would be the hazards of letting users sneak a peek at the other bucket in an A/B test?,What would be the hazards of letting users sneak a peek at the other bucket in an A/B test?
+exact,"C++ supports multiple inheritance, and Java allows a class to implement multiple interfaces. What impact does using these facilities have on orthogonality? Is there a difference in impact between using multiple inheritance and multiple interfaces? Is there a difference between using delegation and using inheritance? [This question is from The Pragmatic Programmer, by Andrew Hunt and David Thomas]","C++ supports multiple inheritance, and Java allows a class to implement multiple interfaces. What impact does using these facilities have on orthogonality? Is there a difference in impact between using multiple inheritance and multiple interfaces? Is there a difference between using delegation and using inheritance? [This question is from The Pragmatic Programmer, by Andrew Hunt and David Thomas]"
+exact,"What would be good metrics of success for an advertising-driven consumer product such as Buzzfeed, YouTube or Google Search, and for a service-driven consumer product such as Uber, Flickr or Venmo?","What would be good metrics of success for an advertising-driven consumer product such as Buzzfeed, YouTube or Google Search, and for a service-driven consumer product such as Uber, Flickr or Venmo?"
+exact,You are tasked with migrating an existing monolithic application to a microservices architecture. What factors would you consider when planning and executing the migration?,You are tasked with migrating an existing monolithic application to a microservices architecture. What factors would you consider when planning and executing the migration?
+exact,Explain selection bias.,Explain selection bias.
+exact,What is the purpose of the 'FutureTask' class in Java?,What is the purpose of the 'FutureTask' class in Java?
+exact,How is database caching performed in Magento?,How is database caching performed in Magento?
+exact,What is the purpose new slot directive?,What is the purpose new slot directive?
+exact,What is the use of Connect Patches in Magento?,What is the use of Connect Patches in Magento?
+exact,Explain how you would handle synchronization between threads within a block.,Explain how you would handle synchronization between threads within a block.
+plausible,why does my component render twice after a state change,React
+plausible,why is my computed property not updating when the array changes,Vue.js
+plausible,how do I copy an object without keeping a reference to the nested arrays,JavaScript
+plausible,why is my query slow even though I indexed every column,SQL & Databases
+plausible,how do I undo a commit that I already pushed,Version Control
+plausible,why is my container image so large when the app is tiny,DevOps
+plausible,why does my pod keep restarting with the same exit code,DevOps
+plausible,why is my multithreaded code slower than the single threaded version,Python
+plausible,when does the garbage collector pause the whole application,Java
+plausible,"my program crashes only in release builds, how do I find the bug",C++
+plausible,why is my kernel faster with shared memory than with global memory,CUDA
+plausible,how do I know my model is overfitting rather than just noisy data,Machine Learning
+plausible,why does training loss fall while validation loss rises,Deep Learning
+plausible,how do I measure translation quality without a human for every sentence,Machine Translation (Gwen)
+plausible,how do I test whether two groups differ when the data is not normal,Statistics
+plausible,what is the chance of at least one success in twenty independent tries,Probability
+plausible,how do I find the shortest path in a weighted graph,Data Structures & Algorithms
+plausible,how do I detect a cycle in a linked list,Data Structures & Algorithms
+plausible,how do I design a service that stays up when one region fails,System Design
+plausible,how do I stop users from injecting scripts through a form field,Cybersecurity
+plausible,how do I test code that calls an external service,Software Testing
+plausible,why does the page layout break on small screens,Front-end Development
+plausible,why does my service get created twice,Angular
+plausible,why does my session disappear after a redirect,PHP
+plausible,how do I override a core template without editing it,Magento
+plausible,how do I keep stock counts correct when two customers buy the last item,E-Commerce & Global Trade
+plausible,how do I reconcile payments when the provider sends duplicates,FinTech
+plausible,how do I keep patient data out of the logs,HealthTech & BioTech
+plausible,how do I keep a drone steady when the GPS signal drops,Drones & Aerial Platforms
+plausible,how do I make splat rendering faster without losing detail,3D Gaussian Splatting
+plausible,how do I fine tune a model without forgetting what it already knows,LLM Fine-Tuning
+plausible,how do I handle missing values without throwing away rows,Data Science
+plausible,how do I isolate customer data in one shared database,SaaS & Cloud Platforms
+plausible,how do I stop two players in a match from seeing different positions,Gaming
+plausible,how do I stop the same ad being shown to the same person all day,AdTech
+plausible,how do I keep delivery estimates honest when the kitchen is backed up,FoodTech
+plausible,how do I reroute a fleet when a depot closes without notice,Logistics & Supply Chain
+plausible,how do I prove to an auditor that nobody changed the logs,DefenseTech
+plausible,how do I keep a feature store consistent between training and serving,AI & Data Platforms
+plausible,how do I answer a question about a project that failed,Behavioral & Career
+plausible,how do I give feedback to a senior engineer who keeps missing deadlines,Leadership & Teamwork
+plausible,why do I want to move from a large company to a small one,Career Goals & Motivation
+plausible,what should I say when they ask about my notice period,Personal Information
+plausible,how do I explain my thesis to someone outside the field,Education
+plausible,how do I sound less formal in a technical presentation,English Language
+plausible,how do I find which commit introduced a bug,Version Control
+plausible,why does my kernel run out of registers,CUDA
+plausible,how do I avoid re-rendering a whole list when one item changes,React
+plausible,how do I choose between two models when the scores are close,Machine Learning
+plausible,how do I attribute a conversion when the user blocks cookies,AdTech
+absent,what is the recommended dose of ibuprofen for a child,
+absent,how do I sharpen a kitchen knife,
+absent,what causes the tides to be higher at a full moon,
+absent,how do I change a flat tyre on a bicycle,
+absent,what is the best way to remove red wine from a carpet,
+absent,how do I cook rice without it sticking,
+absent,what is the boiling point of water at high altitude,
+absent,how do I train a puppy to stop biting,
+absent,what should I plant in my garden in October,
+absent,how do I fix a leaking radiator valve,
+absent,what is the capital of Mongolia,
+absent,how many calories are in a banana,
+absent,how do I get a passport renewed abroad,
+absent,what causes thunder,
+absent,how do I remove a stripped screw,
+absent,what is the difference between a virus and a bacterium,
+absent,how do I sew a button back on,
+absent,what is a good stretching routine for tight hamstrings,
+absent,how do I make sourdough starter from scratch,
+absent,who won the world cup in 1998,
+absent,how do I change the oil in a lawnmower,
+absent,what is the legal limit for blood alcohol while driving,
+absent,how do I stop my basement from flooding,
+absent,what is the best way to learn a musical instrument as an adult,
+absent,how do I treat a bee sting,
+absent,what is the history of the printing press,
+absent,how do I write a cover letter for a teaching job,
+absent,how do I read a nutrition label,
+absent,why do cats purr,
+absent,how do I register a company in another country,
+absent,what is the difference between rent and mortgage,
+absent,how do I fix a broken zipper,
+absent,what is the best way to store coffee beans,
+absent,how do I plan a wedding on a small budget,
+absent,what causes a rainbow,
+absent,how do I clean a cast iron pan,
+absent,what is the recommended tyre pressure for a small car,
+absent,how do I get rid of ants in the kitchen,
+absent,what should I do if I lose my house keys,
+absent,how do I improve my handwriting,

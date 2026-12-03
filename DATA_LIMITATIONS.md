@@ -216,7 +216,36 @@ The answers are machine-generated and were not fact-checked.
 
 **Impact:** the file is suitable as a question bank and as style-consistent generation data; it is **not** suitable as a factual reference, a source of ground truth, or evidence of anyone's real experience.
 
-## 10. Duplicate removal is textual only
+## 10. Retrieval quality is measured, and modest
+
+`evaluate_retrieval.py` runs 150 labelled queries (`retrieval_queries.csv`) through
+`search_app.py`:
+
+| Kind | n | What it measures | Result |
+|---|---|---|---|
+| `exact` - the text of a known question | 60 | index, query prefix and ranking are wired correctly | top-1 60/60 (100%), MRR 1.000 |
+| `plausible` - asked the way a person would ask | 50 | whether the returned row is from the subject that should answer | subject@1 22/50 (44%) |
+| `absent` - topics the corpus does not cover | 40 | whether the search knows it has nothing | top-1 score 0.427 min, 0.528 median, 0.667 max |
+
+The 44% understates usefulness, because the subject labels are themselves unreliable
+(see section 3): reading all 28 misses, 9 return an on-topic row filed under another
+subject - a garbage-collection question answered from *Behavioral & Career* - so 31/50
+(62%) are topically relevant at rank 1 and 19/50 (38%) return something that does not
+answer the question. The 100% on exact text is a wiring check, not a quality claim: it
+says the index and the query prefix work, nothing about natural phrasing.
+
+The absent queries overlap the real ones in score, so no cut-off separates them cleanly.
+Of four candidate signals (absolute score, gap to second, gap to the global mean, z-score),
+absolute top-1 separated best. `search_app.py` therefore refuses only *below* 0.60: at
+that cut-off 94% of plausible queries are still answered and 92% of out-of-scope queries
+are refused, which also means 8% of absurd queries still receive an answer presented as a
+result, now labelled unconfirmed.
+
+**Impact:** "ask in your own words and get the answer" holds for about three queries in
+five at rank 1, not for most of them. A study tool would need reranking, or a labelled
+query set an order of magnitude larger, before quoting an accuracy figure.
+
+## 11. Duplicate removal is textual only
 
 Questions were compared after lowercasing, whitespace collapsing and trailing-punctuation stripping; generated candidates were additionally checked against the corpus by embedding cosine similarity > 0.90.
 
@@ -224,7 +253,7 @@ Questions were compared after lowercasing, whitespace collapsing and trailing-pu
 
 **Mitigation:** run embedding-based clustering before treating rows as independent samples.
 
-## 11. Prompt column is templated, not independent
+## 12. Prompt column is templated, not independent
 
 - 23,513 rows carry 21,061 distinct prompts.
 - Nearly all follow a few templates: `Prepare me for an interview on {subject}`, `You are a senior professional in the {subject} domain…`, `Interview questions about {subject}`.
@@ -232,13 +261,13 @@ Questions were compared after lowercasing, whitespace collapsing and trailing-pu
 
 **Impact:** prompt-level analysis, prompt-diversity claims or prompt ablation on this column are not meaningful.
 
-## 12. Uneven granularity
+## 13. Uneven granularity
 
 Industry-subject answers are frequently long multi-paragraph scenarios (1,500–2,000 characters); small-subject answers are short definitional replies (150–300 characters).
 
 **Impact:** length-based statistics, truncation thresholds and token budgets are dominated by subject, not by question difficulty. Any model trained here will associate subject with answer length.
 
-## 13. Missing metadata
+## 14. Missing metadata
 
 The file carries no information about:
 
@@ -250,7 +279,7 @@ The file carries no information about:
 
 **Impact:** the dataset cannot be audited or safely redistributed without additional provenance work.
 
-## 14. Intended use
+## 15. Intended use
 
 **Reasonable:** a question bank for interview practice, a seed set for synthetic data generation, retrieval corpora for a study tool, and exploratory analysis of coverage.
 

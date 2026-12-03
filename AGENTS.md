@@ -99,6 +99,7 @@ enforces the mechanical ones:
 | `audit_subject_labels.py` | read-only subject-label check against the cached question embeddings | `--margin`, `--show`, `--json`; needs a fresh index |
 | `audit_soft_labels.py` | read-only lexical screen for technical questions filed under a soft-skill subject | `--show`, `--json`; no index needed |
 | `audit_alignment.py` | read-only question↔answer alignment scan; lexical screen, then embedding confirmation of the tail | `--embed N`, `--top`, `--exclude-boilerplate`, `--exclude-family N`, `--json` |
+| `evaluate_retrieval.py` | read-only retrieval evaluation over a labelled query set; also picks the no-match cut-off | `--k`, `--csv`, `--sweep`, `--show`, `--json` |
 | `sample_correctness.py` | reproducible stratified sample for the correctness review (see `CORRECTNESS_RUBRIC.md`) | `--n`, `--seed`, `--out`, `--exclude`, `--show` |
 | `relabel_subjects.py` | apply a reviewed `question, old_subject, new_subject` file | dry run by default, `--apply`; recomputes `data_flag`, refuses to empty a cell |
 | `build_final_workbook.py` | regenerate `final_dataset.xlsx` from the CSV | none; needs `openpyxl`, writes next to the script |

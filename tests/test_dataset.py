@@ -213,3 +213,39 @@ class TestCleaner:
         answer = "Yes. Feel free to ask if you have more questions about this."
         ok, why = safe(answer, clean(answer))
         assert not ok and why == "too short after cleaning"
+
+
+class TestNoConfidentMatch:
+    """A query the corpus cannot answer must not be dressed up as an answer."""
+
+    def _row(self, score):
+        return {"question": "q", "answer": "a", "subject": "Python",
+                "difficulty": "Easy", "prompt": "p", "score": score}
+
+    def test_confident_helper(self):
+        import search_app as sa
+
+        assert sa.confident([self._row(0.61)], 0.60)
+        assert not sa.confident([self._row(0.59)], 0.60)
+        assert not sa.confident([], 0.60)
+
+    def test_flags_a_weak_best_score(self, capsys):
+        import search_app as sa
+
+        sa.show("how do I cook rice", [self._row(0.42)], min_score=0.60)
+        out = capsys.readouterr().out
+        assert "no confident match" in out.lower()
+        assert "0.420" in out
+        assert "Q: q" in out, "the closest rows are still shown, just labelled"
+
+    def test_silent_when_the_best_score_clears_the_threshold(self, capsys):
+        import search_app as sa
+
+        sa.show("how do I cook rice", [self._row(0.81)], min_score=0.60)
+        assert "no confident match" not in capsys.readouterr().out.lower()
+
+    def test_zero_threshold_keeps_the_old_behaviour(self, capsys):
+        import search_app as sa
+
+        sa.show("how do I cook rice", [self._row(0.10)], min_score=0.0)
+        assert "no confident match" not in capsys.readouterr().out.lower()

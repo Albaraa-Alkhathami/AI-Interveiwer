@@ -30,6 +30,12 @@ MODEL_NAME = "BAAI/bge-small-en-v1.5"
 MAX_TOKENS = 64
 QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 REQUIRED = ["prompt", "question", "answer", "subject", "difficulty"]
+# Top-1 cosine below which the corpus is treated as having no answer. Measured
+# with evaluate_retrieval.py on 150 labelled queries: 0.60 keeps 94% of the
+# plausible in-scope queries answered and refuses 92% of the out-of-scope ones.
+# No signal separates the two populations cleanly, so this is a guard against
+# absurd queries, not proof that a result is relevant.
+NO_MATCH_THRESHOLD = 0.60
 DIFFICULTIES = ("Easy", "Medium", "Hard")
 
 
@@ -212,7 +218,13 @@ def search(rows, vectors, embedder: Embedder, query: str, k: int = 5,
     return [{**rows[i], "score": float(scores[i])} for i in order]
 
 
-def show(query: str, results: list[dict], subject=None, difficulty=None) -> None:
+def confident(results: list[dict], min_score: float = NO_MATCH_THRESHOLD) -> bool:
+    """Whether the best result clears the no-match cut-off."""
+    return bool(results) and results[0]["score"] >= min_score
+
+
+def show(query: str, results: list[dict], subject=None, difficulty=None,
+         min_score: float = 0.0) -> None:
     filt = [f"subject~'{subject}'"] if subject else []
     if difficulty:
         filt.append(f"difficulty={difficulty}")
@@ -220,6 +232,10 @@ def show(query: str, results: list[dict], subject=None, difficulty=None) -> None
     if not results:
         print("  no questions match those filters")
         return
+    if min_score and not confident(results, min_score):
+        print(f"  no confident match: best score {results[0]['score']:.3f} is below the "
+              f"{min_score:.2f} cut-off, so the rows below are the closest available, "
+              f"not a confirmed answer.")
     print("-" * 78)
     for rank, r in enumerate(results, 1):
         print(f"{rank}. [{r['score']:.3f}]  {r['subject']}  ·  {r['difficulty']}")
@@ -235,6 +251,9 @@ def main() -> None:
     ap.add_argument("--subject", "-s", help="filter by subject (exact match, case-insensitive)")
     ap.add_argument("--difficulty", "-d", help="filter by difficulty (Easy/Medium/Hard)")
     ap.add_argument("-k", type=int, default=5, help="number of results (default 5)")
+    ap.add_argument("--min-score", type=float, default=None,
+                    help=f"top-1 cosine needed to count as an answer (default "
+                         f"{NO_MATCH_THRESHOLD:.2f}; 0 disables the no-match state)")
     ap.add_argument("--validate", action="store_true", help="validate the dataset and exit")
     ap.add_argument("--rebuild", action="store_true", help="recompute the embedding index")
     ap.add_argument("--interactive", "-i", action="store_true", help="read queries from stdin")
@@ -249,6 +268,8 @@ def main() -> None:
         sys.exit(f"FATAL: difficulty must be one of {', '.join(DIFFICULTIES)}")
     if args.k < 1:
         sys.exit("FATAL: -k must be >= 1")
+    if args.min_score is not None and not 0.0 <= args.min_score <= 1.0:
+        sys.exit("FATAL: --min-score must be between 0 and 1")
 
     if args.subject:
         names = sorted({r["subject"] for r in rows})
@@ -258,6 +279,7 @@ def main() -> None:
             hint = f"did you mean: {', '.join(near)}" if near else f"valid subjects: {', '.join(names)}"
             sys.exit(f"FATAL: unknown subject {args.subject!r} (exact match required); {hint}")
 
+    min_score = NO_MATCH_THRESHOLD if args.min_score is None else args.min_score
     vectors = build_index(rows, rebuild=args.rebuild)
     if args.rebuild and not (args.query or args.interactive):
         return
@@ -274,14 +296,14 @@ def main() -> None:
             if not q:
                 break
             show(q, search(rows, vectors, embedder, q, args.k, args.subject, args.difficulty),
-                 args.subject, args.difficulty)
+                 args.subject, args.difficulty, min_score)
         return
 
     if not args.query:
         ap.error("provide --query, --interactive, --validate or --rebuild")
 
     show(args.query, search(rows, vectors, embedder, args.query, args.k, args.subject, args.difficulty),
-         args.subject, args.difficulty)
+         args.subject, args.difficulty, min_score)
 
 
 if __name__ == "__main__":
