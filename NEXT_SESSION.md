@@ -22,9 +22,9 @@ The section numbers are kept so older notes still refer to the same work.
 | Boilerplate answers | 789 (was 1,058) |
 | Duplicated answer texts | 136 distinct texts across 831 extra rows; 967 rewrite targets |
 | Default-mode targets | 1,404 (6.0%) |
-| Answers under 100 characters | 25 |
-| Assistant chatter / filler openers | 17 / 5 |
-| Markdown leakage / typographic punctuation | 5 / 0 |
+| Answers under 100 characters | **0** (was 25) |
+| Assistant chatter / filler openers | **0 / 0** (was 17 / 5) |
+| Markdown leakage / typographic punctuation | **0 / 0** (was 5 / 0) |
 
 ## 1. Fabricated specifics — **done 15 Nov 2026**, 0 remaining
 
@@ -48,7 +48,18 @@ python clean_answers.py && python clean_answers.py --apply   # new text reintrod
 Watch out: the model emits non-breaking hyphens and curly apostrophes even when the prose is
 otherwise clean, so **the cleaner must run after every apply** or the typography count regresses.
 
-## 2. Chatter, short answers, remaining boilerplate — **in progress**
+## 2. Chatter, short answers, remaining boilerplate — **small pools done, boilerplate open**
+
+1 Dec 2026: the small pools were cleared in one capped run. 41 distinct rows carried an audit
+warning (22 under 100 characters, 17 mid-text chatter, 5 filler openers, 5 fenced code, 3 missing
+terminal punctuation, overlapping). The run used **48 of a hard 60-request cap**, accepted 37,
+rejected 4 because the guard caught a company name (3 named LinkedIn) and a percentage, and the
+4 retries with company names and percentages banned were accepted: **52 requests, no quota
+stop**. After apply and `clean_answers.py`, the audit reports **0** for chatter, filler openers,
+markdown, thin answers and missing terminal punctuation, and numeric personal claims fell 2 to 1.
+Targeting lives in `.qkeep/rewrite_small.py`: it selects rows with `audit_dataset`'s own
+regexes and re-checks the specific defect on the rewrite, so a row only changes status when the
+warning it had is gone. Answer-only edits, so the index was untouched.
 
 15 Nov 2026: 188 boilerplate answers rewritten in one capped run (4 rejected, 8 failed), taking
 the count from 1,058 to **870**. The run then stopped cleanly on the daily token cap — nothing was
