@@ -44,17 +44,26 @@ def main() -> None:
     for row in rows:
         strata[(row["subject"], row["difficulty"])].append(row)
 
+    # There are 138 strata, so N > 138 needs a second pass: shuffle within each
+    # stratum, then take one row per stratum per round, in a seeded stratum order.
     rng = random.Random(args.seed)
     keys = sorted(strata)
     rng.shuffle(keys)
-    sample: list[dict] = []
+    queues = {key: strata[key][:] for key in keys}
     for key in keys:
-        if len(sample) >= args.n:
-            break
-        pool = strata[key]
-        sample.append(rng.choice(pool))
-    if len(sample) < args.n:
-        raise SystemExit(f"FATAL: only {len(sample)} strata for n={args.n}")
+        rng.shuffle(queues[key])
+    sample: list[dict] = []
+    round_no = 0
+    while len(sample) < args.n:
+        added = 0
+        for key in keys:
+            pool = queues[key]
+            if round_no < len(pool) and len(sample) < args.n:
+                sample.append(pool[round_no])
+                added += 1
+        if not added:
+            raise SystemExit(f"FATAL: population exhausted at {len(sample)} rows")
+        round_no += 1
 
     subjects = Counter(r["subject"] for r in sample)
     levels = Counter(r["difficulty"] for r in sample)

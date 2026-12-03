@@ -49,6 +49,29 @@ of scope — chatter, length, formality and markdown are measured elsewhere
     pictorial diagram") is graded on what prose can supply: naming the
     components and their relationships can be `C`; delivery-process prose with
     no architecture is `W`.
+11. **Precedence when rules collide:** a demonstrably false technical claim
+    (rules 3, 13) and a fabricated figure or company (rule 5) both beat the
+    unverifiable-narrative cap in rule 9. The cap applies only when nothing in
+    the answer can be shown false; "10-percent" written in words is still a
+    fabricated figure.
+12. **`P` needs a correct domain claim; `W` is the verdict for pure process.**
+    To earn `P` the answer must contain at least one substantive, subject-
+    specific claim that is right. A narrative that could be pasted under any
+    question in the subject is `W`, however many priorities, stakeholders or
+    rollback plans it mentions. This was the one place the 40-row pilot was
+    inconsistent: the same delivery-process prose was graded `P` twice and `W`
+    seven times.
+13. **Any false technical claim is `P` at minimum, even if peripheral.**
+    Being a side remark does not earn `C`; uniformity here matters more than
+    severity, because a peripheral error still teaches the reader something
+    false.
+
+14. **A personal-fact question stays `U` even when the answer invents the fact.**
+    Rule 5 (fabricated figures) and rule 11 (precedence) are about claims the
+    corpus makes about the world; under rule 6 the persona's phone number,
+    certifications, degree and major are props, and there is no true value to
+    check them against. Grade `U`, and report the invented specifics separately
+    as a data-quality note rather than as a correctness failure.
 
 ### Error tags (record with `P` and `W`)
 
@@ -61,14 +84,36 @@ unclear.
 ## Sampling
 
 - Population: all rows in `combined_dataset.csv`.
-- Frame: stratified by `subject × difficulty`, one row per stratum, strata
-  visited in a seeded random order (`seed 20261201`) so the draw is
-  reproducible from the CSV alone. A row appears at most once.
+- Frame: stratified by `subject × difficulty` (138 strata). Rows are shuffled
+  inside each stratum and taken one per stratum per round, strata in a seeded
+  random order, so N = 200 is filled by two rounds. A row appears at most once.
+  The draw is reproducible from the CSV, the seed and N alone.
 - Pilot: **40 rows** (`sample_correctness.py --n 40`) to agree the standard.
 - Full run: **200 rows**, same procedure, different seed, disjoint from the
   pilot so the standard is not tuned on the rows it is measured on.
 - Verdicts are recorded in a CSV (`row, question, subject, difficulty, verdict,
   tag, reason`) so the rate is recomputable and every grade is auditable.
+
+## Self-review of the pilot (before the 200-row run)
+
+Re-reading the 40 grades against these rules found:
+
+- **One wrong verdict.** Row 36 (DefenseTech, data imbalance) was graded `P` for
+  "handles the priority conflict"; its text is the generic delivery-process
+  family with no claim about imbalance, so under rule 12 it is `W`. Amended, and
+  the pilot now reads `C` 8, `S` 6, `P` 9, `W` 17 — correct-or-generic unchanged
+  at 35%.
+- **Rules 11–13 added.** Precedence between the false-claim rules, the fabricated
+  figure (row 22, kept `W`) and the unverifiable-narrative cap (rows 31, 38, kept
+  `S`) was unstated; so was the `P`/`W` boundary above.
+- **Kept deliberately, with the tension noted.** Row 6 stays `P`: "why are you
+  interested" answered with a list of liked activities misses the reason, which
+  is the question, so it is incomplete rather than merely vague (rule 2). Row 5
+  stays `P` on a peripheral false detail because rule 13 makes strictness
+  uniform; row 32's error is central, row 5's is not, and both are `P`.
+- **Row 25's tag** is `incomplete`, though its answer also contradicts itself
+  (runtime "unchanged" while pruning); the verdict is the same either way, so
+  the tag stays on the dominant defect.
 
 ## Pilot (1 December 2026, seed 20261201, 40 rows)
 
@@ -88,6 +133,79 @@ factually wrong in the ordinary sense. That distinction is the reason `S` and
 Caveat: the pilot was graded by the same model family that generated the
 answers, so the rate needs a human spot-check of at least 10 rows before it is
 quoted as a result.
+
+## 200-row run (3 December 2026, seed 7)
+
+Sample: 200 rows, disjoint from the pilot (`sample_correctness.py --n 200
+--seed 7 --exclude .qkeep/correctness_pilot.csv`), Easy 70, Medium 63, Hard 67,
+46 subjects. Grades: `correctness_grades_200.csv`.
+
+Result: `C` 65 (32.5%), `S` 21 (10.5%), `P` 18 (9.0%), `W` 91 (45.5%), `U` 5
+(2.5%). Correct-or-generic 86/200 = **43.0%**; strictly correct 65/200 =
+**32.5%**.
+
+| Difficulty | n | C | S | P | W | U | C+S | W |
+|---|---|---|---|---|---|---|---|---|
+| Easy | 70 | 24 | 7 | 5 | 29 | 5 | 44% | 41% |
+| Medium | 63 | 20 | 10 | 7 | 26 | 0 | 48% | 41% |
+| Hard | 67 | 21 | 4 | 6 | 36 | 0 | 37% | 54% |
+
+Tags on `P`/`W` rows: off-topic 50, boilerplate 40, incomplete 13, factual 5,
+fabricated 1.
+
+Examples, one per verdict:
+
+- `C` — *C++ (Hard), memory corruption under load*: "I capture core dumps and
+  run the service under AddressSanitizer and UndefinedBehaviorSanitizer in a
+  load-test environment… I fix it and prove it with the sanitizer build in CI."
+  Also `C`: the thread-safe queue (lock plus condition), the die-game and coin
+  probability rows (the pairing argument for the exact 1/2), and the legacy
+  test strategy (bug-tracker hotspots, characterisation tests, changed-line
+  coverage, flaky quarantine).
+- `S` — *Machine Translation (Gwen), evaluation*: reference set of news, legal
+  and conversational text, BLEU/METEOR/chrF, precision/recall, human review of
+  low-confidence samples. Correct technique, unverifiable project, so the
+  rule-9 cap applies.
+- `P` — *Angular, importing the same module twice*: "declarations are compiled
+  once" is right, but NgModule instances are per import and services are
+  singletons only when provided at root. Also `P`: the RMSE answer writes
+  `sqrt(mean(error)^2)` instead of `sqrt(mean(error^2))`, and the PHP answer
+  calls `$$message` a "reference variable" when it is a variable variable.
+- `W` — *Version Control (Medium), "what is a merge conflict, and how do you
+  resolve it in Git"*: "I would first understand the situation and the people
+  involved, then communicate openly and agree on a clear plan." No Git, no
+  conflict, no resolution; the same paragraph would fit a question about a
+  disagreeing colleague. 50 of the 91 `W` rows are this shape.
+
+What the run adds to the pilot:
+
+- **The family is confirmed, not the rate.** 90 of 91 `W` rows carry no false
+  claim — 50 answer a different question and 40 say nothing — so the dominant
+  defect is absence, not error. Only 5 rows in 200 make a false technical claim
+  and 1 states a fabricated figure.
+- **Difficulty is the pattern.** Hard rows are the worst (54% `W`), while Medium
+  (48%) is marginally better than Easy (44%): the scenario-style questions
+  ("given our HIPAA system and a latency spike…") are the ones the process prose
+  cannot answer, and those cluster in Hard.
+- **Rule application held up.** Grading the 200 rows used rules 11–13 without a
+  new inconsistency: all 18 `P` rows split cleanly into 13 `incomplete` (right
+  domain, missing the step the question asks for) and 5 `factual` (rule 13,
+  peripheral or central alike), and the one fabricated figure (row 134,
+  "training under an hour on a single node") was graded `W` by rule 5 exactly as
+  the pilot's row 22 was.
+- **One precedence question was still open** and is now rule 14: rows 46, 116,
+  138 and 177 are personal-fact questions whose answers invent a score, a phone
+  number and a major. They are `U`, with the invented specifics listed under
+  data-quality notes, because there is no ground truth for rule 5 to test.
+- **Two subject labels are visibly wrong in context** (row 99, Click mixins, and
+  row 112, array methods, are labelled Behavioral & Career; row 163, class vs
+  function components, is labelled Object-Oriented Programming). These are the
+  residue of item 1's relabel pass, not new errors, and are reported here rather
+  than fixed.
+
+Caveat, unchanged and now twice as large: both runs were graded by the same
+model family that generated the answers. The 43% figure needs a human spot-check
+of at least 10 rows before it is quoted.
 
 ## Reporting
 

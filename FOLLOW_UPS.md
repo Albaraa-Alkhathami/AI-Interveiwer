@@ -11,7 +11,7 @@ Status values: `queued`, `in progress`, `blocked on <x>`, `done`, `dropped`.
 | # | Follow-up | Why it matters | Cost | Status |
 |---:|---|---|---|---|
 | 1 | Subject-label accuracy audit + relabel | `subject` is the brief's filter and the unit of the 138/138 coverage claim; a mislabeled row is unreachable for the reader who wants it | Local embeddings, no API spend; one index rebuild after relabels | done (38 rows; language-subject confusion still unaudited) |
-| 2 | Answer-correctness sample (≈200 rows, rubric) | Every guard checks style and lexicon; nobody has measured whether the answers are *right* | 200 judged rows | in progress — rubric written, 40-row pilot graded at 35% correct-or-generic, standard awaiting sign-off |
+| 2 | Answer-correctness sample (≈200 rows, rubric) | Every guard checks style and lexicon; nobody has measured whether the answers are *right* | 200 judged rows | done — 200 rows graded (seed 7, pilot excluded): 43.0% correct-or-generic, 32.5% strictly correct, 45.5% wrong; 91 of the 91 wrong rows are 50 off-topic + 40 boilerplate + 1 fabricated, only 5 in 200 make a false technical claim. Rubric at `CORRECTNESS_RUBRIC.md`, grades at `correctness_grades_200.csv`. Needs a human spot-check of 10 rows before the figure is quoted |
 | 3 | Question↔answer alignment scan | 831 shared answers are the visible wrong-question symptom; semantically unrelated pairs are the hidden version | Local embeddings, ~free | in progress — tool built, 22 defective answers found, dataset untouched |
 | 4 | Retrieval evaluation + "no confident match" state | The prototype's only value claim is unmeasured, and it always returns k answers even when nothing fits | 150–200 pooled queries | queued |
 | 5 | CI: tests, audit, workbook freshness, index fingerprint | This session kept finding stale-workbook, stale-index and doc-drift bugs that a workflow catches on push | Hours, no tokens | queued |
@@ -76,8 +76,9 @@ the workbook regenerated, the audit passed and 133 tests passed.
 Known scope limit: this audit measures soft-vs-technical confusion only. Java vs
 JavaScript vs C++ mix-ups are not measured and would need a second pass.
 
-Next: item 2 (answer-correctness sample), which needs a rubric and ~200 judged
-rows.
+Next: item 13 (the generic-prose family behind the opening-template
+concentration and most of the 91 wrong answers), which is now the largest open
+defect.
 
 ### 1 Dec 2026 — item 3 started: alignment scan, findings only (no dataset change)
 
