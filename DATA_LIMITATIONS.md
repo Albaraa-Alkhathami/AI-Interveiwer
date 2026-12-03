@@ -88,7 +88,16 @@ Difficulty is inherited from the source and was not re-checked against content.
 
 - Hard is the smallest class (7,182 vs 8,112 Medium), but **every subject now carries all three levels** after the gap-filling pass.
 - Labels appear to track question type rather than measured complexity (Easy ≈ definitional, Medium ≈ comparison, Hard ≈ design/debug/scenario).
-- **Subject labels were inherited from the source files and were never audited until 1 December 2026.** A nearest-centroid check (`audit_subject_labels.py`) compares each question against every subject centroid; the soft-vs-technical subset found 39 rows whose *Behavioural & Career*, *Education* or *Machine Learning* label held plainly technical content. 38 were relabelled (`subject_relabels.csv`, applied by `relabel_subjects.py`): 37 out of Behavioral & Career, one Vue question out of Machine Learning. Three rows were kept because their soft label is correct. The check is not exhaustive: language-vs-language confusion (Java, JavaScript, C++) is unmeasured, so treat `subject` as trustworthy for the soft/technical split and approximate within the technical subjects.
+- **Subject labels were inherited from the source files and were never audited until 1 December 2026.** A nearest-centroid check (`audit_subject_labels.py`) compares each question against every subject centroid; the soft-vs-technical subset found 39 rows whose *Behavioural & Career*, *Education* or *Machine Learning* label held plainly technical content. 38 were relabelled (`subject_relabels.csv`, applied by `relabel_subjects.py`): 37 out of Behavioral & Career, one Vue question out of Machine Learning. Three rows were kept because their soft label is correct.- **The soft/technical split is still not trustworthy, and the centroids cannot see
+  the gap.** A lexical screen (`audit_soft_labels.py`, 3 December 2026) finds **126 of
+  the 559** remaining *Behavioral & Career* rows (23%) to be plainly technical
+  questions - Angular, React, JavaScript, Java and general CS - with no behavioural
+  content at all. The other five soft subjects are clean at 0. The centroid check
+  missed every one of them because that subject's own centroid is a blend of the two
+  kinds of question. Four more labels were repaired on 3 December
+  (`subject_relabels_correctness.csv`). Treat `subject` as reliable for the other 45
+  subjects and **unreliable for Behavioral & Career** until the 126 are reviewed;
+  language-vs-language confusion (Java, JavaScript, C++) remains unmeasured.
 - Row counts are not level-balanced within a subject: the generated cells were filled to a fixed target, not to proportional depth.
 
 **Impact:** "Hard" is not calibrated across subjects, so difficulty-balanced sampling is possible but not difficulty-comparable.

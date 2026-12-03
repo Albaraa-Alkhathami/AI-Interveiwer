@@ -197,11 +197,14 @@ What the run adds to the pilot:
   138 and 177 are personal-fact questions whose answers invent a score, a phone
   number and a major. They are `U`, with the invented specifics listed under
   data-quality notes, because there is no ground truth for rule 5 to test.
-- **Two subject labels are visibly wrong in context** (row 99, Click mixins, and
-  row 112, array methods, are labelled Behavioral & Career; row 163, class vs
-  function components, is labelled Object-Oriented Programming). These are the
-  residue of item 1's relabel pass, not new errors, and are reported here rather
-  than fixed.
+- **Three subject labels were wrong in context** (row 99, Click mixins, and row
+  112, array methods, under Behavioral & Career; row 163, class vs function
+  components, under Object-Oriented Programming). Fixed on 3 December
+  (`subject_relabels_correctness.csv`, four rows including row 112's mutation
+  twin). None of them was in the 38-row pass, and the defect is not scattered: a
+  lexical screen (`audit_soft_labels.py`) finds 126 of the 559 remaining
+  Behavioral & Career rows are technical questions, while the other five soft
+  subjects are clean. That is item 14 in `FOLLOW_UPS.md`, not a one-off.
 
 Caveat, unchanged and now twice as large: both runs were graded by the same
 model family that generated the answers. The 43% figure needs a human spot-check
