@@ -21,7 +21,7 @@ Status values: `queued`, `in progress`, `blocked on <x>`, `done`, `dropped`.
 | 9 | Restate or enforce the answer-length contract | Measured median 250 words, 58% above the documented 220-word target; every future rewrite pays ~2x the intended tokens | Doc edit, or a shorter target for new work | queued |
 | 10 | Quota forecaster | Real numbers exist (48 requests for 41 small rows, ~215 answers/day); converts a pool size into days | Trivial | queued |
 | 11 | Personal-data question cleanup | Measured at 28 rows (0.1%) — already nearly clean | Trivial | dropped (measurement says it is not a project) |
-| 12 | Repair the 22 defective answers the alignment scan found | 4 answers reply as the *source chatbot* ("I am an AI assistant chatbot developed by Dinh Xuan Huy…") to "Who are you?"; 16 contain a literal placeholder "n"; 2 invent a different person | ~22 rewrite calls | queued — cheap, jump the queue |
+| 12 | Repair the defective answers the alignment scan found | 4 answers replied as the *source chatbot*; 44 contained a literal placeholder "n"; 2 invented a different person. The widened detector found **50** rows, not the 22 first reported | 92 rewrite calls over four capped passes | done |
 | 13 | Decide the policy for opening-template concentration | 16 openings share the first 80 characters of ~20,700 rows (88%); another 65 use an unmeasured "It is important because…" family | regeneration at scale, or document and accept | queued |
 
 ## Evidence behind the ranking (measured 1 December 2026)
@@ -111,3 +111,29 @@ reading the text, not by the score alone.
 
 Next: the owner reviews this list. (a)+(b)+names are queued as item 12, the
 template policy as item 13, both after the decision on item 2's rubric.
+
+### 1 Dec 2026 — item 12 done: 50 defective answers rewritten
+
+**The first count was wrong.** The 22 rows reported from the alignment scan came
+from a pattern that only matched `owned n` and `n efficient`; widening it to
+`For n <word>` and the other observed forms found **50** rows: 4 chatbot leaks,
+44 placeholder `n`, 2 invented names. All 50 were rewritten rather than the 22,
+since they are the same defect.
+
+Four passes against a 60-request cap: 60 requests (35 accepted) → 26 (14) → 5
+(2) → 1 (1). **92 requests, 52 answers accepted, no daily-quota stop.** The
+rejections were the guard catching invented metrics in the replacements, so the
+last passes carried an explicit "no digits" instruction.
+
+Persona decision recorded: the six identity rows now all use one name, **Alex
+Petrov**, and no other persona name appears. That name is fictional, which is
+consistent with the corpus convention (the email and phone answers also invent
+plausible details), but the inconsistency and the chatbot leak were defects.
+
+Result: 0 leaked personas, 0 placeholders, 0 non-canonical names; 50 rows
+changed; typography cleaned (49 characters, 16 rows). The index was **not**
+rebuilt - answer-only edits leave the fingerprint valid, confirmed by a query
+answering without a rebuild. Workbook regenerated, audit PASS, 133 tests pass.
+
+Remaining: item 13 (opening-template policy) is still open, and item 2 needs
+the rubric decision.
