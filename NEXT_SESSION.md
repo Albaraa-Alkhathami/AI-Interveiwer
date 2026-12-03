@@ -95,8 +95,8 @@ Splatting). Straight after the 390-row apply it reported **13** further rows, th
 **0** on the fourth pass; the file went 23,535 → **23,513** with cells at 138/138 and the smallest
 cell 1. Each non-zero pass has to be applied before the next can see the change, and every apply
 invalidates the embedding index: `dedupe_answers.py` loads question vectors through
-`search_app.build_index`, so a check pass after an apply pays a ~25-minute rebuild of 23.5k
-questions. Budget a few passes and stop only when one reports 0 rows. The pass that reported 0
+`search_app.build_index`, so a check pass after an apply pays a rebuild of 23.5k questions: four
+measured passes on 1 Dec took 12, 13 and 12 minutes for 23,522, 23,515 and 23,513 rows. Budget a few passes and stop only when one reports 0 rows. The pass that reported 0
 also wrote the 23,513 x 384 embeddings, so no separate `--rebuild` was needed.
 
 **16 Nov 2026, first attempt:** the daily cap was already spent. 200 requests returned 4 ok and

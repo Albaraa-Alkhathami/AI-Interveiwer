@@ -112,7 +112,8 @@ Run this after **any** dataset or script change:
    (needs `openpyxl`). It prints rows, subject count and the saved path.
 4. **Index rebuild is usually unnecessary.** The cache fingerprint hashes only
    `subject + question`, so answer-only edits keep the existing `.npy`. Changing questions,
-   subjects or row order **does** invalidate it: `python search_app.py --rebuild` (~10 min).
+   subjects or row order **does** invalidate it: `python search_app.py --rebuild` (~13 min measured
+   for 23.5k rows; any script that calls `search_app.build_index` pays the same).
 5. Update the figures in `DATA_LIMITATIONS.md` if counts changed — they are measured, not
    approximated, and stale numbers there are treated as bugs.
 6. Commit with a message explaining *why*. Never commit `embeddings/`, `*.log`, `*.bundle`,
