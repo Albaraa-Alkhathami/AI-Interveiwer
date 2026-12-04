@@ -25,6 +25,14 @@ from clean_answers import clean, normalise_typography, safe  # noqa: E402
 
 REQUIRED_COLUMNS = ["prompt", "question", "answer", "subject", "difficulty"]
 
+# The model lives in the gitignored embeddings/ cache, so a clean clone - and CI -
+# cannot run the two end-to-end CLI queries that search the real index.
+INDEX_READY = (BASE / "embeddings" / "model" / "model.onnx").exists()
+requires_index = pytest.mark.skipif(
+    not INDEX_READY,
+    reason="needs embeddings/model; build it with python search_app.py --rebuild",
+)
+
 
 @pytest.fixture(scope="module")
 def rows() -> list[dict]:
@@ -61,6 +69,7 @@ def test_every_subject_covers_all_three_levels(rows):
     assert not missing, f"uncovered cells: {missing}"
 
 
+@requires_index
 def test_subject_filter_is_exact_and_excludes_the_other_subject():
     """`-s Java` must never surface JavaScript rows (the bug the exact match fixed)."""
     out = subprocess.run(
@@ -104,6 +113,7 @@ def test_rebuild_alone_finishes_without_loading_the_embedder(monkeypatch):
     sa.main()  # a SystemExit here is the bug this pins
 
 
+@requires_index
 def test_difficulty_filter_returns_only_that_level():
     out = subprocess.run(
         [sys.executable, "search_app.py", "-q", "memory management and pointers", "-d", "Hard", "-k", "5"],

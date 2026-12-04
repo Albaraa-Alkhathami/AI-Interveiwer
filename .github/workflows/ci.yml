@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Tests, audit and freshness
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      # The two end-to-end CLI query tests need the gitignored embedding model and
+      # skip on a clean clone; everything else runs offline.
+      - name: Unit tests
+        run: python -m pytest tests -q
+
+      - name: Dataset audit
+        run: python audit_dataset.py combined_dataset.csv
+
+      # Fails when final_dataset.xlsx or index_fingerprint.txt is stale.
+      - name: Committed artefacts match the dataset
+        run: python check_freshness.py

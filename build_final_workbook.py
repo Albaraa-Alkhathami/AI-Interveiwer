@@ -15,6 +15,7 @@ SRC = os.path.join(BASE, "combined_dataset.csv")
 OUT = os.path.join(BASE, "final_dataset.xlsx")
 
 DIFF_ORDER = ["Easy", "Medium", "Hard"]
+LIMITED = "limited data (<20 questions)"
 
 CANON = {
     "Security": "Cybersecurity",
@@ -54,9 +55,9 @@ def canon(s):
     return CANON.get(s, s)
 
 
-def load():
+def load(path=SRC):
     rows = []
-    with open(SRC, encoding="utf-8-sig", newline="") as fh:
+    with open(path, encoding="utf-8-sig", newline="") as fh:
         for r in csv.DictReader(fh):
             rows.append([
                 (r.get("prompt") or "").strip(),
@@ -94,6 +95,27 @@ def collapse(rows):
         kept.append(list(best) + [len(g)])
         removed += len(g) - 1
     return kept, removed
+
+
+def prepare(path=SRC):
+    """The rows the All Questions sheet holds, plus the load counts.
+
+    check_freshness.py compares the committed workbook against this function, so
+    the sheet and its gate cannot drift apart.
+    """
+    raw = load(path)
+    seen = set()
+    unique = []
+    for r in raw:
+        key = tuple(r[:5])
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(r)
+    rows, collapsed = collapse(unique)
+    subjects = Counter(r[3] for r in rows)
+    rows = [list(r) + [LIMITED if subjects[r[3]] < 20 else ""] for r in rows]
+    return rows, len(raw), len(raw) - len(unique), collapsed
 
 
 def style_header(ws, row, ncols, fill=NAVY):
@@ -158,18 +180,7 @@ def num(ws, row, col, value, fill=None, bold=False, fmt=None):
 
 
 def main():
-    rows = load()
-    raw_count = len(rows)
-    seen = set()
-    unique_rows = []
-    for r in rows:
-        key = tuple(r[:5])
-        if key in seen:
-            continue
-        seen.add(key)
-        unique_rows.append(r)
-    dropped = raw_count - len(unique_rows)
-    rows, collapsed = collapse(unique_rows)
+    rows, raw_count, dropped, collapsed = prepare()
     total = len(rows)
     subjects = Counter(r[3] for r in rows)
     diffs = Counter(r[4] for r in rows)
@@ -177,9 +188,7 @@ def main():
     diff_levels = [d for d in DIFF_ORDER if d in diffs] + sorted(d for d in diffs if d not in DIFF_ORDER)
     distinct_q = len({r[1].lower() for r in rows})
     subj_rank = subjects.most_common()
-    LIMITED = "limited data (<20 questions)"
     flagged = [s for s, n in subj_rank if n < 20]
-    rows = [list(r) + [LIMITED if subjects[r[3]] < 20 else ""] for r in rows]
 
     wb = openpyxl.Workbook()
 

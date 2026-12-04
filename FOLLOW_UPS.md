@@ -14,7 +14,7 @@ Status values: `queued`, `in progress`, `blocked on <x>`, `done`, `dropped`.
 | 2 | Answer-correctness sample (≈200 rows, rubric) | Every guard checks style and lexicon; nobody has measured whether the answers are *right* | 200 judged rows | done — 200 rows graded (seed 7, pilot excluded): 43.0% correct-or-generic, 32.5% strictly correct, 45.5% wrong; 91 of the 91 wrong rows are 50 off-topic + 40 boilerplate + 1 fabricated, only 5 in 200 make a false technical claim. Rubric at `CORRECTNESS_RUBRIC.md`, grades at `correctness_grades_200.csv`. Needs a human spot-check of 10 rows before the figure is quoted |
 | 3 | Question↔answer alignment scan | 831 shared answers are the visible wrong-question symptom; semantically unrelated pairs are the hidden version | Local embeddings, ~free | done — `audit_alignment.py --exclude-boilerplate --exclude-family 200 --embed 600` embedded the worst 600 of the 2,539 rows left once the 789-row boilerplate pool and 20,185 rows in opening-template families were removed. **No mismatch was found in what was read, which is weaker than none existing**: the worst 45 of those 600 pairs (7.5% of the embedded tail, 1.8% of the 2,539 rows tested, 0.19% of the file) are either filler or do answer their question, and the lowest cosine (0.348) belongs to a template. The other 555 embedded pairs and the 1,939 rows that were never embedded went unread, and the 20,185 rows dropped as opening-template families were never tested semantically at all, so the finding bounds the defect to "not visible in the 1.8% inspected". The shared-answer symptom is the same filler: of the 19,510 question pairs inside the 136 groups, 92.7% score below 0.7 cosine, so one template is reused across unrelated questions rather than near-duplicate questions. Two things the scan did surface are new work: 765 rows of subject-named template variants that slip past both the 80-character and 200-row filters (item 13), and contradictory persona facts (item 15) |
 | 4 | Retrieval evaluation + "no confident match" state | The prototype's only value claim is unmeasured, and it always returns k answers even when nothing fits | 150–200 pooled queries | done — `evaluate_retrieval.py` over 150 labelled queries (`retrieval_queries.csv`): exact-question text returns its own row 60/60 (MRR 1.000, a wiring check); natural phrasings return the expected subject only 22/50 (44%), and 31/50 (62%) return a topically relevant row once the 9 misses that land under another subject label are counted; 19/50 (38%) return something that does not answer. The 40 out-of-scope queries score 0.427-0.667, overlapping real queries, so `search_app.py` now refuses below `NO_MATCH_THRESHOLD = 0.60` (`--min-score` to change, 0 to disable): 94% of natural queries still answered, 92% of out-of-scope refused |
-| 5 | CI: tests, audit, workbook freshness, index fingerprint | This session kept finding stale-workbook, stale-index and doc-drift bugs that a workflow catches on push | Hours, no tokens | queued |
+| 5 | CI: tests, audit, workbook freshness, index fingerprint | This session kept finding stale-workbook, stale-index and doc-drift bugs that a workflow catches on push | Hours, no tokens | done - `.github/workflows/ci.yml` (push to `main`, PRs, manual): `pytest tests`, `audit_dataset.py`, then `check_freshness.py`, which compares the All Questions sheet of the committed `final_dataset.xlsx` with the rows `build_final_workbook.prepare()` produces now and the dataset fingerprint with the new committed `index_fingerprint.txt`. Tests 137 -> 142 (5 for the gate). Limits: the workflow has not run on GitHub yet, and a clean clone cannot run the two end-to-end CLI query tests or inspect a `.npy`, so the index check verifies the record, not a vector file |
 | 6 | Provenance sidecar + data card + release assets | Rows carry no model, date, run or prompt version; the repo grew ~240 MB because a 60 MB CSV is committed per version | A sidecar CSV, a data card, a GitHub release | queued |
 | 7 | Semantic duplication below the 0.98 star rule | `DATA_LIMITATIONS.md` admits it is not measured exhaustively; reviewers will ask how independent the samples are | Local embeddings + a written threshold policy | queued |
 | 8 | Thin-subject decision: merge or generate | 6 subjects / 82 rows still carry the limited-data flag; blocks any "complete" claim | ~100 generated questions, or a relabel | blocked on the owner's choice |
@@ -43,6 +43,37 @@ Status values: `queued`, `in progress`, `blocked on <x>`, `done`, `dropped`.
 - **Answer correctness:** no measurement exists at all — not small, absent.
 
 ## Log
+
+### 4 Dec 2026 — item 5 done: CI gate for tests, audit and staleness
+
+Added `.github/workflows/ci.yml` plus `check_freshness.py` and `requirements-dev.txt`. The
+workflow runs the suite, `audit_dataset.py` and the freshness gate on push to `main`, on
+pull requests and on demand.
+
+The gate has two checks, each aimed at a bug this project has already shipped:
+
+| Check | What it compares | Failure it catches |
+|---|---|---|
+| workbook | every row of the All Questions sheet against `build_final_workbook.prepare()`, which `main()` now also uses | a `final_dataset.xlsx` committed after the CSV moved on, so the ~10 MB workbook ships rows the dataset no longer has |
+| index fingerprint | `index_fingerprint.txt` against `search_app.fingerprint()` | a question, subject or row-order edit without `search_app.py --rebuild`; the index silently returns vectors that no longer align with rows |
+
+`build_final_workbook.load()`/`prepare()` were parameterised and `main()` now calls
+`prepare()` so the sheet and the check cannot drift apart. Answer-only edits leave the
+fingerprint valid (the fingerprint hashes only `subject + question`), which matches the
+documented rule that they need no rebuild.
+
+Verified locally: `python check_freshness.py` passes against the real artefacts
+(23,513 workbook rows, fingerprint `b7888ec4`), `python -m pytest tests -q` -> **142 passed**.
+The first clean-clone run of the gate failed at row 461 on answers that looked identical;
+the cause was `git archive` with `core.autocrlf=true` writing CRLF into quoted multi-line
+fields, which the workbook holds as LF. That is layout, not content, so the gate now
+compares whitespace-normalised cells and a test pins it (142nd test). A real content change
+still fails, which the edited-answer test asserts.
+
+Not verified: the workflow itself has never run on GitHub, and a clean clone
+(`embeddings/` absent) skips the two end-to-end CLI query tests through a new
+`requires_index` marker instead of exercising them, so CI does not cover the exact-subject
+filter end to end. First push is the first evidence the workflow is green.
 
 ### 1 Dec 2026 — queue created; item 1 started
 

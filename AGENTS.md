@@ -103,6 +103,7 @@ enforces the mechanical ones:
 | `sample_correctness.py` | reproducible stratified sample for the correctness review (see `CORRECTNESS_RUBRIC.md`) | `--n`, `--seed`, `--out`, `--exclude`, `--show` |
 | `relabel_subjects.py` | apply a reviewed `question, old_subject, new_subject` file | dry run by default, `--apply`; recomputes `data_flag`, refuses to empty a cell |
 | `build_final_workbook.py` | regenerate `final_dataset.xlsx` from the CSV | none; needs `openpyxl`, writes next to the script |
+| `check_freshness.py` | CI gate: fail when the committed workbook or the recorded index fingerprint no longer matches the CSV | `--workbook`, `--index`, `--record` (the only mode that writes) |
 
 ## Post-edit checklist
 
@@ -116,14 +117,30 @@ Run this after **any** dataset or script change:
    markdown or typographic punctuation.
 3. Rebuild the workbook if `combined_dataset.csv` changed: `python build_final_workbook.py`
    (needs `openpyxl`). It prints rows, subject count and the saved path.
-4. **Index rebuild is usually unnecessary.** The cache fingerprint hashes only
+4. `python check_freshness.py` - the gate CI runs: the All Questions sheet and the
+   recorded `index_fingerprint.txt` must both match `combined_dataset.csv`. After an index
+   rebuild, run `python check_freshness.py --record`. Answer-only edits change the workbook
+   (it holds the answers) but not the fingerprint, which is why they need no index rebuild.
+5. **Index rebuild is usually unnecessary.** The cache fingerprint hashes only
    `subject + question`, so answer-only edits keep the existing `.npy`. Changing questions,
    subjects or row order **does** invalidate it: `python search_app.py --rebuild` (~13 min measured
    for 23.5k rows; any script that calls `search_app.build_index` pays the same).
-5. Update the figures in `DATA_LIMITATIONS.md` if counts changed — they are measured, not
+6. Update the figures in `DATA_LIMITATIONS.md` if counts changed — they are measured, not
    approximated, and stale numbers there are treated as bugs.
-6. Commit with a message explaining *why*. Never commit `embeddings/`, `*.log`, `*.bundle`,
+7. Commit with a message explaining *why*. Never commit `embeddings/`, `*.log`, `*.bundle`,
    `.qkeep/` or scratch CSVs — `.gitignore` covers them.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every push to `main`, on pull requests and on demand:
+`python -m pytest tests -q`, `python audit_dataset.py combined_dataset.csv`, then
+`python check_freshness.py`.
+
+What it can and cannot see on a clean clone: `embeddings/` is gitignored, so the two
+end-to-end CLI query tests are marked `requires_index` and skip there, and the index check
+compares the committed `index_fingerprint.txt` with a freshly computed fingerprint rather
+than inspecting any `.npy`. A red build therefore means the committed workbook or the
+recorded fingerprint is stale - rebuild the artefact, do not delete the check.
 
 ## Data rules
 
