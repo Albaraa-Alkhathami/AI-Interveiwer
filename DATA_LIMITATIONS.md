@@ -178,9 +178,7 @@ The answers are machine-generated and were not fact-checked.
   0.98 of the row being kept, which protected 38 of the 602 and left **390 deletable**:
   Education 102 -> 57, 3D Gaussian Splatting 97 -> 42, Machine Translation (Gwen) 84 -> 26,
   Behavioral & Career 636 -> 600, Java 472 -> 442. Applied on 1 Dec: cells stayed 138/138 and
-  the smallest cell at 1 row, but four subjects fell under 20 questions (see §3). The pass is not
-  idempotent - deleting a representative changes which row the star rule compares against - so a
-  second run immediately reports **13 further deletable rows**, which are still in the file. The earlier
+  the smallest cell at 1 row, but four subjects fell under 20 questions (see §3).   The pass is not idempotent - deleting a representative changes which row the star rule compares against - so a second run reported **13 further deletable rows**; the 7- and 2-row passes that followed removed them, and the current file measures 0 deletable at 0.98 (closest remaining pair 0.97999, section 11). The earlier
   457 figure counted the chained groups and overstated; run `python dedupe_answers.py` for the
   current numbers, or `--lens answer` for every answer-body scope (body duplicates are counted
   separately).
@@ -245,13 +243,55 @@ result, now labelled unconfirmed.
 five at rank 1, not for most of them. A study tool would need reranking, or a labelled
 query set an order of magnitude larger, before quoting an accuracy figure.
 
-## 11. Duplicate removal is textual only
+## 11. Duplicate removal stops at 0.98; semantic duplication below it is now measured
 
 Questions were compared after lowercasing, whitespace collapsing and trailing-punctuation stripping; generated candidates were additionally checked against the corpus by embedding cosine similarity > 0.90.
 
-**Impact:** paraphrases of the same question ("What is X?" vs "Can you explain X?") remain as separate rows. 0 exact duplicates exist, but semantic duplication persists below that threshold and is not measured exhaustively.
+Measured on the current file with the cached BAAI/bge-small-en-v1.5 vectors (23,513 x 384,
+`subject. question` text, `python measure_semantic_duplication.py`, results in
+`semantic_duplication.json`):
 
-**Mitigation:** run embedding-based clustering before treating rows as independent samples.
+| Cosine threshold | >= 0.98 | >= 0.95 | >= 0.90 | >= 0.80 |
+|---|---:|---:|---:|---:|
+| question pairs | 0 | 181 | 6,109 | 479,443 |
+| rows with at least one such neighbour | 0 | 266 | 3,596 | 21,034 |
+| rows a star-rule pass would remove | **0** | **138** | **1,926** | **15,465** |
+
+- **At 0.98 nothing remains.** The closest pair in the file is 0.97999 ("Where can I send job
+  opportunities?" against "Could you tell me where can I send job opportunities?"), and
+  `dedupe_answers.py` independently reports 0 clusters and 0 deletable rows.
+- **0.95 is not safe for automatic deletion.** Most of the 181 pairs in 0.95-0.98 are one
+  question reworded ("What awards or scholarships have you won?" against "Could you tell me what
+  awards or scholarships have you won?"), but the same band holds "Why is TameMini-GS
+  important?" against "What was your role in TameMini-GS?" at 0.979 - different questions
+  sharing an interrogative frame.
+- **The similarity scale is compressed, so a low threshold measures the subject, not the
+  question.** The median row's nearest neighbour is 0.857 and 21,034 rows have a neighbour above
+  0.80. Union-find at 0.80 chains those into one group of 19,093 rows, at which point the number
+  describes the embedding space rather than duplication. The star rule is the only usable
+  count: a row goes only when it is within the threshold of a row already kept, in dataset
+  order, which is what `dedupe_answers.py` does.
+
+**Threshold policy** - what a future pass should do, and why the two thresholds differ:
+
+| Cosine | Reading | Action |
+|---:|---|---|
+| >= 0.98 | the same question, reworded | merge, keeping one representative; 0 rows today |
+| 0.95-0.98 | probably the same question | review the 138-row list and delete only after reading the pair |
+| 0.90-0.95 | related but distinct | not duplicates; generated candidates are still rejected at 0.90 so the file does not gain new near-duplicates |
+| < 0.90 | distinct | no action |
+
+The asymmetry is deliberate. Rejecting a generated candidate at 0.90 costs one API call and no
+coverage; deleting a row at 0.90 would remove a distinct question permanently, and 1,926 rows
+sit within 0.90 of another question. Read the cosine as a review filter, not a verdict.
+
+**Impact:** rows are not independent samples at the 0.95 level for 138 of them, and paraphrases
+below 0.98 survive as separate rows by design. The file is duplicate-free at the threshold it was
+deduped on, which is a weaker claim than "no duplicates".
+
+**Mitigation:** run `python measure_semantic_duplication.py` before treating rows as independent
+samples, quote the 0.95 review list rather than claiming the file is duplicate-free below 0.98,
+and apply the star rule when removing anything.
 
 ## 12. Prompt column is templated, not independent
 
@@ -272,7 +312,7 @@ Industry-subject answers are frequently long multi-paragraph scenarios (1,500–
 The file carries no information about:
 
 - source documents, licences or consent for the underlying material;
-- generation model, prompt version or temperature per row — only in aggregate, via this document and the generation scripts;
+- generation model and prompt version for the 23,076 answers written before 4 December 2026 — `generation_runs.csv` records both, plus a timestamp, for every row a later run produces, and the sidecar credits those as `run_log`; temperature and run-level settings are still not recorded;
 - language (assumed English throughout);
 - author/reviewer, or any human sign-off;
 - timestamps, so rows cannot be ordered or traced.

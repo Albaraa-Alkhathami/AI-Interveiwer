@@ -146,6 +146,8 @@ Difficulty was inherited from the sources and never re-checked against content
   200 make a false technical claim. The grades come from the same model family that wrote the
   answers and still need a human spot-check.
 - Multiple acceptable answers per question: deduplication kept exactly one.
+- Treating rows as independent samples without checking: no question pair remains at cosine
+  0.98, but 138 rows sit within 0.95 of another question and 1,926 within 0.90 (limitations §11).
 - Per-subject benchmarking on the six flagged subjects (10-19 questions each).
 - Training a model to answer truthfully: 78.7% of answers contain no unique sentence, and
   831 rows share their answer text with another row, across 136 distinct texts. Both figures

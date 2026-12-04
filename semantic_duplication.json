@@ -1,0 +1,50 @@
+{
+  "rows": 23513,
+  "pairs_recorded_at": 0.8,
+  "pairs_recorded": 479443,
+  "nearest": {
+    "p50": 0.8573,
+    "p90": 0.9109,
+    "p99": 0.9524,
+    "p99.9": 0.9785,
+    "max": 0.98
+  },
+  "thresholds": [
+    {
+      "threshold": 0.8,
+      "pairs": 479443,
+      "rows_with_a_neighbour": 21034,
+      "groups": 384,
+      "rows_in_groups": 21034,
+      "largest_group": 19093,
+      "star_rule_deletable": 15465
+    },
+    {
+      "threshold": 0.9,
+      "pairs": 6109,
+      "rows_with_a_neighbour": 3596,
+      "groups": 775,
+      "rows_in_groups": 3596,
+      "largest_group": 985,
+      "star_rule_deletable": 1926
+    },
+    {
+      "threshold": 0.95,
+      "pairs": 181,
+      "rows_with_a_neighbour": 266,
+      "groups": 119,
+      "rows_in_groups": 266,
+      "largest_group": 12,
+      "star_rule_deletable": 138
+    },
+    {
+      "threshold": 0.98,
+      "pairs": 0,
+      "rows_with_a_neighbour": 0,
+      "groups": 0,
+      "rows_in_groups": 0,
+      "largest_group": 1,
+      "star_rule_deletable": 0
+    }
+  ]
+}
