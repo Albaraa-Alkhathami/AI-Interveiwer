@@ -8,8 +8,8 @@ Why a release instead of a commit: the CSV is 60 MB and every committed version
 adds ~27 MB packed to the repository. A release asset costs the repository
 nothing, so future dataset versions belong there.
 
-The bundle holds the CSV, the workbook, the provenance sidecar, the data card and
-the limitations document, zipped, plus a `.sha256` beside it. The script never
+The bundle holds the CSV, the workbook, the provenance sidecar, the run log, the
+data card and the limitations document, zipped, plus a `.sha256` beside it. The script never
 creates a tag, pushes, or uploads: publishing is the explicit `gh release create`
 line it prints, which needs the owner's authorisation.
 """
@@ -31,6 +31,7 @@ BUNDLE = [
     "combined_dataset.csv",
     "final_dataset.xlsx",
     "dataset_provenance.csv",
+    "generation_runs.csv",
     "DATA_CARD.md",
     "DATA_LIMITATIONS.md",
 ]

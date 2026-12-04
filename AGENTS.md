@@ -112,6 +112,13 @@ enforces the mechanical ones:
 | `build_provenance.py` | rebuild `dataset_provenance.csv` (per-row question/answer origin, keyed by question SHA-1) | `--summary`, `--local-snapshots` (writes the gitignored `.local.csv`) |
 | `make_release.py` | verify freshness, bundle the release zip and `.sha256` in `dist/`, print the `gh release create` line | `--check`; never tags, pushes or uploads |
 
+Both generators append one row per accepted answer to `generation_runs.csv`
+(`question_sha1, script, model, timestamp, prompt_version, run_id`) through `run_log.py`.
+The file is committed: it is the only per-row record of which model, when, and with which
+prompt produced an answer, and `build_provenance.py` credits those answers as `run_log`.
+`prompt_version` is `<script>/<n>:<digest>`, where the digest covers the prompt text, so an
+edited prompt cannot reuse an old version label. `--run-log PATH` writes elsewhere.
+
 ## Post-edit checklist
 
 Run this after **any** dataset or script change:
@@ -138,7 +145,8 @@ Run this after **any** dataset or script change:
 7. Update the figures in `DATA_LIMITATIONS.md` and `DATA_CARD.md` if counts changed — they are measured, not
    approximated, and stale numbers there are treated as bugs.
 8. Commit with a message explaining *why*. Never commit `embeddings/`, `*.log`, `*.bundle`,
-   `.qkeep/` or scratch CSVs — `.gitignore` covers them.
+   `.qkeep/` or scratch CSVs — `.gitignore` covers them. `generation_runs.csv` is the
+exception: it is the provenance record and must be committed.
 
 ## Continuous integration
 
@@ -228,6 +236,8 @@ routine, reversible steps — that is filler, and it buries the real decisions.
   bundle exists locally (`git-history-backup-2026-11-14.bundle`, gitignored). Adding the dataset
   as a fresh commit costs ~27 MB packed, so prefer release assets over repeated commits;
   `make_release.py` prepares one but nothing has been published yet.
-- No run ever recorded the model, timestamp or prompt version per row. `dataset_provenance.csv`
-  attributes 23,193 questions and 449 answers to committed files; 23,076 answers are `unknown`.
-  Closing that needs a committed run log written by the generators, not a better parser.
+- No run before 4 Dec 2026 recorded the model, timestamp or prompt version per row.
+  `dataset_provenance.csv` attributes 23,193 questions and 437 answers to committed files; the
+  other 23,076 answers are `unknown`. The mechanism now exists (`generation_runs.csv`, written
+  by both generators and read by `build_provenance.py`), but it only covers rows a future run
+  produces; the existing ones cannot be attributed after the fact.

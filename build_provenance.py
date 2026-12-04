@@ -20,10 +20,12 @@ first hit wins; `unknown` means no committed file holds the text. Answer matchin
 is per question on purpose: the same sentence appearing under a different
 question is not evidence that this row came from there.
 
-What the sidecar deliberately does not claim: the model, date, prompt version or
-run that produced an answer. The pipeline never recorded any of those per row, so
-inventing them from file dates would be worse than saying `unknown`. See
-DATA_CARD.md for the measured size of that gap.
+The model, date and prompt version are not in the sidecar itself: an answer named in
+the committed run log (`generation_runs.csv`, written by the two generators) gets the
+origin `run_log`, and that log row holds `model`, `timestamp`, `prompt_version` and
+`run_id` for the same question hash. Join the two on `question_sha1`. Rows written
+before the log existed stay `unknown`: guessing a model from a file date would be
+worse than saying so. See DATA_CARD.md for the measured size of that gap.
 
 `--local-snapshots` adds the two pre-clean copies that exist only on the owner's
 machine (`combined_dataset_original_backup.csv`, `combined_dataset_before_cleanup.csv`)
@@ -35,7 +37,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import hashlib
 import io
 import json
 import sys
@@ -43,6 +44,8 @@ import zipfile
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
+
+import run_log
 
 BASE = Path(__file__).resolve().parent
 CSV_PATH = BASE / "combined_dataset.csv"
@@ -56,8 +59,9 @@ def normalise(text) -> str:
     return " ".join((text or "").lower().split())
 
 
-def question_sha1(text: str) -> str:
-    return hashlib.sha1(normalise(text).encode("utf-8")).hexdigest()
+# One implementation, shared with run_log.py, because the sidecar and the log must join
+# on the same key; check_freshness.py imports this name.
+question_sha1 = run_log.question_sha1
 
 
 @dataclass(frozen=True)
@@ -129,18 +133,27 @@ def index_source(source: Source) -> tuple[str, set[str], dict[str, set[str]]]:
     return source.name, questions, answers
 
 
-def build(dataset_rows: list[dict], question_sources, answer_sources) -> list[dict]:
-    """Classify each row against the sources, first match wins."""
+def build(dataset_rows: list[dict], question_sources, answer_sources,
+          run_records: dict[str, dict] | None = None) -> list[dict]:
+    """Classify each row against the sources, first match wins.
+
+    The run log is checked first for answers: it is the only per-row record of which
+    model wrote the text, so it outranks a review CSV it also produced. It never credits
+    a question, because a rewrite batch did not write the question it answers.
+    """
     q_index = [index_source(s) for s in question_sources]
     a_index = [index_source(s) for s in answer_sources]
+    run_records = run_records or {}
 
     records = []
     for row in dataset_rows:
         question = normalise(row["question"])
         answer = normalise(row["answer"])
         q_name = next((name for name, questions, _ in q_index if question in questions), "unknown")
-        a_name = next((name for name, _, answers in a_index
-                       if answer in answers.get(question, ())), "unknown")
+        key = question_sha1(row["question"])
+        a_name = (run_log.ORIGIN if key in run_records else
+                  next((name for name, _, answers in a_index
+                        if answer in answers.get(question, ())), "unknown"))
         records.append({
             "question_sha1": question_sha1(row["question"]),
             "question_origin": q_name,
@@ -182,6 +195,8 @@ def main() -> int:
     ap.add_argument("--local-snapshots", action="store_true",
                     help="also credit the owner's local pre-clean copies")
     ap.add_argument("--summary", action="store_true", help="print counts and write nothing")
+    ap.add_argument("--run-log", default=run_log.DEFAULT_PATH.name,
+                    help="committed per-row run log to credit (default generation_runs.csv)")
     args = ap.parse_args()
 
     with open(CSV_PATH, encoding="utf-8-sig", newline="") as fh:
@@ -190,7 +205,9 @@ def main() -> int:
     answer_sources = QUESTION_SOURCES + REWRITE_SOURCES
     if args.local_snapshots:
         answer_sources = answer_sources + LOCAL_SOURCES
-    records = build(dataset_rows, QUESTION_SOURCES, answer_sources)
+    run_records = run_log.load(BASE / args.run_log)
+    print(f"run log entries           : {len(run_records):,}")
+    records = build(dataset_rows, QUESTION_SOURCES, answer_sources, run_records)
     stats = summarise(records)
     print_summary(stats)
     if args.summary:

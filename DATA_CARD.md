@@ -2,7 +2,7 @@
 
 **File:** `combined_dataset.csv`
 **Snapshot:** 23,513 rows, 46 subjects, 138/138 subject x difficulty cells, measured 4 December 2026
-**Companion files:** `final_dataset.xlsx` (workbook), `dataset_provenance.csv` (per-row sidecar)
+**Companion files:** `final_dataset.xlsx` (workbook), `dataset_provenance.csv` (per-row sidecar), `generation_runs.csv` (run log, section 2)
 **Limitations in detail:** `DATA_LIMITATIONS.md` - read it before any use beyond practice
 **Answer-correctness sample:** `CORRECTNESS_RUBRIC.md`
 
@@ -36,9 +36,11 @@ Schema (`combined_dataset.csv`, five required columns plus the flag):
 | `difficulty` | `Easy` / `Medium` / `Hard`, inherited and unvalidated (see limitations §7) |
 | `data_flag` | `limited data (<20 questions)` for the six thin subjects, else empty |
 
-Every figure in this card was measured on the current 23,513-row file. `DATA_LIMITATIONS.md`
-is dated to an earlier snapshot in places (its difficulty row is five rows off), so where the
-two disagree this card is the newer measurement.
+Figures in sections 1, 2, 3, 4 and 6 were measured on the current 23,513-row file. Two come
+from earlier measurements and say so where they appear: the 200-row correctness sample in
+section 5, and the shared-answer-text counts, taken on the 23,954-row file before the last
+dedupe. `DATA_LIMITATIONS.md` is dated to that earlier snapshot in places (its difficulty row
+is five rows off), so where the two disagree this card is the newer measurement.
 
 ## 2. Where the rows came from
 
@@ -50,6 +52,8 @@ import csv, hashlib
 key = lambda text: hashlib.sha1(" ".join(text.lower().split()).encode()).hexdigest()
 sidecar = {r["question_sha1"]: r for r in csv.DictReader(open("dataset_provenance.csv", encoding="utf-8"))}
 sidecar[key(question_text)]["question_origin"]
+sidecar[key(question_text)]["answer_origin"]   # "run_log" -> the model, time and prompt
+                                              # are in generation_runs.csv under that hash
 ```
 
 ### Questions - 23,193 of 23,513 trace to a committed file
@@ -62,9 +66,9 @@ sidecar[key(question_text)]["question_origin"]
 | `huy_interview_dataset` | 184 | 0.8% | `datasets/huy_interview_dataset.csv` |
 | `generated_questions` | 104 | 0.4% | `questions_generated_all.csv` (`openai/gpt-oss-20b`, `generate_questions.py`) |
 | `software_questions` | 0 | 0.0% | `datasets/archive (1).zip!Software Questions.csv`; all 171 of its questions already appear in the corpora above |
-| `unknown` | 320 | 1.4% | data-science question texts whose only source is the PDF lists in `datasets/archive (2).zip`, which the sidecar does not parse |
+| `unknown` | 320 | 1.4% | mostly data-science question texts; the PDF lists in `datasets/archive (2).zip` are their only candidate source, but that is inferred from subject and wording, not a measured text match, and the sidecar does not parse PDFs |
 
-### Answers - 449 of 23,513 trace to a committed file
+### Answers - 437 of 23,513 trace to a committed file
 
 | Origin | Rows | Share | File |
 |---|---:|---:|---|
@@ -74,12 +78,18 @@ sidecar[key(question_text)]["question_origin"]
 | `answers_regenerated` | 2 | 0.0% | `answers_regenerated.csv` (rewrite batch review file) |
 | `unknown` | 23,076 | 98.1% | no committed file holds this answer under this question |
 
-**The gap is the point.** The generation and rewrite pipeline never wrote a model name,
-timestamp, prompt version or run id per row, and the per-run review CSVs were scratch
-files (gitignored) rather than records. The only surviving model evidence is in local run
-logs (`openai/gpt-oss-20b` for the 104 generated questions and the later rewrites) and in
-the narrative in `DATA_LIMITATIONS.md` section 2. The sidecar says `unknown` rather than
-guessing from file dates.
+**The gap is the point.** No run before 4 December 2026 wrote a model name, timestamp,
+prompt version or run id per row, and the per-run review CSVs were scratch files (gitignored)
+rather than records. That is now fixed for future runs: `regenerate_answers.py` and
+`generate_questions.py` append one row per accepted answer to the committed
+`generation_runs.csv` (`question_sha1, script, model, timestamp, prompt_version, run_id`), and
+`build_provenance.py` credits those answers as `run_log`. The log is committed, so a clone
+joins it to the sidecar on `question_sha1` and gets a model, a time and a prompt version.
+
+The mechanism postdates the rows in this file. No shipped answer has a log entry, so the
+sidecar still says `unknown` for 23,076 of them rather than guessing from file dates. The
+only model evidence for those rows is in local run logs (`openai/gpt-oss-20b` for the 104
+generated questions and the later rewrites) and in `DATA_LIMITATIONS.md` section 2.
 
 `build_provenance.py --local-snapshots` adds the owner's two pre-clean copies, which are
 not shipped, and writes `dataset_provenance.local.csv` (gitignored). With them, 21,906
@@ -149,6 +159,7 @@ Difficulty was inherited from the sources and never re-checked against content
 | `combined_dataset.csv` | 60.6 MB | the dataset |
 | `final_dataset.xlsx` | ~10 MB | formatted workbook: summary, per-subject, per-difficulty, coverage, all rows |
 | `dataset_provenance.csv` | 1.6 MB | per-row sidecar (section 2) |
+| `generation_runs.csv` | under 1 KB | per-row run log (section 2): model, timestamp, prompt version |
 | `DATA_CARD.md`, `DATA_LIMITATIONS.md` | small | this card and the measured limits |
 
 `make_release.py` bundles the CSV, workbook, sidecar, card and limitations into
@@ -172,9 +183,11 @@ After any dataset change:
 5. `python check_freshness.py` (rebuild the index first and run
    `python check_freshness.py --record` if questions, subjects or row order changed)
 
-**To close the provenance gap**, the next generation or rewrite run must write the model,
-timestamp and prompt version into a committed run log, and `build_provenance.py` should
-read it. Until then the answer column stays 98% unattributed in the shipped sidecar.
+**Provenance for new rows is automatic.** Both generators write the model, timestamp and
+prompt version to `generation_runs.csv` as they accept each row, and `build_provenance.py`
+reads it, so a run needs no extra step. The 23,076 answers already shipped stay `unknown`:
+nothing recorded them at the time. The order above keeps the sidecar and the log in step
+with the CSV.
 
 ## 8. Privacy and ethics
 

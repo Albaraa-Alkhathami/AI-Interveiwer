@@ -27,6 +27,7 @@ from pathlib import Path
 
 import numpy as np
 
+import run_log
 import search_app as sa
 
 BASE = Path(__file__).resolve().parent
@@ -53,6 +54,14 @@ USER = (
     "Write {n} distinct interview questions with answers.\n"
     "Questions already in the dataset (do NOT repeat or paraphrase these):\n{examples}"
 )
+
+# Bump the number when the prompt's meaning changes; the digest changes by itself when
+# its wording does, so a run records the prompt it actually used (see run_log.py).
+PROMPT_VERSION = "generate_questions/1"
+
+
+def prompt_version() -> str:
+    return f"{PROMPT_VERSION}:{run_log.digest(SYSTEM + USER)}"
 
 
 def norm(t: str) -> str:
@@ -182,6 +191,8 @@ def main() -> None:
     ap.add_argument("--count", type=int, default=5)
     ap.add_argument("--budget", type=int, default=40, help="max API calls this run")
     ap.add_argument("--apply", metavar="FILE", help="merge a reviewed output CSV into the dataset")
+    ap.add_argument("--run-log", default="generation_runs.csv",
+                    help="committed run log to append accepted rows to")
     args = ap.parse_args()
 
     rows, _ = sa.load_dataset()
@@ -236,7 +247,9 @@ def main() -> None:
     ok = rejected = 0
 
     mode = "a" if OUT.exists() else "w"
-    with open(OUT, mode, encoding="utf-8", newline="") as fh:
+    with run_log.RunLog(BASE / args.run_log, "generate_questions", model,
+                        prompt_version()) as runs, \
+            open(OUT, mode, encoding="utf-8", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=OUT_COLS)
         if mode == "w":
             writer.writeheader()
@@ -271,6 +284,7 @@ def main() -> None:
                     ok += 1
                     writer.writerow({"subject": subject, "difficulty": difficulty, "question": q,
                                      "answer": a, "nearest_score": round(nearest, 3), "status": "ok"})
+                    runs.record(q)
                 fh.flush()
                 batch -= len(pairs) if pairs else batch
                 print(f"  {subject}/{difficulty}: +{len(pairs)} candidate(s), ok={ok} rejected={rejected}")

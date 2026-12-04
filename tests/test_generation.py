@@ -1044,3 +1044,76 @@ def test_dry_run_does_not_quote_a_price_for_a_free_provider(tmp_path, monkeypatc
     assert "estimated cost" not in out, "prices gpt-4o-mini while the runs use a free tier"
     assert "free-tier days" in out
     assert "at 2 workers" in out
+
+
+def test_regenerate_records_the_run_for_each_accepted_answer(tmp_path, monkeypatch, capsys):
+    """The row that lands in the dataset must carry its model, time and prompt version."""
+    import csv as _csv
+
+    _subject_dataset(tmp_path)
+    monkeypatch.setattr(ra, "BASE", tmp_path)
+    monkeypatch.setattr(ra, "SRC", tmp_path / "combined_dataset.csv")
+    monkeypatch.setattr(ra, "call_llm", lambda *a, **k: GOOD_ANSWER)
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setenv("OPENAI_MODEL", "openai/gpt-oss-20b")
+    monkeypatch.setattr(sys, "argv", ["regenerate_answers.py", "--only-template",
+                                      "--subject", "Java", "--limit", "1",
+                                      "--workers", "1", "--out", "out.csv",
+                                      "--run-log", "runs.csv"])
+    ra.STOP.clear()
+    ra.main()
+    ra.STOP.clear()
+
+    with open(tmp_path / "runs.csv", encoding="utf-8", newline="") as fh:
+        rows = list(_csv.DictReader(fh))
+    assert len(rows) == 1, "one accepted answer must leave exactly one log row"
+    assert list(rows[0]) == ra.run_log.FIELDS
+    assert rows[0]["script"] == "regenerate_answers"
+    assert rows[0]["model"] == "openai/gpt-oss-20b"
+    assert rows[0]["prompt_version"] == ra.prompt_version()
+    assert rows[0]["question_sha1"] == ra.run_log.question_sha1("Java one?")
+    assert rows[0]["timestamp"].endswith("Z")
+
+
+def test_generate_questions_records_the_run_for_each_accepted_row(tmp_path, monkeypatch,
+                                                                 capsys):
+    """A generated question and its answer are recorded together, under one hash."""
+    import csv as _csv
+
+    import numpy as _np
+
+    monkeypatch.setattr(gq, "BASE", tmp_path)
+    monkeypatch.setattr(gq, "OUT", tmp_path / "questions.csv")
+    existing = [{"prompt": "p", "question": "Old question?", "answer": "x" * 400,
+                 "subject": "Java", "difficulty": "Easy", "data_flag": ""}]
+    monkeypatch.setattr(gq.sa, "load_dataset", lambda *a, **k: (existing, {}))
+    monkeypatch.setattr(gq.sa, "cache_paths", lambda *a, **k: (tmp_path / "v.npy", None))
+    monkeypatch.setattr(gq.np, "load", lambda *a, **k: _np.array([[0.0, 1.0]]))
+
+    class FakeEmbedder:
+        def encode_one(self, text):
+            return _np.array([1.0, 0.0])
+
+    monkeypatch.setattr(gq.sa, "Embedder", FakeEmbedder)
+    answer = ("I start with the mechanism and explain the trade-off, then say how I would "
+              "verify it. ") * 4
+    payload = json.dumps([{"question": "How do you bound queue lag?", "answer": answer}])
+    monkeypatch.setattr(gq, "call_llm", lambda *a, **k: payload)
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setenv("OPENAI_MODEL", "openai/gpt-oss-20b")
+    monkeypatch.setattr(sys, "argv", ["generate_questions.py", "--subject", "Java",
+                                      "--difficulty", "Easy", "--count", "1",
+                                      "--budget", "1", "--run-log", "runs.csv"])
+    gq.STOP.clear()
+    gq.main()
+    gq.STOP.clear()
+
+    with open(tmp_path / "runs.csv", encoding="utf-8", newline="") as fh:
+        rows = list(_csv.DictReader(fh))
+    assert len(rows) == 1, "the accepted candidate must leave exactly one log row"
+    assert list(rows[0]) == gq.run_log.FIELDS
+    assert rows[0]["script"] == "generate_questions"
+    assert rows[0]["model"] == "openai/gpt-oss-20b"
+    assert rows[0]["prompt_version"] == gq.prompt_version()
+    assert rows[0]["question_sha1"] == gq.run_log.question_sha1("How do you bound queue lag?")
+    assert rows[0]["timestamp"].endswith("Z")

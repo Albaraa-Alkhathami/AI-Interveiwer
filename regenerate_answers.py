@@ -31,6 +31,8 @@ from collections import Counter
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 
+import run_log
+
 BASE = Path(__file__).resolve().parent
 SRC = BASE / "combined_dataset.csv"
 COLS = ["prompt", "question", "answer", "subject", "difficulty", "data_flag"]
@@ -63,6 +65,14 @@ USER_TMPL = (
     "Subject: {subject}\nDifficulty: {difficulty}\nInterview question: {question}\n\n"
     "Write the answer a strong candidate would give."
 )
+
+# Bump the number when the prompt's meaning changes; the digest changes by itself when
+# its wording does, so a run records the prompt it actually used (see run_log.py).
+PROMPT_VERSION = "regenerate_answers/1"
+
+
+def prompt_version() -> str:
+    return f"{PROMPT_VERSION}:{run_log.digest(SYSTEM + USER_TMPL)}"
 
 
 STOP = threading.Event()  # set when the provider says we are out of quota
@@ -420,6 +430,8 @@ def main() -> None:
                     help="regenerate only answers whose text is shared with another row")
     ap.add_argument("--workers", type=int, default=8, help="parallel requests (default 8)")
     ap.add_argument("--out", default="answers_regenerated.csv", help="output CSV")
+    ap.add_argument("--run-log", default="generation_runs.csv",
+                    help="committed run log to append accepted answers to")
     ap.add_argument("--max-requests", type=int,
                     help="hard cap on API calls this run, corrective retries included")
     ap.add_argument("--release-quarantine", nargs="?", const="", metavar="TEXT",
@@ -543,7 +555,11 @@ def main() -> None:
     request_budget = args.max_requests or len(targets)
     requests_used = 0
     mode = "a" if (args.resume and out_path.exists()) else "w"
-    with open(out_path, mode, encoding="utf-8", newline="") as fh:
+    # The run log is committed, unlike the review CSV: it is the per-row record of which
+    # model, prompt version and time produced an answer, which no earlier run wrote.
+    with run_log.RunLog(BASE / args.run_log, "regenerate_answers", model,
+                        prompt_version()) as runs, \
+            open(out_path, mode, encoding="utf-8", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=OUT_COLS)
         if mode == "w":
             writer.writeheader()
@@ -633,6 +649,7 @@ def main() -> None:
                         seen.add(norm(new))
                         ok += 1
                         record(r, new, "ok")
+                        runs.record(r["question"])
                         if quarantine.pop(norm(r["question"]), None) is not None:
                             quarantine_dirty = True
                     written = ok + rejected + failed

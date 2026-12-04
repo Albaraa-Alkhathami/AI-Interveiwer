@@ -78,3 +78,22 @@ def test_unknown_when_nothing_matches(tmp_path):
 def test_question_hash_ignores_case_and_spacing():
     assert bp.question_sha1("What  is a MONITOR?") == bp.question_sha1("what is a monitor?")
     assert bp.question_sha1("What is a monitor?") != bp.question_sha1("What is a semaphore?")
+
+
+def test_run_log_credits_the_answer_that_no_other_file_holds(tmp_path):
+    """A run log entry names the model and date, so it outranks the text match."""
+    run = tmp_path / "generation_runs.csv"
+    write_csv(run, ["question_sha1", "script", "model", "timestamp", "prompt_version",
+                    "run_id"],
+              [[bp.question_sha1("What is a monitor?"), "regenerate_answers",
+                "openai/gpt-oss-20b", "2026-12-04T10:00:00Z", "v1", "abc123"] ])
+    rows = bp.build(dataset(("What is a monitor?", "An answer no file holds.")), [], [],
+                    run_records=__import__("run_log").load(run))
+    assert rows[0]["answer_origin"] == "run_log"
+    assert rows[0]["question_origin"] == "unknown", "a rewrite run did not write the question"
+
+
+def test_run_log_entry_for_another_question_is_not_credited(tmp_path):
+    rows = bp.build(dataset(("What is a monitor?", "An answer.")), [], [],
+                    run_records={bp.question_sha1("What is a semaphore?"): {"model": "m"}})
+    assert rows[0]["answer_origin"] == "unknown"
