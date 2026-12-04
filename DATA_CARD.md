@@ -1,0 +1,190 @@
+# Data card - Interview Questions Dataset
+
+**File:** `combined_dataset.csv`
+**Snapshot:** 23,513 rows, 46 subjects, 138/138 subject x difficulty cells, measured 4 December 2026
+**Companion files:** `final_dataset.xlsx` (workbook), `dataset_provenance.csv` (per-row sidecar)
+**Limitations in detail:** `DATA_LIMITATIONS.md` - read it before any use beyond practice
+**Answer-correctness sample:** `CORRECTNESS_RUBRIC.md`
+
+## 1. What this is
+
+23,513 interview questions, each with one machine-written reference answer, labelled
+`subject` and `difficulty`. It serves two purposes: practice material for interview
+preparation, and the corpus behind the local semantic-search prototype (`search_app.py`).
+
+It is **not** a factually verified knowledge base, a set of gold answers, or a source of
+multiple acceptable answers per question.
+
+| Property | Value |
+|---|---:|
+| Rows | 23,513 |
+| Distinct question texts | 23,513 |
+| Subjects | 46 |
+| Easy / Medium / Hard | 8,508 / 7,876 / 7,129 |
+| Subject x difficulty cells | 138 of 138 |
+| Median answer length | 250 words (1,486 characters) |
+| Rows flagged `limited data (<20 questions)` | 87 |
+
+Schema (`combined_dataset.csv`, five required columns plus the flag):
+
+| Column | Meaning |
+|---|---|
+| `prompt` | the task or scenario the question belongs to; often equals the question |
+| `question` | the interview question, unique across the file |
+| `answer` | one first-person reference answer, plain prose |
+| `subject` | single primary subject label, exact-match filtered by the prototype |
+| `difficulty` | `Easy` / `Medium` / `Hard`, inherited and unvalidated (see limitations §7) |
+| `data_flag` | `limited data (<20 questions)` for the six thin subjects, else empty |
+
+Every figure in this card was measured on the current 23,513-row file. `DATA_LIMITATIONS.md`
+is dated to an earlier snapshot in places (its difficulty row is five rows off), so where the
+two disagree this card is the newer measurement.
+
+## 2. Where the rows came from
+
+`dataset_provenance.csv` records, for every row, the committed file that holds the exact
+question and the exact answer under that same question. Join it with:
+
+```python
+import csv, hashlib
+key = lambda text: hashlib.sha1(" ".join(text.lower().split()).encode()).hexdigest()
+sidecar = {r["question_sha1"]: r for r in csv.DictReader(open("dataset_provenance.csv", encoding="utf-8"))}
+sidecar[key(question_text)]["question_origin"]
+```
+
+### Questions - 23,193 of 23,513 trace to a committed file
+
+| Origin | Rows | Share | File |
+|---|---:|---:|---|
+| `interview_forge_v3` | 20,444 | 86.9% | `datasets/interview_forge_v3_complete.csv` |
+| `interviews_dataset_json` | 2,044 | 8.7% | `datasets/interviews_dataset.json` |
+| `interview_questions` | 417 | 1.8% | `datasets/interview_questions.csv` |
+| `huy_interview_dataset` | 184 | 0.8% | `datasets/huy_interview_dataset.csv` |
+| `generated_questions` | 104 | 0.4% | `questions_generated_all.csv` (`openai/gpt-oss-20b`, `generate_questions.py`) |
+| `software_questions` | 0 | 0.0% | `datasets/archive (1).zip!Software Questions.csv`; all 171 of its questions already appear in the corpora above |
+| `unknown` | 320 | 1.4% | data-science question texts whose only source is the PDF lists in `datasets/archive (2).zip`, which the sidecar does not parse |
+
+### Answers - 449 of 23,513 trace to a committed file
+
+| Origin | Rows | Share | File |
+|---|---:|---:|---|
+| `interview_questions` | 394 | 1.7% | `datasets/interview_questions.csv` |
+| `generated_questions` | 35 | 0.4% | `questions_generated_all.csv` |
+| `huy_interview_dataset` | 6 | 0.0% | `datasets/huy_interview_dataset.csv` |
+| `answers_regenerated` | 2 | 0.0% | `answers_regenerated.csv` (rewrite batch review file) |
+| `unknown` | 23,076 | 98.1% | no committed file holds this answer under this question |
+
+**The gap is the point.** The generation and rewrite pipeline never wrote a model name,
+timestamp, prompt version or run id per row, and the per-run review CSVs were scratch
+files (gitignored) rather than records. The only surviving model evidence is in local run
+logs (`openai/gpt-oss-20b` for the 104 generated questions and the later rewrites) and in
+the narrative in `DATA_LIMITATIONS.md` section 2. The sidecar says `unknown` rather than
+guessing from file dates.
+
+`build_provenance.py --local-snapshots` adds the owner's two pre-clean copies, which are
+not shipped, and writes `dataset_provenance.local.csv` (gitignored). With them, 21,906
+answers (93.2%) trace to the pre-dedupe merge and 1,121 (4.8%) to the post-dedupe pre-clean
+snapshot, leaving 49 unaccounted. That measures how far back the answers can be traced; it
+still does not name a model or a date for any of them.
+
+## 3. Collection process
+
+The corpus was assembled from public-style question files, then extended and repaired:
+
+1. The four corpora in section 2 were merged into a 28,770-row combined file.
+2. 309 exact duplicate rows and 4,931 repeat copies of the same question were collapsed,
+   keeping one answer per question (4,931 answer variants were discarded, limitations §4).
+3. 11 questions were authored by hand to close the first coverage gaps.
+4. 104 questions were generated by `openai/gpt-oss-20b` through `generate_questions.py`
+   to close the remaining gaps, deduplicated against the corpus at cosine > 0.90.
+5. 441 redundant questions were removed by `dedupe_answers.py` in reviewable passes,
+   leaving 23,513 rows with every subject x difficulty cell still covered.
+
+The 104 generated questions and the 11 authored ones are 0.5% of the file and are
+concentrated in the thin subjects, where they matter most (limitations §6).
+
+No licence file accompanies the source corpora. **Redistribution terms are unresolved**;
+treat the dataset as internal until that is settled.
+
+## 4. Preprocessing, cleaning and labelling
+
+| Pass | What it did | Evidence |
+|---|---|---|
+| Typography and chatter | normalised curly quotes, non-breaking hyphens and em dashes; removed assistant chatter and filler openers; no markdown or code fences | `clean_answers.py`; `audit_dataset.py` reports 0 for each |
+| Defect rewrite | 50 defects repaired (4 chatbot persona leaks, 44 literal placeholders, 2 invented names); 52 answers accepted across four capped passes | `NEXT_SESSION.md`, item 12 |
+| Answer length | no answer under 100 characters remains (minimum 103) | `audit_dataset.py` |
+| Fabricated specifics | 0 metric or company-name inventions remain; a figure the question supplies is context, not invention | `audit_dataset.py` |
+| Question dedupe | 441 rows removed across five passes, one representative kept per question | `dedupe_answers.py` |
+| Subject labels | 42 rows relabelled after two audits; 126 technical rows under *Behavioral & Career* are still unreviewed | `relabel_subjects.py`, `audit_soft_labels.py` |
+| Persona | the six identity answers now use one fictional name (Alex Petrov) | item 12 log |
+
+Difficulty was inherited from the sources and never re-checked against content
+(limitations §7). Subject labels are single-label and were only partly audited
+(limitations §5).
+
+## 5. Uses
+
+**Intended**
+- Interview practice and question drill, with a reference answer to compare against.
+- A semantic-search demo over a realistic-sized corpus (`search_app.py`).
+- Style and format reference for generating further interview answers.
+
+**Not intended, without extra work**
+- Ground truth or fact-checking. A 200-row sample graded against `CORRECTNESS_RUBRIC.md`
+  found 43.0% correct or generic, 32.5% strictly correct and **45.5% wrong**. Of the 91 wrong
+  rows, 50 answer a different question, 40 are boilerplate and 1 is fabricated; only 5 of the
+  200 make a false technical claim. The grades come from the same model family that wrote the
+  answers and still need a human spot-check.
+- Multiple acceptable answers per question: deduplication kept exactly one.
+- Per-subject benchmarking on the six flagged subjects (10-19 questions each).
+- Training a model to answer truthfully: 78.7% of answers contain no unique sentence, and
+  831 rows share their answer text with another row, across 136 distinct texts. Both figures
+  were measured on the 23,954-row file before the last dedupe; see limitations §9 for the
+  template counts.
+
+## 6. Distribution
+
+| Artefact | Size | Purpose |
+|---|---:|---|
+| `combined_dataset.csv` | 60.6 MB | the dataset |
+| `final_dataset.xlsx` | ~10 MB | formatted workbook: summary, per-subject, per-difficulty, coverage, all rows |
+| `dataset_provenance.csv` | 1.6 MB | per-row sidecar (section 2) |
+| `DATA_CARD.md`, `DATA_LIMITATIONS.md` | small | this card and the measured limits |
+
+`make_release.py` bundles the CSV, workbook, sidecar, card and limitations into
+`dist/dataset-<rows>-<sha8>.zip` with a `.sha256` beside it, and prints the
+`gh release create` command. It never publishes: releasing is an explicit owner action.
+Dataset versions belong in releases rather than commits, because each committed 60 MB CSV
+adds about 27 MB packed to the repository.
+
+CI (`.github/workflows/ci.yml`) runs the test suite, the dataset audit and
+`check_freshness.py` on every push to `main`: the committed workbook, this sidecar's row
+hashes and the recorded index fingerprint must all match the CSV.
+
+## 7. Maintenance
+
+After any dataset change:
+
+1. `python -m pytest tests -q`
+2. `python audit_dataset.py combined_dataset.csv`
+3. `python build_final_workbook.py`
+4. `python build_provenance.py`
+5. `python check_freshness.py` (rebuild the index first and run
+   `python check_freshness.py --record` if questions, subjects or row order changed)
+
+**To close the provenance gap**, the next generation or rewrite run must write the model,
+timestamp and prompt version into a committed run log, and `build_provenance.py` should
+read it. Until then the answer column stays 98% unattributed in the shipped sidecar.
+
+## 8. Privacy and ethics
+
+- **No human subjects.** The dataset contains interview questions and a fictional
+  candidate's answers; no real person's data was collected.
+- The persona (Alex Petrov), the employers, projects and academic record in the answers
+  are invented. They are also **not internally consistent**: four different GPAs appear
+  across ten Education rows, and one invented award appears under two wordings (tracked as
+  item 15 in `FOLLOW_UPS.md`).
+- 28 rows (0.1%) ask for personal details; the answers invent plausible details and are
+  not real credentials.
+- Some questions name real companies as scenario context. No company data or endorsement
+  is implied.

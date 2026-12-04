@@ -11,6 +11,7 @@ import openpyxl
 BASE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASE))
 
+import build_provenance as bp  # noqa: E402
 import check_freshness as cf  # noqa: E402
 from build_final_workbook import prepare  # noqa: E402
 
@@ -85,6 +86,22 @@ def test_missing_row_fails(tmp_path):
     ok, detail = cf.compare_workbook(csv_path, xlsx_path)
     assert not ok
     assert "holds 1 rows, the dataset produces 2" in detail
+
+
+def test_provenance_sidecar_must_key_the_current_rows(tmp_path):
+    csv_path, sidecar = tmp_path / "data.csv", tmp_path / "prov.csv"
+    write_csv(csv_path)
+    with open(csv_path, encoding="utf-8-sig", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    bp.write_sidecar(sidecar, bp.build(rows, [], []))
+    assert cf.compare_provenance(csv_path, sidecar)[0]
+
+    records = bp.build(rows, [], [])
+    records[0]["question_sha1"] = "0" * 40
+    bp.write_sidecar(sidecar, records)
+    ok, detail = cf.compare_provenance(csv_path, sidecar)
+    assert not ok
+    assert "build_provenance" in detail
 
 
 def test_index_stamp_must_match_the_dataset(tmp_path):

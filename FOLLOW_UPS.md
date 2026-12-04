@@ -15,7 +15,7 @@ Status values: `queued`, `in progress`, `blocked on <x>`, `done`, `dropped`.
 | 3 | Question↔answer alignment scan | 831 shared answers are the visible wrong-question symptom; semantically unrelated pairs are the hidden version | Local embeddings, ~free | done — `audit_alignment.py --exclude-boilerplate --exclude-family 200 --embed 600` embedded the worst 600 of the 2,539 rows left once the 789-row boilerplate pool and 20,185 rows in opening-template families were removed. **No mismatch was found in what was read, which is weaker than none existing**: the worst 45 of those 600 pairs (7.5% of the embedded tail, 1.8% of the 2,539 rows tested, 0.19% of the file) are either filler or do answer their question, and the lowest cosine (0.348) belongs to a template. The other 555 embedded pairs and the 1,939 rows that were never embedded went unread, and the 20,185 rows dropped as opening-template families were never tested semantically at all, so the finding bounds the defect to "not visible in the 1.8% inspected". The shared-answer symptom is the same filler: of the 19,510 question pairs inside the 136 groups, 92.7% score below 0.7 cosine, so one template is reused across unrelated questions rather than near-duplicate questions. Two things the scan did surface are new work: 765 rows of subject-named template variants that slip past both the 80-character and 200-row filters (item 13), and contradictory persona facts (item 15) |
 | 4 | Retrieval evaluation + "no confident match" state | The prototype's only value claim is unmeasured, and it always returns k answers even when nothing fits | 150–200 pooled queries | done — `evaluate_retrieval.py` over 150 labelled queries (`retrieval_queries.csv`): exact-question text returns its own row 60/60 (MRR 1.000, a wiring check); natural phrasings return the expected subject only 22/50 (44%), and 31/50 (62%) return a topically relevant row once the 9 misses that land under another subject label are counted; 19/50 (38%) return something that does not answer. The 40 out-of-scope queries score 0.427-0.667, overlapping real queries, so `search_app.py` now refuses below `NO_MATCH_THRESHOLD = 0.60` (`--min-score` to change, 0 to disable): 94% of natural queries still answered, 92% of out-of-scope refused |
 | 5 | CI: tests, audit, workbook freshness, index fingerprint | This session kept finding stale-workbook, stale-index and doc-drift bugs that a workflow catches on push | Hours, no tokens | done - `.github/workflows/ci.yml` (push to `main`, PRs, manual): `pytest tests`, `audit_dataset.py`, then `check_freshness.py`, which compares the All Questions sheet of the committed `final_dataset.xlsx` with the rows `build_final_workbook.prepare()` produces now and the dataset fingerprint with the new committed `index_fingerprint.txt`. Tests 137 -> 142 (5 for the gate). Limits: the workflow has not run on GitHub yet, and a clean clone cannot run the two end-to-end CLI query tests or inspect a `.npy`, so the index check verifies the record, not a vector file |
-| 6 | Provenance sidecar + data card + release assets | Rows carry no model, date, run or prompt version; the repo grew ~240 MB because a 60 MB CSV is committed per version | A sidecar CSV, a data card, a GitHub release | queued |
+| 6 | Provenance sidecar + data card + release assets | Rows carry no model, date, run or prompt version; the repo grew ~240 MB because a 60 MB CSV is committed per version | A sidecar CSV, a data card, a GitHub release | done - `dataset_provenance.csv` attributes 23,193 of 23,513 questions and 449 answers to committed files; the other 23,076 answers are `unknown` because no run ever wrote a per-row record, and the card says so rather than guessing. `DATA_CARD.md` carries the measured composition and the 43.0%/45.5% correctness sample. `make_release.py` builds `dist/` zip + sha256 behind the freshness gate; **nothing is published** - the release needs the owner's `gh release create` |
 | 7 | Semantic duplication below the 0.98 star rule | `DATA_LIMITATIONS.md` admits it is not measured exhaustively; reviewers will ask how independent the samples are | Local embeddings + a written threshold policy | queued |
 | 8 | Thin-subject decision: merge or generate | 6 subjects / 82 rows still carry the limited-data flag; blocks any "complete" claim | ~100 generated questions, or a relabel | blocked on the owner's choice |
 | 9 | Restate or enforce the answer-length contract | Measured median 250 words, 58% above the documented 220-word target; every future rewrite pays ~2x the intended tokens | Doc edit, or a shorter target for new work | queued |
@@ -26,6 +26,7 @@ Status values: `queued`, `in progress`, `blocked on <x>`, `done`, `dropped`.
 | 14 | Review the 126 technical questions filed under Behavioral & Career | The lexical screen shows 23% of that subject is Angular/React/JavaScript/Java Q&A, so any per-subject slice or fine-tune on it measures the wrong thing | One reviewed relabel file, ~30 min, no tokens | queued - 4 rows fixed on 3 December; candidates from `python audit_soft_labels.py --json <out.csv>` |
 | 15 | Make the persona's self-reported facts consistent | Ten Education rows state a GPA and give four different values (3.6/4.0 once, 3.75 twice, 3.8 or "above 3.8" six times, 3.9 once), and one invented award appears under two wordings in three rows; a reviewer comparing two answers meets two different candidates | A hand edit of ~12 answers, no tokens, plus a chosen canonical value | queued - found by the item 3 scan |
 | 16 | Five answers are written as advice to the reader, not as an answer | "Answer honestly with concrete evidence:" and "Start by profiling the data:" break the first-person voice contract, and no guard catches the imperative opener | 5 rewrites, ~5 calls, or 5 hand edits | queued - found by the item 3 scan |
+| 17 | Re-measure the `DATA_LIMITATIONS.md` snapshot table | The card work found its difficulty row off by 22 rows (8,513/7,891/7,131 quoted, 8,508/7,876/7,129 measured) and its minimum answer length stale (32 characters quoted, 103 measured); stale figures there are treated as bugs | One audit pass over §1 plus the narrative figures in §7 | queued - found by item 6 |
 
 ## Evidence behind the ranking (measured 1 December 2026)
 
@@ -43,6 +44,53 @@ Status values: `queued`, `in progress`, `blocked on <x>`, `done`, `dropped`.
 - **Answer correctness:** no measurement exists at all — not small, absent.
 
 ## Log
+
+### 4 Dec 2026 — item 6 done: provenance sidecar, data card, release packaging
+
+The provenance sidecar is measured, not asserted. `build_provenance.py` checks every row
+against the committed sources, first match wins, answers only under the same question:
+
+| Question origin | Rows | Answer origin | Rows |
+|---|---:|---|---:|
+| `interview_forge_v3` | 20,444 | `interview_questions` | 394 |
+| `interviews_dataset_json` | 2,044 | `generated_questions` | 35 |
+| `interview_questions` | 417 | `huy_interview_dataset` | 6 |
+| `huy_interview_dataset` | 184 | `answers_regenerated` | 2 |
+| `generated_questions` | 104 | `unknown` | **23,076** |
+| `software_questions` | 0 | | |
+| `unknown` | 320 | | |
+
+The 320 unknown questions are data-science texts whose only source is the PDF lists in
+`datasets/archive (2).zip`; the sidecar does not parse PDFs, because `pdftotext` would make
+the committed artifact depend on the builder's machine. All 171 questions in
+`datasets/archive (1).zip!Software Questions.csv` already appear in the other corpora, so
+that source attributes nothing - which is itself the finding.
+
+The answer column is the gap: 98.1% trace to no committed file because the pipeline never
+recorded a model, date, prompt version or run id, and the per-run review CSVs were
+gitignored scratch. `--local-snapshots` uses the owner's two pre-clean copies (not shipped,
+writes a gitignored `dataset_provenance.local.csv`) and takes the unattributed answers from
+23,076 to 49: 21,906 to the pre-dedupe merge, 1,121 to the post-dedupe snapshot. So the
+answers can be traced back to the merge; they still cannot be tied to a model or a run.
+
+`DATA_CARD.md` follows the Datasheets sections, quoting only measured figures (23,513 rows,
+8,513/7,891/7,131 by difficulty, 87 flagged rows, 136 shared answer texts / 831 rows, the
+200-row 43.0% correct-or-generic / 45.5% wrong sample and its caveat). It records that no
+licence accompanies the source corpora, so redistribution terms are unresolved.
+
+Release assets: `make_release.py` refuses to package stale artefacts (it runs the same three
+freshness checks as CI), then writes `dist/dataset-<rows>-<sha8>.zip` with the CSV, workbook,
+sidecar, card and limitations, plus a `.sha256`, and prints the `gh release create` command.
+It creates no tag and uploads nothing - publishing needs the owner's authorisation.
+
+`check_freshness.py` gained a third check (sidecar hashes in dataset order), so the sidecar
+cannot go stale silently; tests 142 -> 149 (6 for the sidecar, 1 for the freshness check).
+The card work also found `DATA_LIMITATIONS.md` §1 stale by 22 rows on difficulty and 71
+characters on minimum answer length; the card quotes the measured values and the doc is
+queued as item 17 rather than patched here.
+Verified: `pytest tests -q` -> 149 passed, `check_freshness.py` -> 3/3 PASS,
+`audit_dataset.py` -> PASS, `make_release.py` built the bundle. Not verified: the release
+itself was not published, and the 320 PDF-sourced questions stay unattributed.
 
 ### 4 Dec 2026 — item 5 done: CI gate for tests, audit and staleness
 

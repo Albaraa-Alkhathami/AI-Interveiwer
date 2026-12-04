@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Fail when a committed artefact no longer matches combined_dataset.csv.
 
-    python check_freshness.py            # both checks, exit 1 on any mismatch
+    python check_freshness.py            # all checks, exit 1 on any mismatch
     python check_freshness.py --workbook
+    python check_freshness.py --provenance
     python check_freshness.py --index
     python check_freshness.py --record   # after search_app.py --rebuild
 
@@ -12,6 +13,12 @@ Two things drift silently when the dataset changes.
 rows to the reader. The check compares the All Questions sheet against the rows
 `build_final_workbook.prepare()` would write now, which is why any dataset edit
 (including an answer-only one) needs a workbook rebuild.
+
+`dataset_provenance.csv` is derived from the same rows, keyed by the hash of each
+question, so a question edit or a reordering makes it stale in a way that is
+invisible by reading it. The check compares the hashes in dataset order; the
+origin labels are not re-derived here, because they depend on evidence files and
+their precedence rather than on the dataset alone.
 
 The embedding cache is not committed. `index_fingerprint.txt` records the
 subject+question hash the cache was built from; a question, subject or row-order
@@ -23,6 +30,7 @@ and need no rebuild.
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import sys
 from pathlib import Path
@@ -33,6 +41,8 @@ BASE = Path(__file__).resolve().parent
 CSV_PATH = BASE / "combined_dataset.csv"
 XLSX_PATH = BASE / "final_dataset.xlsx"
 STAMP_PATH = BASE / "index_fingerprint.txt"
+PROV_PATH = BASE / "dataset_provenance.csv"
+PROV_FIELDS = ["question_sha1", "question_origin", "answer_origin"]
 
 SHEET = "All Questions"
 HEADER_ROW = 4
@@ -96,6 +106,31 @@ def compare_workbook(csv_path: Path = CSV_PATH, xlsx_path: Path = XLSX_PATH):
     return True, f"{SHEET!r} matches all {len(expected):,} rows"
 
 
+def compare_provenance(csv_path: Path = CSV_PATH, sidecar_path: Path = PROV_PATH):
+    """Return (ok, detail): the sidecar must key exactly the current rows, in order."""
+    from build_provenance import question_sha1
+
+    if not sidecar_path.exists():
+        return False, f"{sidecar_path.name} is missing; run python build_provenance.py"
+    with open(sidecar_path, encoding="utf-8", newline="") as fh:
+        reader = csv.DictReader(fh)
+        if reader.fieldnames != PROV_FIELDS:
+            return False, (f"{sidecar_path.name} header is {reader.fieldnames}, expected "
+                           f"{PROV_FIELDS}")
+        sidecar = list(reader)
+    with open(csv_path, encoding="utf-8-sig", newline="") as fh:
+        dataset = list(csv.DictReader(fh))
+    if len(sidecar) != len(dataset):
+        return False, (f"{sidecar_path.name} holds {len(sidecar):,} rows, the dataset has "
+                       f"{len(dataset):,}; run python build_provenance.py")
+    for i, (record, row) in enumerate(zip(sidecar, dataset), 1):
+        expected = question_sha1(row["question"])
+        if record["question_sha1"] != expected:
+            return False, (f"row {i} hashes {record['question_sha1'][:12]}, the dataset's "
+                           f"question hashes {expected[:12]}; run python build_provenance.py")
+    return True, f"{len(sidecar):,} row hashes match {sidecar_path.name}"
+
+
 def compare_index(csv_path: Path = CSV_PATH, stamp_path: Path = STAMP_PATH):
     """Return (ok, detail): the recorded fingerprint must match the dataset."""
     from search_app import fingerprint
@@ -126,6 +161,8 @@ def record(csv_path: Path = CSV_PATH, stamp_path: Path = STAMP_PATH) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser(description="Check committed artefacts against the dataset")
     ap.add_argument("--workbook", action="store_true", help="check final_dataset.xlsx only")
+    ap.add_argument("--provenance", action="store_true",
+                    help="check dataset_provenance.csv only")
     ap.add_argument("--index", action="store_true", help="check index_fingerprint.txt only")
     ap.add_argument("--record", action="store_true",
                     help="rewrite index_fingerprint.txt from the dataset (after a rebuild)")
@@ -145,11 +182,13 @@ def main() -> int:
         print(f"recorded index fingerprint {value}")
         return 0
 
-    both = not (args.workbook or args.index)
+    every = not (args.workbook or args.index or args.provenance)
     selected = []
-    if args.workbook or both:
+    if args.workbook or every:
         selected.append(("workbook", compare_workbook))
-    if args.index or both:
+    if args.provenance or every:
+        selected.append(("provenance", compare_provenance))
+    if args.index or every:
         selected.append(("index", compare_index))
 
     failed = 0

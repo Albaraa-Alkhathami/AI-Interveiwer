@@ -40,4 +40,8 @@ run_*.log
 
 # quarantine state (per-question rejection counts)
 quarantine.json
+
+# release bundles and the local-only provenance variant
+dist/
+dataset_provenance.local.csv
 combined_dataset.backup.csv

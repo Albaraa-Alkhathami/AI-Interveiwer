@@ -14,6 +14,11 @@ Two deliverables in one folder:
    `BAAI/bge-small-en-v1.5` (ONNX, CPU) and returns the top-k answers by cosine similarity,
    filtered by subject and difficulty.
 
+`dataset_provenance.csv` is the per-row provenance sidecar for the dataset, and `DATA_CARD.md`
+is the card shipped with it (composition, collection, uses, distribution, maintenance). The
+card states plainly that the model, date and prompt version behind each answer were **not**
+recorded - the sidecar can attribute a question or an answer to a file, not to a run.
+
 Supporting scripts improve the dataset in reviewable batches. Current limitations are
 documented in `DATA_LIMITATIONS.md`; outstanding work is in `NEXT_SESSION.md`.
 
@@ -103,7 +108,9 @@ enforces the mechanical ones:
 | `sample_correctness.py` | reproducible stratified sample for the correctness review (see `CORRECTNESS_RUBRIC.md`) | `--n`, `--seed`, `--out`, `--exclude`, `--show` |
 | `relabel_subjects.py` | apply a reviewed `question, old_subject, new_subject` file | dry run by default, `--apply`; recomputes `data_flag`, refuses to empty a cell |
 | `build_final_workbook.py` | regenerate `final_dataset.xlsx` from the CSV | none; needs `openpyxl`, writes next to the script |
-| `check_freshness.py` | CI gate: fail when the committed workbook or the recorded index fingerprint no longer matches the CSV | `--workbook`, `--index`, `--record` (the only mode that writes) |
+| `check_freshness.py` | CI gate: fail when the committed workbook, the provenance sidecar or the recorded index fingerprint no longer matches the CSV | `--workbook`, `--provenance`, `--index`, `--record` (the only mode that writes) |
+| `build_provenance.py` | rebuild `dataset_provenance.csv` (per-row question/answer origin, keyed by question SHA-1) | `--summary`, `--local-snapshots` (writes the gitignored `.local.csv`) |
+| `make_release.py` | verify freshness, bundle the release zip and `.sha256` in `dist/`, print the `gh release create` line | `--check`; never tags, pushes or uploads |
 
 ## Post-edit checklist
 
@@ -117,17 +124,20 @@ Run this after **any** dataset or script change:
    markdown or typographic punctuation.
 3. Rebuild the workbook if `combined_dataset.csv` changed: `python build_final_workbook.py`
    (needs `openpyxl`). It prints rows, subject count and the saved path.
-4. `python check_freshness.py` - the gate CI runs: the All Questions sheet and the
-   recorded `index_fingerprint.txt` must both match `combined_dataset.csv`. After an index
-   rebuild, run `python check_freshness.py --record`. Answer-only edits change the workbook
-   (it holds the answers) but not the fingerprint, which is why they need no index rebuild.
-5. **Index rebuild is usually unnecessary.** The cache fingerprint hashes only
+4. `python build_provenance.py` - rebuild the provenance sidecar whenever a question or an
+   answer changed. It is keyed by the question hash, so CI fails if it is left stale.
+5. `python check_freshness.py` - the gate CI runs: the All Questions sheet, the sidecar row
+   hashes and the recorded `index_fingerprint.txt` must all match `combined_dataset.csv`.
+   After an index rebuild, run `python check_freshness.py --record`. Answer-only edits change
+   the workbook and the sidecar (both hold answer text) but not the fingerprint, which is why
+   they need no index rebuild.
+6. **Index rebuild is usually unnecessary.** The cache fingerprint hashes only
    `subject + question`, so answer-only edits keep the existing `.npy`. Changing questions,
    subjects or row order **does** invalidate it: `python search_app.py --rebuild` (~13 min measured
    for 23.5k rows; any script that calls `search_app.build_index` pays the same).
-6. Update the figures in `DATA_LIMITATIONS.md` if counts changed — they are measured, not
+7. Update the figures in `DATA_LIMITATIONS.md` and `DATA_CARD.md` if counts changed — they are measured, not
    approximated, and stale numbers there are treated as bugs.
-7. Commit with a message explaining *why*. Never commit `embeddings/`, `*.log`, `*.bundle`,
+8. Commit with a message explaining *why*. Never commit `embeddings/`, `*.log`, `*.bundle`,
    `.qkeep/` or scratch CSVs — `.gitignore` covers them.
 
 ## Continuous integration
@@ -216,4 +226,8 @@ routine, reversible steps — that is filler, and it buries the real decisions.
   if that matters for other projects.
 - The repo history was rewritten on 14 Nov 2026 to drop duplicate 60 MB dataset blobs. A safety
   bundle exists locally (`git-history-backup-2026-11-14.bundle`, gitignored). Adding the dataset
-  as a fresh commit costs ~27 MB packed, so prefer release assets over repeated commits.
+  as a fresh commit costs ~27 MB packed, so prefer release assets over repeated commits;
+  `make_release.py` prepares one but nothing has been published yet.
+- No run ever recorded the model, timestamp or prompt version per row. `dataset_provenance.csv`
+  attributes 23,193 questions and 449 answers to committed files; 23,076 answers are `unknown`.
+  Closing that needs a committed run log written by the generators, not a better parser.
