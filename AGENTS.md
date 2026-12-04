@@ -7,7 +7,7 @@ anything; the rules below exist because each one was learned the hard way.
 
 Two deliverables in one folder:
 
-1. **`combined_dataset.csv`** — 23,513 interview questions with reference answers, 46 subjects,
+1. **`combined_dataset.csv`** — 23,431 interview questions with reference answers, 46 subjects,
    3 difficulty levels, 138/138 subject × difficulty cells covered, schema
    `prompt, question, answer, subject, difficulty, data_flag`.
 2. **A semantic search prototype** (`search_app.py`) that embeds questions locally with
@@ -97,8 +97,8 @@ enforces the mechanical ones:
 | `search_app.py` | validate, embed, search | `--validate`, `--rebuild`, `-q`, `-s`, `-d`, `-k`, `--interactive` |
 | `regenerate_answers.py` | rewrite weak answers | `--only-template`, `--only-suspicious`, `--only-duplicated`, `--only-templated`, `--subject`, `--resume`, `--max-requests` (counts retries), `--retry` (opt-in), `--workers`, `--dry-run`, `--apply` |
 | `generate_questions.py` | fill coverage gaps | `--plan`, `--auto`, `--budget`, `--subject`, `--difficulty`, `--count`, `--apply` |
-| `dedupe_answers.py` | remove duplicate rows, one row per cluster, no model | `--apply` (dry run otherwise), `--lens question\|answer-question\|answer-subject\|answer`, `--threshold`, `--slot-min-count`, `--show` |
-| `measure_semantic_duplication.py` | measure question-level cosine duplication across the whole file; reports the star rule and union-find side by side | `--thresholds`, `--top`, `--json`; read-only, needs the cached index |
+| `dedupe_answers.py` | remove duplicate rows, one row per cluster, no model | `--apply` (dry run otherwise), `--lens question\|answer-question\|answer-subject\|answer`, `--threshold`, `--review FILE` (apply a reviewed `same`/`distinct` list, no index needed), `--slot-min-count`, `--show` |
+| `measure_semantic_duplication.py` | measure question-level cosine duplication across the whole file; reports the star rule and union-find side by side | `--thresholds`, `--top`, `--json`, `--review COSINE` (write the deletion list for a human verdict); read-only, needs the cached index |
 | `cluster_duplicates.py` | measure paraphrase/opening duplication, no model | `--only questions\|answers\|openings`, `--thresholds`, `--opening-min-count`, `--slot-min-count` (25 = count slot-filled variants as one template), `--answer-prefix`, `--json` |
 | `clean_answers.py` | mechanical answer fixes, no model | dry run by default, `--apply`, `--show N` |
 | `audit_dataset.py` | read-only quality audit, no model | `--question/--answer/--subject/--difficulty`, `--json`; exits 1 on blockers |
@@ -238,7 +238,7 @@ routine, reversible steps — that is filler, and it buries the real decisions.
   as a fresh commit costs ~27 MB packed, so prefer release assets over repeated commits;
   `make_release.py` prepares one but nothing has been published yet.
 - No run before 4 Dec 2026 recorded the model, timestamp or prompt version per row.
-  `dataset_provenance.csv` attributes 23,193 questions and 437 answers to committed files; the
-  other 23,076 answers are `unknown`. The mechanism now exists (`generation_runs.csv`, written
+  `dataset_provenance.csv` attributes 23,113 questions and 417 answers to committed files; the
+  other 23,014 answers are `unknown`. The mechanism now exists (`generation_runs.csv`, written
   by both generators and read by `build_provenance.py`), but it only covers rows a future run
   produces; the existing ones cannot be attributed after the fact.

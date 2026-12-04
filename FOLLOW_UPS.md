@@ -16,8 +16,8 @@ Status values: `queued`, `in progress`, `blocked on <x>`, `done`, `dropped`.
 | 4 | Retrieval evaluation + "no confident match" state | The prototype's only value claim is unmeasured, and it always returns k answers even when nothing fits | 150–200 pooled queries | done — `evaluate_retrieval.py` over 150 labelled queries (`retrieval_queries.csv`): exact-question text returns its own row 60/60 (MRR 1.000, a wiring check); natural phrasings return the expected subject only 22/50 (44%), and 31/50 (62%) return a topically relevant row once the 9 misses that land under another subject label are counted; 19/50 (38%) return something that does not answer. The 40 out-of-scope queries score 0.427-0.667, overlapping real queries, so `search_app.py` now refuses below `NO_MATCH_THRESHOLD = 0.60` (`--min-score` to change, 0 to disable): 94% of natural queries still answered, 92% of out-of-scope refused |
 | 5 | CI: tests, audit, workbook freshness, index fingerprint | This session kept finding stale-workbook, stale-index and doc-drift bugs that a workflow catches on push | Hours, no tokens | done - `.github/workflows/ci.yml` (push to `main`, PRs, manual): `pytest tests`, `audit_dataset.py`, then `check_freshness.py`, which compares the All Questions sheet of the committed `final_dataset.xlsx` with the rows `build_final_workbook.prepare()` produces now and the dataset fingerprint with the new committed `index_fingerprint.txt`. Tests 137 -> 142 (5 for the gate). Limits: the workflow has not run on GitHub yet, and a clean clone cannot run the two end-to-end CLI query tests or inspect a `.npy`, so the index check verifies the record, not a vector file |
 | 6 | Provenance sidecar + data card + release assets | Rows carry no model, date, run or prompt version; the repo grew ~240 MB because a 60 MB CSV is committed per version | A sidecar CSV, a data card, a GitHub release | done - `dataset_provenance.csv` attributes 23,193 of 23,513 questions and 437 answers to committed files; the other 23,076 answers are `unknown` because no run wrote a per-row record at the time, and the card says so rather than guessing. `DATA_CARD.md` carries the measured composition and the 43.0%/45.5% correctness sample. `make_release.py` builds `dist/` zip + sha256 behind the freshness gate; **nothing is published** - the release needs the owner's `gh release create` |
-| 7 | Semantic duplication below the 0.98 star rule | `DATA_LIMITATIONS.md` admits it is not measured exhaustively; reviewers will ask how independent the samples are | Local embeddings + a written threshold policy | done - `measure_semantic_duplication.py` uses the cached vectors: **0** question pairs at 0.98 (closest 0.97999; `dedupe_answers.py` agrees, 0 deletable), 181 pairs / **138** deletable at 0.95, 6,109 / **1,926** at 0.90, 479,443 / **15,465** at 0.80 where union-find chains 19,093 rows into one group. Reading the closest 0.95-0.98 pairs separates rewording ("Could you tell me...") from different questions in one frame ("Why is TameMini-GS important?" vs "What was your role in TameMini-GS?"), so the written policy merges at 0.98, reviews at 0.95 and keeps generation's 0.90 rejection. §11 rewritten with the table and policy; the stale "13 further deletable rows" claim corrected to 0 |
-| 8 | Thin-subject decision: merge or generate | 6 subjects / 82 rows still carry the limited-data flag; blocks any "complete" claim | ~100 generated questions, or a relabel | blocked on the owner's choice |
+| 7 | Semantic duplication below the 0.98 star rule | `DATA_LIMITATIONS.md` admits it is not measured exhaustively; reviewers will ask how independent the samples are | Local embeddings + a written threshold policy | done - `measure_semantic_duplication.py` uses the cached vectors: **0** question pairs at 0.98 (closest 0.97999; `dedupe_answers.py` agrees, 0 deletable), 181 pairs / **138** deletable at 0.95, 6,109 / **1,926** at 0.90, 479,443 / **15,465** at 0.80 where union-find chains 19,093 rows into one group. Reading the closest 0.95-0.98 pairs separates rewording ("Could you tell me...") from different questions in one frame ("Why is TameMini-GS important?" vs "What was your role in TameMini-GS?"), so the written policy merges at 0.98, reviews at 0.95 and keeps generation's 0.90 rejection. §11 rewritten with the table and policy; the stale "13 further deletable rows" claim corrected to 0. **Then the 138 rows were read in full on 5 December**: 82 were the same question and were deleted, 56 were different and stayed (`semantic_duplicates_095.csv`). Re-measured on the 23,431-row file: 0 pairs at 0.98, 83 / **56** at 0.95, 5,861 / **1,849** at 0.90, 476,583 / **15,385** at 0.80. The 0.95 policy row is now "verified", not "review" |
+| 8 | Thin-subject decision: merge or generate | 9 subjects / 137 rows still carry the limited-data flag; blocks any "complete" claim | ~100 generated questions, or a relabel | blocked on the owner's choice |
 | 9 | Restate or enforce the answer-length contract | Measured median 250 words, 58% above the documented 220-word target; every future rewrite pays ~2x the intended tokens | Doc edit, or a shorter target for new work | queued |
 | 10 | Quota forecaster | Real numbers exist (48 requests for 41 small rows, ~215 answers/day); converts a pool size into days | Trivial | queued |
 | 11 | Personal-data question cleanup | Measured at 28 rows (0.1%) — already nearly clean | Trivial | dropped (measurement says it is not a project) |
@@ -26,7 +26,7 @@ Status values: `queued`, `in progress`, `blocked on <x>`, `done`, `dropped`.
 | 14 | Review the 126 technical questions filed under Behavioral & Career | The lexical screen shows 23% of that subject is Angular/React/JavaScript/Java Q&A, so any per-subject slice or fine-tune on it measures the wrong thing | One reviewed relabel file, ~30 min, no tokens | queued - 4 rows fixed on 3 December; candidates from `python audit_soft_labels.py --json <out.csv>` |
 | 15 | Make the persona's self-reported facts consistent | Ten Education rows state a GPA and give four different values (3.6/4.0 once, 3.75 twice, 3.8 or "above 3.8" six times, 3.9 once), and one invented award appears under two wordings in three rows; a reviewer comparing two answers meets two different candidates | A hand edit of ~12 answers, no tokens, plus a chosen canonical value | queued - found by the item 3 scan |
 | 16 | Five answers are written as advice to the reader, not as an answer | "Answer honestly with concrete evidence:" and "Start by profiling the data:" break the first-person voice contract, and no guard catches the imperative opener | 5 rewrites, ~5 calls, or 5 hand edits | queued - found by the item 3 scan |
-| 17 | Re-measure the `DATA_LIMITATIONS.md` snapshot table | The card work found its difficulty row off by 22 rows (8,513/7,891/7,131 quoted, 8,508/7,876/7,129 measured) and its minimum answer length stale (32 characters quoted, 103 measured); stale figures there are treated as bugs | One audit pass over §1 plus the narrative figures in §7 | queued - found by item 6 |
+| 17 | Re-measure the `DATA_LIMITATIONS.md` snapshot table | The card work found its difficulty row off by 22 rows (8,513/7,891/7,131 quoted, 8,508/7,876/7,129 measured) and its minimum answer length stale (32 characters quoted, 103 measured); stale figures there are treated as bugs | One audit pass over §1 plus the narrative figures in §7 | done - §1 and §7 re-measured on the 5 December file (23,431 rows, 8,464/7,844/7,123, minimum answer 106 characters); §3's General Computer Science row now matches the audit instead of quoting 12 |
 
 ## Evidence behind the ranking (measured 1 December 2026)
 
@@ -44,6 +44,36 @@ Status values: `queued`, `in progress`, `blocked on <x>`, `done`, `dropped`.
 - **Answer correctness:** no measurement exists at all — not small, absent.
 
 ## Log
+
+### 5 Dec 2026 — item 7 finished: the 138-row band read in full, 82 duplicates applied
+
+Every row the star rule would delete at 0.95 was read, not sampled.
+`measure_semantic_duplication.py --review 0.95` writes one line per candidate with both
+questions in full and their cosine; a `verdict` column takes `same` or `distinct`. All 138 were
+read against the row that displaces them. **82 are the same question** - "What is your phone
+number?" against "What is your mobile number?", "Explain 3D Gaussian Splatting?" against "Can
+you tell me what is 3D Gaussian Splatting?" - and **56 are different questions** sharing a frame
+or a scenario: "What was the training speedup?" against "How did you improve the training
+speed?", ConcurrentLinkedDeque against ConcurrentLinkedQueue, "difference between VueJS and
+ReactJS" against "similarities between VueJS and ReactJS", and the long fraud-detection
+scenarios that differ in team, deadline and conflict.
+
+The 82 `same` rows were deleted with `dedupe_answers.py --review semantic_duplicates_095.csv
+--apply`, which re-checks both question texts before deleting anything and applies the coverage
+guard (nothing was protected; cells stayed 138/138). The file went 23,513 -> **23,431**.
+Re-measured, 0 pairs remain at 0.98 and the 0.95 band holds exactly the 56 rows judged
+distinct, so the policy row is "verified" rather than "review".
+
+Consequences. Three more subjects fell under 20 questions (Personal Information 23 -> 17,
+English Language 20 -> 19, CUDA 20 -> 19), so `data_flag` is now recomputed from the surviving
+rows inside `apply_removals` and marks 9 subjects / 137 rows rather than 6 / 87. Java lost 24
+rows and Education 16. The index was rebuilt (23,431 x 384), the fingerprint recorded, and the
+workbook, sidecar and every count in this file, the card and `DATA_LIMITATIONS.md` re-measured.
+
+Verified: `pytest tests -q` -> 169 passed (5 for the reviewed list, 1 for the flag rule),
+`audit_dataset.py` -> PASS, `check_freshness.py` -> 3/3 PASS. Read but not re-derived: the 56
+distinct verdicts are judgement calls recorded in `semantic_duplicates_095.csv`, not a
+measurement.
 
 ### 4 Dec 2026 — item 7 done: semantic duplication measured, policy written
 

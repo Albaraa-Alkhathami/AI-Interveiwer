@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 BASE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASE))
@@ -121,9 +122,69 @@ def test_answer_basis_last_row_of_a_cell_is_never_removed():
 
 
 # --------------------------------------------------------------------------- #
+# data_flag follows the rows that survive
+# --------------------------------------------------------------------------- #
+def test_recompute_flags_tracks_subjects_under_twenty():
+    rows = rows_of(*[(f"q{i}", "a" * 80, "Java", "Easy") for i in range(20)])
+    rows += rows_of(("one more", "a" * 80, "React", "Easy"))
+    assert dd.recompute_flags(rows) == 1, "only the newly thin subject changes"
+    assert rows[0]["data_flag"] == "", "20 questions is not thin"
+    assert rows[-1]["data_flag"] == dd.FLAG, "1 question must be flagged"
+
+
+# --------------------------------------------------------------------------- #
+# Reviewed list: only the rows a reviewer called `same` may go
+# --------------------------------------------------------------------------- #
+def review_entry(rows, drop: int, keep: int, verdict: str) -> dict:
+    return {"drop_index": drop, "drop_question": rows[drop]["question"],
+            "keep_index": keep, "keep_question": rows[keep]["question"],
+            "similarity": "0.97", "verdict": verdict}
+
+
+def test_review_plan_deletes_only_the_rows_marked_same():
+    rows = rows_of(("Q1?", "x" * 80, "Java", "Easy"), ("Q2?", "y" * 80, "Java", "Easy"))
+    removed, protected = dd.plan_review_removals(rows, [review_entry(rows, 1, 0, "same")])
+    assert removed == [1] and protected == []
+
+
+def test_review_plan_keeps_a_row_reviewed_as_distinct():
+    rows = rows_of(("What is the training speedup?", "x", "3D Gaussian Splatting", "Easy"),
+                   ("What are its real-world applications?", "y", "3D Gaussian Splatting", "Medium"))
+    removed, protected = dd.plan_review_removals(rows, [review_entry(rows, 1, 0, "distinct")])
+    assert removed == [] and protected == []
+
+
+def test_review_plan_refuses_a_row_whose_question_changed():
+    """Indices from the review file must still name the questions it recorded."""
+    rows = rows_of(("Q1?", "x", "Java", "Easy"), ("Q2?", "y", "Java", "Easy"))
+    entry = review_entry(rows, 1, 0, "same")
+    rows[1]["question"] = "Something else?"
+    with pytest.raises(SystemExit):
+        dd.plan_review_removals(rows, [entry])
+
+
+def test_review_plan_never_empties_a_cell():
+    rows = rows_of(("Q1?", "x", "Java", "Easy"), ("Q2?", "y", "Java", "Hard"))
+    removed, protected = dd.plan_review_removals(rows, [review_entry(rows, 1, 0, "same")])
+    assert removed == [] and protected and "last row" in protected[0][1]
+
+
+def test_review_loader_refuses_an_unfilled_verdict(tmp_path):
+    path = tmp_path / "review.csv"
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=dd.REVIEW_FIELDS)
+        writer.writeheader()
+        writer.writerow({"drop_index": 1, "drop_question": "a", "keep_index": 0,
+                         "keep_question": "b", "similarity": "0.97", "verdict": ""})
+    with pytest.raises(SystemExit):
+        dd.load_review(path)
+
+
+# --------------------------------------------------------------------------- #
 # Writing
 # --------------------------------------------------------------------------- #
 def test_apply_writes_the_surviving_rows_and_keeps_a_backup(tmp_path, monkeypatch):
+    """--apply rewrites the CSV in place and keeps one backup of the file it replaced."""
     src = tmp_path / "combined_dataset.csv"
     with open(src, "w", encoding="utf-8", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=dd.COLS)

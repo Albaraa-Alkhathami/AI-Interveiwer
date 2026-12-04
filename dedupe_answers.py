@@ -41,9 +41,17 @@ import cluster_duplicates as cd  # noqa: E402
 
 COLS = ["prompt", "question", "answer", "subject", "difficulty", "data_flag"]
 MIN_CELL = 1  # never leave a subject x difficulty cell empty
+THIN = 20  # a subject below this many questions carries the limited-data flag
+FLAG = "limited data (<20 questions)"
 
 # The answer-body lenses, and the deletion scope each one grants.
 ANSWER_SCOPES = {"answer-question": "question", "answer-subject": "subject", "answer": "answer"}
+
+# Columns a reviewed list must carry. `measure_semantic_duplication.py --review` writes them;
+# a reviewer fills `verdict` with `same` or `distinct`. Applying one needs no embeddings, so the
+# read does not cost an index rebuild.
+REVIEW_FIELDS = ["drop_index", "drop_question", "keep_index", "keep_question", "similarity",
+                 "verdict"]
 
 
 def cell_counts(rows: list[dict], skip: set[int] | None = None) -> Counter:
@@ -147,6 +155,53 @@ def plan_answer_removals(rows: list[dict], groups: list[list[int]], keep: list[i
     return removed, protected
 
 
+def load_review(path: Path) -> list[dict]:
+    """Read a reviewed deletion list, refusing an unfilled or misspelt verdict."""
+    with open(path, encoding="utf-8", newline="") as fh:
+        reader = csv.DictReader(fh)
+        missing = [c for c in REVIEW_FIELDS if c not in (reader.fieldnames or [])]
+        if missing:
+            raise SystemExit(f"FATAL: {path.name} is missing column(s): {', '.join(missing)}")
+        entries = list(reader)
+    unknown = {e["verdict"].strip().lower() for e in entries} - {"same", "distinct"}
+    if unknown:
+        raise SystemExit(f"FATAL: {path.name} has unrecognised verdict(s) {sorted(unknown)}; "
+                         f"use same or distinct")
+    return entries
+
+
+def plan_review_removals(rows: list[dict], entries: list[dict]) \
+        -> tuple[list[int], list[tuple[int, str]]]:
+    """Delete only the rows a reviewer marked `same`, after re-checking their identity.
+
+    The indices come from the review file, so every entry is verified against the dataset it
+    was written from: if either question text has moved or changed, the pass stops instead of
+    deleting the wrong row. `distinct` entries are the measurement of the band and are kept.
+    """
+    cell = cell_counts(rows)
+    removed: list[int] = []
+    protected: list[tuple[int, str]] = []
+    seen: set[int] = set()
+    for entry in entries:
+        if entry["verdict"].strip().lower() != "same":
+            continue
+        index, keep = int(entry["drop_index"]), int(entry["keep_index"])
+        if not 0 <= index < len(rows) or not 0 <= keep < len(rows):
+            raise SystemExit(f"FATAL: review row {index} is outside the {len(rows):,}-row dataset")
+        if index in seen:
+            raise SystemExit(f"FATAL: review row {index} appears twice")
+        seen.add(index)
+        if rows[index]["question"] != entry["drop_question"]:
+            raise SystemExit(f"FATAL: row {index} is {rows[index]['question']!r}, the review "
+                             f"file says {entry['drop_question']!r}")
+        if rows[keep]["question"] != entry["keep_question"]:
+            raise SystemExit(f"FATAL: row {keep} is {rows[keep]['question']!r}, the review "
+                             f"file says {entry['keep_question']!r}")
+        if _cell_guard(cell, rows, index, protected):
+            removed.append(index)
+    return removed, protected
+
+
 def _example_removals(groups: list[list[int]], rank, to_row, removed: list[int],
                       per_group: int = 3, max_groups: int = 5) -> list[tuple[int, int]]:
     """(drop, keep) pairs the planner actually drops, ranked the way it ranks them.
@@ -213,9 +268,29 @@ def report(rows: list[dict], groups: list[list[int]], label: str,
           "\n      python build_final_workbook.py")
 
 
+def recompute_flags(rows: list[dict]) -> int:
+    """Set `data_flag` from the surviving rows, returning how many changed.
+
+    Deleting rows can push a subject under the threshold, and a flag left behind would call a
+    subject represented when it is thin (or the reverse). The rule lives in one place so the
+    column always states what the current file holds.
+    """
+    counts = Counter(r["subject"] for r in rows)
+    changed = 0
+    for row in rows:
+        flag = FLAG if counts[row["subject"]] < THIN else ""
+        if (row.get("data_flag") or "") != flag:
+            row["data_flag"] = flag
+            changed += 1
+    return changed
+
+
 def apply_removals(rows: list[dict], removed: list[int]) -> Path:
     dropped = set(removed)
     kept = [r for i, r in enumerate(rows) if i not in dropped]
+    changed = recompute_flags(kept)
+    if changed:
+        print(f"data_flag recomputed on {changed:,} rows")
     src = sa.CSV_PATH
     backup = src.with_name("combined_dataset.backup.csv")
     if not backup.exists():
@@ -246,9 +321,37 @@ def main() -> int:
     ap.add_argument("--answer-prefix", type=int, default=200,
                     help="characters of the stripped body to embed")
     ap.add_argument("--show", type=int, default=5, help="example removals to print")
+    ap.add_argument("--review", metavar="FILE",
+                    help="apply a reviewed deletion list (drop_index/keep_index/verdict); "
+                         "needs no embeddings")
     args = ap.parse_args()
 
     rows, _ = sa.load_dataset()
+
+    if args.review:
+        entries = load_review(Path(args.review))
+        verdicts = Counter(e["verdict"].strip().lower() for e in entries)
+        removed, protected = plan_review_removals(rows, entries)
+        before = cell_counts(rows)
+        after = cell_counts(rows, set(removed))
+        print(f"rows                      : {len(rows):,}")
+        print(f"reviewed pairs            : {len(entries):,} (same {verdicts['same']:,}, "
+              f"distinct {verdicts['distinct']:,})")
+        print(f"would remove              : {len(removed):,} rows")
+        print(f"kept despite a duplicate  : {len(protected):,} rows (coverage guard)")
+        print(f"cells covered             : "
+              f"{sum(1 for v in before.values() if v)}/{len(before)} -> "
+              f"{sum(1 for v in after.values() if v)}/{len(after)}")
+        print(f"smallest cell             : {min(after.values())} rows")
+        for index, reason in protected:
+            print(f"  {reason}: {rows[index]['question'][:58]}")
+        if args.apply:
+            apply_removals(rows, removed)
+        else:
+            print(f"\ndry run: nothing written (use --apply --review {args.review} to remove "
+                  f"these {len(removed):,} rows)")
+        return 0
+
     answers = [r["answer"] for r in rows]
 
     print("question vectors: building or loading the index")

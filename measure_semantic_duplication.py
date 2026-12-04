@@ -18,6 +18,11 @@ It reports, for each threshold, what the two possible rules would remove:
     python measure_semantic_duplication.py
     python measure_semantic_duplication.py --thresholds 0.90,0.95,0.98 --top 5
     python measure_semantic_duplication.py --json semantic_duplication.json
+    python measure_semantic_duplication.py --review 0.95 --review-csv review.csv
+
+The review list names, for every row the star rule would delete, the kept row that displaces
+it, the cosine between them and both questions in full. A reviewer fills the `verdict` column
+with `same` or `distinct`; `dedupe_answers.py --review` then deletes only the `same` rows.
 
 Read-only: it loads `embeddings/questions_*.npy` through `search_app.build_index`, which
 refuses a stale cache rather than reading the wrong rows.
@@ -26,6 +31,7 @@ refuses a stale cache rather than reading the wrong rows.
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import sys
 from collections import Counter
@@ -126,6 +132,46 @@ def components(n: int, left: np.ndarray, right: np.ndarray, sims: np.ndarray,
     return sorted(sizes.values(), reverse=True)
 
 
+def review_rows(rows: list[dict], vectors: np.ndarray,
+                threshold: float) -> list[dict]:
+    """One entry per row the star rule deletes, with the kept row that displaces it.
+
+    A deleted row always has a kept neighbour at a lower index (that is what the star rule
+    tests), so the partner reported is the closest such neighbour. That is the pair a
+    reviewer has to judge: the deleted question against the one that survives.
+    """
+    _nearest, left, right, sims = scan(vectors, threshold)
+    kept = star_rule(len(rows), left, right, sims, threshold)
+    best: dict[int, tuple[int, float]] = {}
+    for i, j, similarity in zip(left, right, sims):
+        # scan records each pair lower index first, and the star rule only ever deletes the
+        # later row, so the deletable member is `j` and its displacing row is `i`.
+        i, j = int(i), int(j)
+        if not kept[i] or kept[j]:
+            continue
+        if j not in best or similarity > best[j][1]:
+            best[j] = (i, float(similarity))
+
+    out = []
+    for index in sorted(best):
+        keep, similarity = best[index]
+        drop = rows[index]
+        survivor = rows[keep]
+        out.append({
+            "drop_index": index,
+            "drop_question": drop["question"],
+            "drop_subject": drop["subject"],
+            "drop_difficulty": drop["difficulty"],
+            "keep_index": keep,
+            "keep_question": survivor["question"],
+            "keep_subject": survivor["subject"],
+            "keep_difficulty": survivor["difficulty"],
+            "similarity": round(similarity, 4),
+            "verdict": "",
+        })
+    return out
+
+
 def percentiles(values: np.ndarray) -> dict[str, float]:
     marks = (50, 90, 99, 99.9)
     return {f"p{mark}": round(float(np.percentile(values, mark)), 4) for mark in marks} | {
@@ -182,6 +228,10 @@ def main() -> int:
     ap.add_argument("--top", type=int, default=0,
                     help="print the N closest pairs at the highest threshold")
     ap.add_argument("--json", metavar="FILE", help="write the measurement as JSON")
+    ap.add_argument("--review", type=float, metavar="COSINE",
+                    help="write the star-rule deletion list at this threshold for review")
+    ap.add_argument("--review-csv", default="semantic_duplicates_review.csv",
+                    help="where --review writes the list")
     args = ap.parse_args()
 
     thresholds = tuple(sorted(float(t) for t in args.thresholds.split(",")))
@@ -206,6 +256,17 @@ def main() -> int:
         out = Path(args.json)
         out.write_text(json.dumps(stats, indent=2), encoding="utf-8")
         print(f"\nwrote {out.name}")
+
+    if args.review is not None:
+        entries = review_rows(rows, vectors, args.review)
+        out = Path(args.review_csv)
+        with open(out, "w", encoding="utf-8", newline="") as fh:
+            writer = csv.DictWriter(fh, fieldnames=list(entries[0]) if entries else
+                                    ["drop_index", "verdict"])
+            writer.writeheader()
+            writer.writerows(entries)
+        print(f"\nwrote {out.name}: {len(entries):,} rows the star rule deletes at "
+              f"{args.review:.2f}, with the kept row that displaces each")
     return 0
 
 

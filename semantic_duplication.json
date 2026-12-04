@@ -1,41 +1,41 @@
 {
-  "rows": 23513,
+  "rows": 23431,
   "pairs_recorded_at": 0.8,
-  "pairs_recorded": 479443,
+  "pairs_recorded": 476583,
   "nearest": {
-    "p50": 0.8573,
-    "p90": 0.9109,
-    "p99": 0.9524,
-    "p99.9": 0.9785,
-    "max": 0.98
+    "p50": 0.8569,
+    "p90": 0.9096,
+    "p99": 0.9443,
+    "p99.9": 0.9634,
+    "max": 0.9792
   },
   "thresholds": [
     {
       "threshold": 0.8,
-      "pairs": 479443,
-      "rows_with_a_neighbour": 21034,
-      "groups": 384,
-      "rows_in_groups": 21034,
-      "largest_group": 19093,
-      "star_rule_deletable": 15465
+      "pairs": 476583,
+      "rows_with_a_neighbour": 20938,
+      "groups": 375,
+      "rows_in_groups": 20938,
+      "largest_group": 19082,
+      "star_rule_deletable": 15385
     },
     {
       "threshold": 0.9,
-      "pairs": 6109,
-      "rows_with_a_neighbour": 3596,
-      "groups": 775,
-      "rows_in_groups": 3596,
-      "largest_group": 985,
-      "star_rule_deletable": 1926
+      "pairs": 5861,
+      "rows_with_a_neighbour": 3470,
+      "groups": 738,
+      "rows_in_groups": 3470,
+      "largest_group": 981,
+      "star_rule_deletable": 1849
     },
     {
       "threshold": 0.95,
-      "pairs": 181,
-      "rows_with_a_neighbour": 266,
-      "groups": 119,
-      "rows_in_groups": 266,
-      "largest_group": 12,
-      "star_rule_deletable": 138
+      "pairs": 83,
+      "rows_with_a_neighbour": 103,
+      "groups": 45,
+      "rows_in_groups": 103,
+      "largest_group": 11,
+      "star_rule_deletable": 56
     },
     {
       "threshold": 0.98,

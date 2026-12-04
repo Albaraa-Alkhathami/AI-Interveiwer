@@ -1,14 +1,14 @@
 # Data card - Interview Questions Dataset
 
 **File:** `combined_dataset.csv`
-**Snapshot:** 23,513 rows, 46 subjects, 138/138 subject x difficulty cells, measured 4 December 2026
+**Snapshot:** 23,431 rows, 46 subjects, 138/138 subject x difficulty cells, measured 5 December 2026
 **Companion files:** `final_dataset.xlsx` (workbook), `dataset_provenance.csv` (per-row sidecar), `generation_runs.csv` (run log, section 2)
 **Limitations in detail:** `DATA_LIMITATIONS.md` - read it before any use beyond practice
 **Answer-correctness sample:** `CORRECTNESS_RUBRIC.md`
 
 ## 1. What this is
 
-23,513 interview questions, each with one machine-written reference answer, labelled
+23,431 interview questions, each with one machine-written reference answer, labelled
 `subject` and `difficulty`. It serves two purposes: practice material for interview
 preparation, and the corpus behind the local semantic-search prototype (`search_app.py`).
 
@@ -17,13 +17,13 @@ multiple acceptable answers per question.
 
 | Property | Value |
 |---|---:|
-| Rows | 23,513 |
-| Distinct question texts | 23,513 |
+| Rows | 23,431 |
+| Distinct question texts | 23,431 |
 | Subjects | 46 |
-| Easy / Medium / Hard | 8,508 / 7,876 / 7,129 |
+| Easy / Medium / Hard | 8,464 / 7,844 / 7,123 |
 | Subject x difficulty cells | 138 of 138 |
-| Median answer length | 250 words (1,486 characters) |
-| Rows flagged `limited data (<20 questions)` | 87 |
+| Median answer length | 250 words (1,487 characters) |
+| Rows flagged `limited data (<20 questions)` | 137 |
 
 Schema (`combined_dataset.csv`, five required columns plus the flag):
 
@@ -34,13 +34,12 @@ Schema (`combined_dataset.csv`, five required columns plus the flag):
 | `answer` | one first-person reference answer, plain prose |
 | `subject` | single primary subject label, exact-match filtered by the prototype |
 | `difficulty` | `Easy` / `Medium` / `Hard`, inherited and unvalidated (see limitations §7) |
-| `data_flag` | `limited data (<20 questions)` for the six thin subjects, else empty |
+| `data_flag` | `limited data (<20 questions)` for the nine thin subjects, else empty |
 
-Figures in sections 1, 2, 3, 4 and 6 were measured on the current 23,513-row file. Two come
+Figures in sections 1, 2, 3, 4 and 6 were measured on the current 23,431-row file. Two come
 from earlier measurements and say so where they appear: the 200-row correctness sample in
 section 5, and the shared-answer-text counts, taken on the 23,954-row file before the last
-dedupe. `DATA_LIMITATIONS.md` is dated to that earlier snapshot in places (its difficulty row
-is five rows off), so where the two disagree this card is the newer measurement.
+dedupe. `DATA_LIMITATIONS.md` quotes the same 5 December measurements.
 
 ## 2. Where the rows came from
 
@@ -56,27 +55,27 @@ sidecar[key(question_text)]["answer_origin"]   # "run_log" -> the model, time an
                                               # are in generation_runs.csv under that hash
 ```
 
-### Questions - 23,193 of 23,513 trace to a committed file
+### Questions - 23,113 of 23,431 trace to a committed file
 
 | Origin | Rows | Share | File |
 |---|---:|---:|---|
-| `interview_forge_v3` | 20,444 | 86.9% | `datasets/interview_forge_v3_complete.csv` |
-| `interviews_dataset_json` | 2,044 | 8.7% | `datasets/interviews_dataset.json` |
-| `interview_questions` | 417 | 1.8% | `datasets/interview_questions.csv` |
-| `huy_interview_dataset` | 184 | 0.8% | `datasets/huy_interview_dataset.csv` |
-| `generated_questions` | 104 | 0.4% | `questions_generated_all.csv` (`openai/gpt-oss-20b`, `generate_questions.py`) |
+| `interview_forge_v3` | 20,433 | 87.2% | `datasets/interview_forge_v3_complete.csv` |
+| `interviews_dataset_json` | 2,033 | 8.7% | `datasets/interviews_dataset.json` |
+| `interview_questions` | 393 | 1.7% | `datasets/interview_questions.csv` |
+| `huy_interview_dataset` | 151 | 0.6% | `datasets/huy_interview_dataset.csv` |
+| `generated_questions` | 103 | 0.4% | `questions_generated_all.csv` (`openai/gpt-oss-20b`, `generate_questions.py`) |
 | `software_questions` | 0 | 0.0% | `datasets/archive (1).zip!Software Questions.csv`; all 171 of its questions already appear in the corpora above |
-| `unknown` | 320 | 1.4% | mostly data-science question texts; the PDF lists in `datasets/archive (2).zip` are their only candidate source, but that is inferred from subject and wording, not a measured text match, and the sidecar does not parse PDFs |
+| `unknown` | 318 | 1.4% | mostly data-science question texts; the PDF lists in `datasets/archive (2).zip` are their only candidate source, but that is inferred from subject and wording, not a measured text match, and the sidecar does not parse PDFs |
 
-### Answers - 437 of 23,513 trace to a committed file
+### Answers - 417 of 23,431 trace to a committed file
 
 | Origin | Rows | Share | File |
 |---|---:|---:|---|
-| `interview_questions` | 394 | 1.7% | `datasets/interview_questions.csv` |
-| `generated_questions` | 35 | 0.4% | `questions_generated_all.csv` |
+| `interview_questions` | 374 | 1.6% | `datasets/interview_questions.csv` |
+| `generated_questions` | 35 | 0.1% | `questions_generated_all.csv` |
 | `huy_interview_dataset` | 6 | 0.0% | `datasets/huy_interview_dataset.csv` |
 | `answers_regenerated` | 2 | 0.0% | `answers_regenerated.csv` (rewrite batch review file) |
-| `unknown` | 23,076 | 98.1% | no committed file holds this answer under this question |
+| `unknown` | 23,014 | 98.2% | no committed file holds this answer under this question |
 
 **The gap is the point.** No run before 4 December 2026 wrote a model name, timestamp,
 prompt version or run id per row, and the per-run review CSVs were scratch files (gitignored)
@@ -87,7 +86,7 @@ rather than records. That is now fixed for future runs: `regenerate_answers.py` 
 joins it to the sidecar on `question_sha1` and gets a model, a time and a prompt version.
 
 The mechanism postdates the rows in this file. No shipped answer has a log entry, so the
-sidecar still says `unknown` for 23,076 of them rather than guessing from file dates. The
+sidecar still says `unknown` for 23,014 of them rather than guessing from file dates. The
 only model evidence for those rows is in local run logs (`openai/gpt-oss-20b` for the 104
 generated questions and the later rewrites) and in `DATA_LIMITATIONS.md` section 2.
 
@@ -107,8 +106,9 @@ The corpus was assembled from public-style question files, then extended and rep
 3. 11 questions were authored by hand to close the first coverage gaps.
 4. 104 questions were generated by `openai/gpt-oss-20b` through `generate_questions.py`
    to close the remaining gaps, deduplicated against the corpus at cosine > 0.90.
-5. 441 redundant questions were removed by `dedupe_answers.py` in reviewable passes,
-   leaving 23,513 rows with every subject x difficulty cell still covered.
+5. 441 redundant questions were removed by `dedupe_answers.py` in reviewable passes, then a
+   reviewed read of the whole 0.95-0.98 similarity band removed 82 more that were the same
+   question as a row already kept, leaving 23,431 rows with every cell still covered.
 
 The 104 generated questions and the 11 authored ones are 0.5% of the file and are
 concentrated in the thin subjects, where they matter most (limitations §6).
@@ -122,9 +122,9 @@ treat the dataset as internal until that is settled.
 |---|---|---|
 | Typography and chatter | normalised curly quotes, non-breaking hyphens and em dashes; removed assistant chatter and filler openers; no markdown or code fences | `clean_answers.py`; `audit_dataset.py` reports 0 for each |
 | Defect rewrite | 50 defects repaired (4 chatbot persona leaks, 44 literal placeholders, 2 invented names); 52 answers accepted across four capped passes | `NEXT_SESSION.md`, item 12 |
-| Answer length | no answer under 100 characters remains (minimum 103) | `audit_dataset.py` |
+| Answer length | no answer under 100 characters remains (minimum 106) | `audit_dataset.py` |
 | Fabricated specifics | 0 metric or company-name inventions remain; a figure the question supplies is context, not invention | `audit_dataset.py` |
-| Question dedupe | 441 rows removed across five passes, one representative kept per question | `dedupe_answers.py` |
+| Question dedupe | 523 rows removed: 441 by threshold passes, 82 confirmed by reading the 0.95-0.98 band; one representative kept per question | `dedupe_answers.py`, `semantic_duplicates_095.csv` |
 | Subject labels | 42 rows relabelled after two audits; 126 technical rows under *Behavioral & Career* are still unreviewed | `relabel_subjects.py`, `audit_soft_labels.py` |
 | Persona | the six identity answers now use one fictional name (Alex Petrov) | item 12 log |
 
@@ -147,10 +147,11 @@ Difficulty was inherited from the sources and never re-checked against content
   answers and still need a human spot-check.
 - Multiple acceptable answers per question: deduplication kept exactly one.
 - Treating rows as independent samples without checking: no question pair remains at cosine
-  0.98, but 138 rows sit within 0.95 of another question and 1,926 within 0.90 (limitations §11).
-- Per-subject benchmarking on the six flagged subjects (10-19 questions each).
+  0.98, and the 0.95-0.98 band was read in full - 82 confirmed duplicates removed, 56 rows that
+  sit within 0.95 of a *different* question kept - with 1,849 rows within 0.90 (limitations §11).
+- Per-subject benchmarking on the nine flagged subjects (9-19 questions each).
 - Training a model to answer truthfully: 78.7% of answers contain no unique sentence, and
-  831 rows share their answer text with another row, across 136 distinct texts. Both figures
+  827 rows share their answer text with another row, across 136 distinct texts. Both figures
   were measured on the 23,954-row file before the last dedupe; see limitations §9 for the
   template counts.
 
@@ -187,7 +188,7 @@ After any dataset change:
 
 **Provenance for new rows is automatic.** Both generators write the model, timestamp and
 prompt version to `generation_runs.csv` as they accept each row, and `build_provenance.py`
-reads it, so a run needs no extra step. The 23,076 answers already shipped stay `unknown`:
+reads it, so a run needs no extra step. The 23,014 answers already shipped stay `unknown`:
 nothing recorded them at the time. The order above keeps the sidecar and the log in step
 with the CSV.
 
