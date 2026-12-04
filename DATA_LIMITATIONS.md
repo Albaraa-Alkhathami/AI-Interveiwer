@@ -18,9 +18,9 @@ Use this document whenever the dataset is used for training, evaluation, reporti
 | Subjects | 46 |
 | Easy / Medium / Hard | 8,497 / 7,857 / 7,136 |
 | Subject × difficulty combinations | 138 of 138 (complete) |
-| Average answer length | 1,383 characters (min 106, max 2,268) |
-| Median answer length | 250 words |
-| Rows flagged `limited data (<20 questions)` | 137 |
+| Average answer length | 1,382 characters (min 106, max 2,268) |
+| Median answer length | 250 words (1,486 characters) |
+| Rows flagged `limited data (<20 questions)` | 0 |
 
 ## 2. Provenance and lineage
 
