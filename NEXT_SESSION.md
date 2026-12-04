@@ -10,19 +10,19 @@ defect counts in one pass (it exits non-zero while invented specifics remain).
 A shared answer misleads the reader by answering the wrong question; boilerplate merely bores.
 The section numbers are kept so older notes still refer to the same work.
 
-## Where the dataset stands (measured 1 December 2026)
+## Where the dataset stands (measured 5 December 2026)
 
 | Metric | Value |
 |---|---:|
-| Rows | 23,431 |
+| Rows | 23,490 |
 | Subjects | 46 |
 | Coverage | 138/138 cells (Easy/Medium/Hard) |
-| Subjects under 20 questions | 9, 137 rows (LLM Fine-Tuning 9, C++ 11, Leadership & Teamwork 11, General Computer Science 16, Personal Information 17, Version Control 17, Career Goals & Motivation 18, English Language 19, CUDA 19) |
+| Subjects under 20 questions | **0**, so `data_flag` is empty on every row (nine subjects were lifted to 20 by 51 generated questions on 5 December) |
 | Invented specifics (metrics / companies) | **0** (was 85) |
 | Numeric personal claims (score, tenure) | **0** (was 2) |
-| Boilerplate answers | 789 (was 1,058) |
-| Duplicated answer texts | 136 distinct texts across 827 extra rows; 967 rewrite targets |
-| Default-mode targets | 1,404 (6.0%) |
+| Boilerplate answers | 781 (was 1,058) |
+| Duplicated answer texts | 136 distinct texts across 827 extra rows; 963 rewrite targets |
+| Default-mode targets | 1,393 (5.9%) |
 | Answers under 100 characters | **0** (was 25) |
 | Assistant chatter / filler openers | **0 / 0** (was 17 / 5) |
 | Markdown leakage / typographic punctuation | **0 / 0** (was 5 / 0) |

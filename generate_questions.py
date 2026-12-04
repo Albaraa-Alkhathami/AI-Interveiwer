@@ -243,6 +243,7 @@ def main() -> None:
     vectors = np.load(npy)
     embedder = sa.Embedder()
     seen = {norm(r["question"]) for r in rows}
+    fresh: list = []  # vectors accepted during this run; the cache predates them
     calls = 0
     ok = rejected = 0
 
@@ -274,6 +275,12 @@ def main() -> None:
                         continue
                     vec = embedder.encode_one(q)
                     nearest = float((vectors @ vec).max())
+                    if fresh:
+                        # `vectors` was loaded before the run, so it cannot see the rows
+                        # this run has already accepted. Without this, two near-identical
+                        # questions from one batch both pass: on 5 Dec 2026 that added a
+                        # 0.9875 pair to the file.
+                        nearest = max(nearest, float((np.vstack(fresh) @ vec).max()))
                     if nearest > DUP_THRESHOLD:
                         rejected += 1
                         writer.writerow({"subject": subject, "difficulty": difficulty, "question": q,
@@ -281,6 +288,7 @@ def main() -> None:
                                          "status": f"rejected: near-duplicate {nearest:.3f}"})
                         continue
                     seen.add(key)
+                    fresh.append(vec)
                     ok += 1
                     writer.writerow({"subject": subject, "difficulty": difficulty, "question": q,
                                      "answer": a, "nearest_score": round(nearest, 3), "status": "ok"})

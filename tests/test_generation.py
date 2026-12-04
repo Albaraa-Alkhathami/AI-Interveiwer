@@ -1117,3 +1117,56 @@ def test_generate_questions_records_the_run_for_each_accepted_row(tmp_path, monk
     assert rows[0]["prompt_version"] == gq.prompt_version()
     assert rows[0]["question_sha1"] == gq.run_log.question_sha1("How do you bound queue lag?")
     assert rows[0]["timestamp"].endswith("Z")
+
+
+def test_generate_questions_rejects_a_candidate_duplicating_one_accepted_in_the_same_run(
+        tmp_path, monkeypatch, capsys):
+    """Two near-identical questions from one batch must not both be accepted.
+
+    The index is loaded before the run starts, so a candidate is compared against the
+    corpus as it was, never against the rows this same run just accepted. On 5 Dec 2026
+    that let a 0.9875 pair through: "Can you explain why you might freeze certain layers
+    during fine-tuning?" and "Why is it important to freeze certain layers during
+    fine-tuning?" both landed, and the 0.98 dedupe then had one row to remove.
+    """
+    import csv as _csv
+
+    import numpy as _np
+
+    monkeypatch.setattr(gq, "BASE", tmp_path)
+    monkeypatch.setattr(gq, "OUT", tmp_path / "questions.csv")
+    existing = [{"prompt": "p", "question": "Old question?", "answer": "x" * 400,
+                 "subject": "Java", "difficulty": "Easy", "data_flag": ""}]
+    monkeypatch.setattr(gq.sa, "load_dataset", lambda *a, **k: (existing, {}))
+    monkeypatch.setattr(gq.sa, "cache_paths", lambda *a, **k: (tmp_path / "v.npy", None))
+    # Orthogonal to the candidates below: the corpus alone never sees them as duplicates.
+    monkeypatch.setattr(gq.np, "load", lambda *a, **k: _np.array([[0.0, 1.0]]))
+
+    class FakeEmbedder:
+        def encode_one(self, text):
+            return _np.array([1.0, 0.0])
+
+    monkeypatch.setattr(gq.sa, "Embedder", FakeEmbedder)
+    answer = ("I start with the mechanism and explain the trade-off, then say how I would "
+              "verify it by measuring the failure case before and after. ") * 4
+    payload = json.dumps([
+        {"question": "How do you bound queue lag?", "answer": answer},
+        {"question": "How would you keep queue lag bounded?", "answer": answer},
+    ])
+    monkeypatch.setattr(gq, "call_llm", lambda *a, **k: payload)
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setenv("OPENAI_MODEL", "openai/gpt-oss-20b")
+    monkeypatch.setattr(sys, "argv", ["generate_questions.py", "--subject", "Java",
+                                      "--difficulty", "Easy", "--count", "2",
+                                      "--budget", "1", "--run-log", "runs.csv"])
+    gq.STOP.clear()
+    gq.main()
+    gq.STOP.clear()
+
+    with open(tmp_path / "questions.csv", encoding="utf-8", newline="") as fh:
+        rows = list(_csv.DictReader(fh))
+    ok = [r for r in rows if r["status"] == "ok"]
+    rejected = [r for r in rows if r["status"].startswith("rejected")]
+    assert len(ok) == 1, f"only the first of two identical candidates may be accepted: {rows}"
+    assert len(rejected) == 1
+    assert "near-duplicate" in rejected[0]["status"]

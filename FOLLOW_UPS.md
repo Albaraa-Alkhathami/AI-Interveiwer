@@ -17,7 +17,7 @@ Status values: `queued`, `in progress`, `blocked on <x>`, `done`, `dropped`.
 | 5 | CI: tests, audit, workbook freshness, index fingerprint | This session kept finding stale-workbook, stale-index and doc-drift bugs that a workflow catches on push | Hours, no tokens | done - `.github/workflows/ci.yml` (push to `main`, PRs, manual): `pytest tests`, `audit_dataset.py`, then `check_freshness.py`, which compares the All Questions sheet of the committed `final_dataset.xlsx` with the rows `build_final_workbook.prepare()` produces now and the dataset fingerprint with the new committed `index_fingerprint.txt`. Tests 137 -> 142 (5 for the gate). Limits: the workflow has not run on GitHub yet, and a clean clone cannot run the two end-to-end CLI query tests or inspect a `.npy`, so the index check verifies the record, not a vector file |
 | 6 | Provenance sidecar + data card + release assets | Rows carry no model, date, run or prompt version; the repo grew ~240 MB because a 60 MB CSV is committed per version | A sidecar CSV, a data card, a GitHub release | done - `dataset_provenance.csv` attributes 23,193 of 23,513 questions and 437 answers to committed files; the other 23,076 answers are `unknown` because no run wrote a per-row record at the time, and the card says so rather than guessing. `DATA_CARD.md` carries the measured composition and the 43.0%/45.5% correctness sample. `make_release.py` builds `dist/` zip + sha256 behind the freshness gate; **nothing is published** - the release needs the owner's `gh release create` |
 | 7 | Semantic duplication below the 0.98 star rule | `DATA_LIMITATIONS.md` admits it is not measured exhaustively; reviewers will ask how independent the samples are | Local embeddings + a written threshold policy | done - `measure_semantic_duplication.py` uses the cached vectors: **0** question pairs at 0.98 (closest 0.97999; `dedupe_answers.py` agrees, 0 deletable), 181 pairs / **138** deletable at 0.95, 6,109 / **1,926** at 0.90, 479,443 / **15,465** at 0.80 where union-find chains 19,093 rows into one group. Reading the closest 0.95-0.98 pairs separates rewording ("Could you tell me...") from different questions in one frame ("Why is TameMini-GS important?" vs "What was your role in TameMini-GS?"), so the written policy merges at 0.98, reviews at 0.95 and keeps generation's 0.90 rejection. §11 rewritten with the table and policy; the stale "13 further deletable rows" claim corrected to 0. **Then the 138 rows were read in full on 5 December**: 82 were the same question and were deleted, 56 were different and stayed (`semantic_duplicates_095.csv`). Re-measured on the 23,431-row file: 0 pairs at 0.98, 83 / **56** at 0.95, 5,861 / **1,849** at 0.90, 476,583 / **15,385** at 0.80. The 0.95 policy row is now "verified", not "review" |
-| 8 | Thin-subject decision: merge or generate | 9 subjects / 137 rows still carry the limited-data flag; blocks any "complete" claim | ~100 generated questions, or a relabel | blocked on the owner's choice |
+| 8 | Thin-subject decision: merge or generate | 9 subjects / 137 rows still carry the limited-data flag; blocks any "complete" claim | ~100 generated questions, or a relabel | done — owner chose generation: 59 net rows from 20 calls lifted all nine to 20, `data_flag` empty on every row, the 46 subject labels unchanged |
 | 9 | Restate or enforce the answer-length contract | Measured median 250 words, 58% above the documented 220-word target; every future rewrite pays ~2x the intended tokens | Doc edit, or a shorter target for new work | queued |
 | 10 | Quota forecaster | Real numbers exist (48 requests for 41 small rows, ~215 answers/day); converts a pool size into days | Trivial | queued |
 | 11 | Personal-data question cleanup | Measured at 28 rows (0.1%) — already nearly clean | Trivial | dropped (measurement says it is not a project) |
@@ -42,6 +42,50 @@ Status values: `queued`, `in progress`, `blocked on <x>`, `done`, `dropped`.
   Information. Too small to be a work item, so #11 is logged as dropped rather
   than deleted from the list.
 - **Answer correctness:** no measurement exists at all — not small, absent.
+
+## Log
+
+### 5 Dec 2026 — item 8 done: nine thin subjects lifted to 20, nothing merged
+
+The choice was merge or generate, and it was measured before it was put. Merging the nine into
+parent subjects would have given 38 subjects, 114/114 cells and 0 flagged rows at no token cost,
+but it removes CUDA, C++, Career Goals & Motivation and English Language as filters and puts 13
+contact-form rows ("What is your phone number?") inside Behavioral & Career. Generating keeps the
+46 labels and the 138/138 coverage claim intact. The owner chose generation, so the file grew
+rather than the labels moving.
+
+**Run.** `generate_questions.py` per subject and difficulty, 20 API calls in total (1 pilot, 12 in
+the queued pass, 4 top-ups, 3 spent refilling LLM Fine-Tuning): **72 candidates accepted by the
+generator, 7 refused by it** at the
+0.90 near-duplicate threshold (one of them 0.951 against "How do you manage memory transfer
+between host and device"). One Version Control call returned a completion with no parsable
+pairs and was simply repeated. `--count` is capped by the batch size of 5, so a deficit of 11
+needs at least three invocations, not one; that is why the first pass fell short for LLM
+Fine-Tuning, C++ and Version Control and needed top-ups.
+
+**Gate.** `.qkeep/validate_thin_rows.py` re-runs the project's own guards on every candidate
+before anything is merged: `regenerate_answers.is_suspicious` (invented metric or company the
+question never introduced), `regenerate_answers.validate` (code fence, length, terminal
+punctuation, banned phrases, duplicate answer text) and the chatter/filler/markdown patterns
+from `clean_answers.py`. It normalises typographic punctuation and strips chatter first, because
+**26 of the 44 first-pass candidates arrived with non-breaking hyphens or curly apostrophes** and
+discarding them for a defect the cleaner already fixes would have thrown away half the run;
+35 of the 60 were mechanically cleaned in total. **61 rows kept, 4 refused**: two stated a metric
+or company name the question never introduced, one wrote code, one repeated an existing question.
+
+**Result.** 23,431 -> **23,490** rows, 46 subjects, 138/138 cells, smallest cell 1, **every subject
+at 20 or more** (DevOps, CUDA, Personal Information and LLM Fine-Tuning sit exactly at 20), so
+`data_flag` is empty on all 23,490 rows — the column stays in the schema and now carries no
+values. Answers: median 250 words (1,486 characters), min 106, max 2,268. Difficulty 8,497 Easy /
+7,857 Medium / 7,136 Hard. Boilerplate 789 -> 781 and shared answer texts unchanged at 136 texts
+/ 827 extra rows, so the new rows did not add to either defect. Index rebuilt (23,490 x 384),
+workbook and sidecar rebuilt — answers traceable to a committed file rose 417 -> **476**, of which
+59 are the new `run_log` rows — fingerprint re-recorded.
+
+**Known imperfection in the new rows.** Roughly half open in the first person against 67.1% for the file as
+a whole, because definitional questions ("Explain the concept of a memory-safe language") invite
+third-person prose. Rewriting the 27 for voice would cost another ~27 calls to change a mix the
+file already has, so it was accepted and recorded rather than fixed.
 
 ## Log
 

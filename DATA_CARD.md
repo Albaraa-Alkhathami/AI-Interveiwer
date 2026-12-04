@@ -1,14 +1,14 @@
 # Data card - Interview Questions Dataset
 
 **File:** `combined_dataset.csv`
-**Snapshot:** 23,431 rows, 46 subjects, 138/138 subject x difficulty cells, measured 5 December 2026
+**Snapshot:** 23,490 rows, 46 subjects, 138/138 subject x difficulty cells, measured 5 December 2026
 **Companion files:** `final_dataset.xlsx` (workbook), `dataset_provenance.csv` (per-row sidecar), `generation_runs.csv` (run log, section 2)
 **Limitations in detail:** `DATA_LIMITATIONS.md` - read it before any use beyond practice
 **Answer-correctness sample:** `CORRECTNESS_RUBRIC.md`
 
 ## 1. What this is
 
-23,431 interview questions, each with one machine-written reference answer, labelled
+23,490 interview questions, each with one machine-written reference answer, labelled
 `subject` and `difficulty`. It serves two purposes: practice material for interview
 preparation, and the corpus behind the local semantic-search prototype (`search_app.py`).
 
@@ -17,13 +17,13 @@ multiple acceptable answers per question.
 
 | Property | Value |
 |---|---:|
-| Rows | 23,431 |
-| Distinct question texts | 23,431 |
+| Rows | 23,490 |
+| Distinct question texts | 23,490 |
 | Subjects | 46 |
-| Easy / Medium / Hard | 8,464 / 7,844 / 7,123 |
+| Easy / Medium / Hard | 8,497 / 7,857 / 7,136 |
 | Subject x difficulty cells | 138 of 138 |
-| Median answer length | 250 words (1,487 characters) |
-| Rows flagged `limited data (<20 questions)` | 137 |
+| Median answer length | 250 words (1,486 characters) |
+| Rows flagged `limited data (<20 questions)` | 0 |
 
 Schema (`combined_dataset.csv`, five required columns plus the flag):
 
@@ -36,7 +36,7 @@ Schema (`combined_dataset.csv`, five required columns plus the flag):
 | `difficulty` | `Easy` / `Medium` / `Hard`, inherited and unvalidated (see limitations §7) |
 | `data_flag` | `limited data (<20 questions)` for the nine thin subjects, else empty |
 
-Figures in sections 1, 2, 3, 4 and 6 were measured on the current 23,431-row file. Two come
+Figures in sections 1, 2, 3, 4 and 6 were measured on the current 23,490-row file. Two come
 from earlier measurements and say so where they appear: the 200-row correctness sample in
 section 5, and the shared-answer-text counts, taken on the 23,954-row file before the last
 dedupe. `DATA_LIMITATIONS.md` quotes the same 5 December measurements.
@@ -55,7 +55,7 @@ sidecar[key(question_text)]["answer_origin"]   # "run_log" -> the model, time an
                                               # are in generation_runs.csv under that hash
 ```
 
-### Questions - 23,113 of 23,431 trace to a committed file
+### Questions - 23,113 of 23,490 trace to a committed file
 
 | Origin | Rows | Share | File |
 |---|---:|---:|---|
@@ -65,9 +65,9 @@ sidecar[key(question_text)]["answer_origin"]   # "run_log" -> the model, time an
 | `huy_interview_dataset` | 151 | 0.6% | `datasets/huy_interview_dataset.csv` |
 | `generated_questions` | 103 | 0.4% | `questions_generated_all.csv` (`openai/gpt-oss-20b`, `generate_questions.py`) |
 | `software_questions` | 0 | 0.0% | `datasets/archive (1).zip!Software Questions.csv`; all 171 of its questions already appear in the corpora above |
-| `unknown` | 318 | 1.4% | mostly data-science question texts; the PDF lists in `datasets/archive (2).zip` are their only candidate source, but that is inferred from subject and wording, not a measured text match, and the sidecar does not parse PDFs |
+| `unknown` | 377 | 1.6% | mostly data-science question texts; the PDF lists in `datasets/archive (2).zip` are their only candidate source, but that is inferred from subject and wording, not a measured text match, and the sidecar does not parse PDFs |
 
-### Answers - 417 of 23,431 trace to a committed file
+### Answers - 476 of 23,490 trace to a committed file
 
 | Origin | Rows | Share | File |
 |---|---:|---:|---|
@@ -75,7 +75,8 @@ sidecar[key(question_text)]["answer_origin"]   # "run_log" -> the model, time an
 | `generated_questions` | 35 | 0.1% | `questions_generated_all.csv` |
 | `huy_interview_dataset` | 6 | 0.0% | `datasets/huy_interview_dataset.csv` |
 | `answers_regenerated` | 2 | 0.0% | `answers_regenerated.csv` (rewrite batch review file) |
-| `unknown` | 23,014 | 98.2% | no committed file holds this answer under this question |
+| `run_log` | 59 | 0.3% | `generation_runs.csv`, the committed per-row run log written on 5 December 2026 |
+| `unknown` | 23,014 | 98.0% | no committed file holds this answer under this question |
 
 **The gap is the point.** No run before 4 December 2026 wrote a model name, timestamp,
 prompt version or run id per row, and the per-run review CSVs were scratch files (gitignored)
@@ -108,7 +109,7 @@ The corpus was assembled from public-style question files, then extended and rep
    to close the remaining gaps, deduplicated against the corpus at cosine > 0.90.
 5. 441 redundant questions were removed by `dedupe_answers.py` in reviewable passes, then a
    reviewed read of the whole 0.95-0.98 similarity band removed 82 more that were the same
-   question as a row already kept, leaving 23,431 rows with every cell still covered.
+   question as a row already kept, leaving 23,431 rows with every cell still covered, then 61 generated questions lifted the nine thin subjects to 20 and 2 of them were removed as same-question pairs, leaving 23,490.
 
 The 104 generated questions and the 11 authored ones are 0.5% of the file and are
 concentrated in the thin subjects, where they matter most (limitations §6).
@@ -148,7 +149,7 @@ Difficulty was inherited from the sources and never re-checked against content
 - Multiple acceptable answers per question: deduplication kept exactly one.
 - Treating rows as independent samples without checking: no question pair remains at cosine
   0.98, and the 0.95-0.98 band was read in full - 82 confirmed duplicates removed, 56 rows that
-  sit within 0.95 of a *different* question kept - with 1,849 rows within 0.90 (limitations §11).
+  sit within 0.95 of a *different* question kept - with 1,852 rows within 0.90 (limitations §11).
 - Per-subject benchmarking on the nine flagged subjects (9-19 questions each).
 - Training a model to answer truthfully: 78.7% of answers contain no unique sentence, and
   827 rows share their answer text with another row, across 136 distinct texts. Both figures

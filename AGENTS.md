@@ -7,7 +7,7 @@ anything; the rules below exist because each one was learned the hard way.
 
 Two deliverables in one folder:
 
-1. **`combined_dataset.csv`** — 23,431 interview questions with reference answers, 46 subjects,
+1. **`combined_dataset.csv`** — 23,490 interview questions with reference answers, 46 subjects,
    3 difficulty levels, 138/138 subject × difficulty cells covered, schema
    `prompt, question, answer, subject, difficulty, data_flag`.
 2. **A semantic search prototype** (`search_app.py`) that embeds questions locally with
@@ -170,7 +170,7 @@ recorded fingerprint is stale - rebuild the artefact, do not delete the check.
 - `data_flag` carries `limited data (<20 questions)` for thin subjects. Do not invent other
   values; add new columns only with the user's agreement, since the five-column schema is part
   of the brief.
-- 831 rows still share their answer text with another row — a known defect, not intent.
+- 136 answer texts are shared by more than one question, covering 827 rows beyond the first in each group — a known defect, not intent.
 - A figure or company name **supplied by the question** is context, not invention. Both
   `is_suspicious()` and `audit_dataset.py` ignore matches the question already contains; without
   that, rewrite targets loop forever because the prompt asks for what the guard bans.
