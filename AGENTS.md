@@ -81,6 +81,10 @@ is not a wrong one.
 - **An empty completion is a failure**, never an empty answer. Both scripts retry it.
 - Always pass `--max-requests`/`--budget` so a run cannot outlive its allowance; it now counts
   corrective retries too, so the allowance means API calls, not targets.
+- **Price a pool before starting it.** `python quota_forecast.py 440` turns pool sizes into
+  calls, tokens, days and sessions from the measured 845 tokens per request and 1.10 calls per
+  row. Generation has no measured token cost yet, so `--kind generate` leaves the day figure
+  blank until you pass `--tokens-per-row`.
 - **A corrective retry must beat the alternative to be worth its call.** With a fixed call
   budget, retrying a rejection (rate ~15%) spends a call that would otherwise have gone to a
   fresh target, which succeeds 85% of the time. The retry therefore pays only if it recovers
@@ -119,6 +123,7 @@ is not a wrong one.
 | `cluster_duplicates.py` | measure paraphrase/opening duplication, no model | `--only questions\|answers\|openings`, `--thresholds`, `--opening-min-count`, `--slot-min-count` (25 = count slot-filled variants as one template), `--answer-prefix`, `--json` |
 | `clean_answers.py` | mechanical answer fixes, no model | dry run by default, `--apply`, `--show N` |
 | `audit_dataset.py` | read-only quality audit, no model | `--question/--answer/--subject/--difficulty`, `--json`; exits 1 on blockers |
+| `quota_forecast.py` | pool size → calls, tokens, days of free-tier budget; no API calls | pool sizes as arguments, `--kind rewrite\|generate`, `--tokens-per-row`, `--budget`, `--workers` |
 | `audit_subject_labels.py` | read-only subject-label check against the cached question embeddings | `--margin`, `--show`, `--json`; needs a fresh index |
 | `audit_soft_labels.py` | read-only lexical screen for technical questions filed under a soft-skill subject | `--show`, `--json`; no index needed |
 | `audit_alignment.py` | read-only question↔answer alignment scan; lexical screen, then embedding confirmation of the tail | `--embed N`, `--top`, `--exclude-boilerplate`, `--exclude-family N`, `--json` |

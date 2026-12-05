@@ -19,7 +19,7 @@ Status values: `queued`, `in progress`, `blocked on <x>`, `done`, `dropped`.
 | 7 | Semantic duplication below the 0.98 star rule | `DATA_LIMITATIONS.md` admits it is not measured exhaustively; reviewers will ask how independent the samples are | Local embeddings + a written threshold policy | done - `measure_semantic_duplication.py` uses the cached vectors: **0** question pairs at 0.98 (closest 0.97999; `dedupe_answers.py` agrees, 0 deletable), 181 pairs / **138** deletable at 0.95, 6,109 / **1,926** at 0.90, 479,443 / **15,465** at 0.80 where union-find chains 19,093 rows into one group. Reading the closest 0.95-0.98 pairs separates rewording ("Could you tell me...") from different questions in one frame ("Why is TameMini-GS important?" vs "What was your role in TameMini-GS?"), so the written policy merges at 0.98, reviews at 0.95 and keeps generation's 0.90 rejection. §11 rewritten with the table and policy; the stale "13 further deletable rows" claim corrected to 0. **Then the 138 rows were read in full on 5 December**: 82 were the same question and were deleted, 56 were different and stayed (`semantic_duplicates_095.csv`). Re-measured on the 23,431-row file: 0 pairs at 0.98, 83 / **56** at 0.95, 5,861 / **1,849** at 0.90, 476,583 / **15,385** at 0.80. The 0.95 policy row is now "verified", not "review" |
 | 8 | Thin-subject decision: merge or generate | 9 subjects / 137 rows still carry the limited-data flag; blocks any "complete" claim | ~100 generated questions, or a relabel | done — owner chose generation: 59 net rows from 20 calls lifted all nine to 20, `data_flag` empty on every row, the 46 subject labels unchanged |
 | 9 | Restate or enforce the answer-length contract | Measured median 250 words, 58% above the documented 220-word target; every future rewrite pays ~2x the intended tokens | Doc edit | done — measured on the 23,490-row file: median 250 words (1,486 characters), mean 232, 58.0% above 220 words, 8.3% under 120. The "2x tokens" claim did not hold: rows written under the current prompt land at median 120 words (59 rows with a recorded run, max 162) and 131 words in `questions_generated.csv`, so the target was never being ignored by new work and a repair *halves* the row it replaces. The defect was that "300–2,500 characters, target 120–220 words" stated two bounds that disagree (220 words is ~1,310 characters, so the ceiling describes a 420-word answer and enforced nothing). Owner kept 120–220 words for new work: `AGENTS.md` now separates the target from the acceptance envelope, `regenerate_answers.py` carries `TARGET_WORDS` and `MIN_CHARS`/`MAX_CHARS`, and both docs say the 250-word bulk predates the target and that repairs are deliberately leaner. No prompt or `PROMPT_VERSION` change. The 440 sub-floor rows remain a separate queued rewrite |
-| 10 | Quota forecaster | Real numbers exist (48 requests for 41 small rows, ~215 answers/day); converts a pool size into days | Trivial | queued |
+| 10 | Quota forecaster | Real numbers exist (48 requests for 41 small rows, ~215 answers/day); converts a pool size into days | Trivial | done — `quota_forecast.py` takes pool sizes and prints calls, tokens, days and sessions: the 440 sub-floor answers are 2.0 days / 3 sessions and the 13,629 over-target rows are 63.3 days / 64 sessions. Basis all measured: 845 tokens per rewrite request (billed per call, not per accepted row), 1.10 calls per row (337 calls / 306 rows across three runs), 3.05 generated rows per call (61 from 20 calls). Generation's token cost per call was never recorded, so `--kind generate` reports calls only and leaves the day figure blank unless `--tokens-per-row` is passed; 10 tests in `tests/test_forecast.py` |
 | 11 | Personal-data question cleanup | Measured at 28 rows (0.1%) — already nearly clean | Trivial | dropped (measurement says it is not a project) |
 | 12 | Repair the defective answers the alignment scan found | 4 answers replied as the *source chatbot*; 44 contained a literal placeholder "n"; 2 invented a different person. The widened detector found **50** rows, not the 22 first reported | 92 rewrite calls over four capped passes | done |
 | 13 | Decide the policy for opening-template concentration | 16 openings share the first 80 characters of ~20,700 rows (88%); another 65 use an unmeasured "It is important because…" family | regeneration at scale, or document and accept | queued |
@@ -46,6 +46,36 @@ Status values: `queued`, `in progress`, `blocked on <x>`, `done`, `dropped`.
 - **Answer correctness:** no measurement exists at all — not small, absent.
 
 ## Log
+
+### 5 Dec 2026 — item 10 done: pool size to days, from what the runs actually measured
+
+`quota_forecast.py` takes pool sizes and prints calls, tokens, days, sessions and the request
+minutes: `python quota_forecast.py` prices the two standing pools, or pass sizes directly. It
+makes no API calls, so it cannot spend what it is predicting.
+
+**The basis, every figure from a run.** 845 tokens per rewrite request (input + reasoning +
+output); 1.10 calls per accepted row (337 calls for 306 accepted rows across 85/77 and 200/188 on
+15 Nov and 52/41 on 1 Dec, the extra calls being guard rejections and failures); 3.05 generated
+rows per call (61 rows from 20 calls on 5 Dec). Two things the measurement settled that the old
+note had wrong: the 845 is per *request*, so a pool bills its rejected calls too, and pricing the
+13,629 over-target rows per accepted row gives 57.6 days where per request it is 63.3 — the same
+63 days the item 9 log quoted. And the documented ~215 rows a day is exactly 200,000 / (845 x
+1.10), so the constant and AGENTS.md agree by construction rather than coincidence.
+
+**What it refuses to do.** Print a day figure for generation. No run recorded a generation call's
+token usage, and reusing 845 would be an estimate dressed as a measurement, so `--kind generate`
+reports the measured 3.05 rows per call and leaves days blank until `--tokens-per-row` is passed.
+Measuring it properly needs the `x-ratelimit-remaining-tokens` header across a whole run; a
+single probe is not evidence, which AGENTS.md already warns about.
+
+**Also worth seeing:** one day's budget is 25 minutes of requests (200,000 / 8,000), so the
+13,629-row pool is 64 sessions of roughly 25 minutes of work each, spread over 64 days. The
+bottleneck is the daily reset, not throughput: at 2 workers the 440-row pool's model calls take
+3 minutes and its quota takes 2 days.
+
+**Tests:** 10 in `tests/test_forecast.py`, pinning the call rounding (including the 484-request
+case that floating point wanted to make 485), the 215-rows-a-day figure, the 63.3-day pool and the
+blank generation cells. `AGENTS.md` gains the script's table row and a quota bullet.
 
 ### 5 Dec 2026 — item 9 done: the length contract restated, new work keeps the lean target
 
