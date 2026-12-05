@@ -22,6 +22,15 @@ Use this document whenever the dataset is used for training, evaluation, reporti
 | Median answer length | 250 words (1,486 characters) |
 | Rows flagged `limited data (<20 questions)` | 0 |
 
+The median and mean describe a file older than the current length target. New and repaired
+answers are written to **120–220 words** (about 715–1,310 characters at the measured 5.95
+characters per word, which is the target that `AGENTS.md` states), while 58.0% of the 23,490 rows
+exceed 220 words and 8.3% fall below 120. Any length-sensitive use — truncation thresholds, token
+budgets, preference pairs, a maximum-length filter — is therefore measuring the old mix, not the
+target, and must not read the 250-word median as the contract. The leaner rows produced from
+5 December onward are deliberately shorter than their neighbours; a repair typically replaces a
+long row with about half its tokens.
+
 ## 2. Provenance and lineage
 
 1. The source combined file held **28,770 rows**.

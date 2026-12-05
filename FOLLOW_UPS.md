@@ -18,7 +18,7 @@ Status values: `queued`, `in progress`, `blocked on <x>`, `done`, `dropped`.
 | 6 | Provenance sidecar + data card + release assets | Rows carry no model, date, run or prompt version; the repo grew ~240 MB because a 60 MB CSV is committed per version | A sidecar CSV, a data card, a GitHub release | done - `dataset_provenance.csv` attributes 23,193 of 23,513 questions and 437 answers to committed files; the other 23,076 answers are `unknown` because no run wrote a per-row record at the time, and the card says so rather than guessing. `DATA_CARD.md` carries the measured composition and the 43.0%/45.5% correctness sample. `make_release.py` builds `dist/` zip + sha256 behind the freshness gate; **nothing is published** - the release needs the owner's `gh release create` |
 | 7 | Semantic duplication below the 0.98 star rule | `DATA_LIMITATIONS.md` admits it is not measured exhaustively; reviewers will ask how independent the samples are | Local embeddings + a written threshold policy | done - `measure_semantic_duplication.py` uses the cached vectors: **0** question pairs at 0.98 (closest 0.97999; `dedupe_answers.py` agrees, 0 deletable), 181 pairs / **138** deletable at 0.95, 6,109 / **1,926** at 0.90, 479,443 / **15,465** at 0.80 where union-find chains 19,093 rows into one group. Reading the closest 0.95-0.98 pairs separates rewording ("Could you tell me...") from different questions in one frame ("Why is TameMini-GS important?" vs "What was your role in TameMini-GS?"), so the written policy merges at 0.98, reviews at 0.95 and keeps generation's 0.90 rejection. §11 rewritten with the table and policy; the stale "13 further deletable rows" claim corrected to 0. **Then the 138 rows were read in full on 5 December**: 82 were the same question and were deleted, 56 were different and stayed (`semantic_duplicates_095.csv`). Re-measured on the 23,431-row file: 0 pairs at 0.98, 83 / **56** at 0.95, 5,861 / **1,849** at 0.90, 476,583 / **15,385** at 0.80. The 0.95 policy row is now "verified", not "review" |
 | 8 | Thin-subject decision: merge or generate | 9 subjects / 137 rows still carry the limited-data flag; blocks any "complete" claim | ~100 generated questions, or a relabel | done — owner chose generation: 59 net rows from 20 calls lifted all nine to 20, `data_flag` empty on every row, the 46 subject labels unchanged |
-| 9 | Restate or enforce the answer-length contract | Measured median 250 words, 58% above the documented 220-word target; every future rewrite pays ~2x the intended tokens | Doc edit, or a shorter target for new work | in progress — measured on the 23,490-row file: median 250 words (1,486 characters), mean 232, 58.0% above 220 words, 49.9% above 250, 8.3% under 120; 440 rows (1.9%) fall under the 300-character floor `validate()` rejects. The "2x tokens" claim does not hold: rows written under the current prompt land at median 120 words (59 rows with a recorded run, max 162) and 131 words in `questions_generated.csv`, so a rewrite costs the short target's tokens and *halves* the row it replaces. The decision left is the target for new work: match the file's bulk or keep it lean |
+| 9 | Restate or enforce the answer-length contract | Measured median 250 words, 58% above the documented 220-word target; every future rewrite pays ~2x the intended tokens | Doc edit | done — measured on the 23,490-row file: median 250 words (1,486 characters), mean 232, 58.0% above 220 words, 8.3% under 120. The "2x tokens" claim did not hold: rows written under the current prompt land at median 120 words (59 rows with a recorded run, max 162) and 131 words in `questions_generated.csv`, so the target was never being ignored by new work and a repair *halves* the row it replaces. The defect was that "300–2,500 characters, target 120–220 words" stated two bounds that disagree (220 words is ~1,310 characters, so the ceiling describes a 420-word answer and enforced nothing). Owner kept 120–220 words for new work: `AGENTS.md` now separates the target from the acceptance envelope, `regenerate_answers.py` carries `TARGET_WORDS` and `MIN_CHARS`/`MAX_CHARS`, and both docs say the 250-word bulk predates the target and that repairs are deliberately leaner. No prompt or `PROMPT_VERSION` change. The 440 sub-floor rows remain a separate queued rewrite |
 | 10 | Quota forecaster | Real numbers exist (48 requests for 41 small rows, ~215 answers/day); converts a pool size into days | Trivial | queued |
 | 11 | Personal-data question cleanup | Measured at 28 rows (0.1%) — already nearly clean | Trivial | dropped (measurement says it is not a project) |
 | 12 | Repair the defective answers the alignment scan found | 4 answers replied as the *source chatbot*; 44 contained a literal placeholder "n"; 2 invented a different person. The widened detector found **50** rows, not the 22 first reported | 92 rewrite calls over four capped passes | done |
@@ -37,13 +37,46 @@ Status values: `queued`, `in progress`, `blocked on <x>`, `done`, `dropped`.
   computed property?" → Machine Learning), so a keyword scan undercounts and the
   detector has to be embedding-based.
 - **Length:** median 250 words, mean 232, and 13,645 rows (58.0%) exceed the
-  220-word target in the style contract.
+  220-word target in the style contract — read in item 9: the target stays at 120–220 words for
+  new work, the 300–2,500 character window is documented as an acceptance envelope rather than
+  the target, and the long bulk is accepted as older than the target, not a defect.
 - **Personal-data questions:** 28 rows (0.1%), mostly Education and Personal
   Information. Too small to be a work item, so #11 is logged as dropped rather
   than deleted from the list.
 - **Answer correctness:** no measurement exists at all — not small, absent.
 
 ## Log
+
+### 5 Dec 2026 — item 9 done: the length contract restated, new work keeps the lean target
+
+The measurement came first, because the item's premise was wrong. On the 23,490-row file the
+median answer is 250 words (1,486 characters) and 58.0% of rows exceed 220 words, which is why the
+item read as "the file ignores its own target". But the rows written under the current prompt are
+short: 59 rows with a recorded run sit at a median of 120 words (max 162) and
+`questions_generated.csv` at 131. The documentation was behind the corpus, not the reverse, and a
+repair *halves* the row it replaces rather than doubling its tokens.
+
+The defect was that the contract stated two bounds that cannot both be true. "300–2,500
+characters, target 120–220 words" reads as one rule, and at the measured 5.95 characters per word
+220 words is ~1,310 characters, not 2,500: the ceiling described a ~420-word answer, so nothing
+enforced the target at all. `validate()` only ever checked the character window; the word target
+was a wish held by the prompt.
+
+**Chosen:** keep 120–220 words for new work and stop describing the acceptance window as the
+target. `AGENTS.md` now gives the target (120–220 words, about 715–1,310 characters) and the
+window (300–2,500 characters) as separate things, and says why the window is wider: a character
+count catches an empty or unbounded draft and cannot tell 200 words from 300. The constants live in
+`regenerate_answers.py` as `TARGET_WORDS` and `MIN_CHARS`/`MAX_CHARS` so the next editor sees they
+are not the same rule. No prompt and no `PROMPT_VERSION` change: the words asked of the model did
+not move, so no recorded run's prompt digest is invalidated.
+
+**Bulk versus new rows.** Enforcing 220 words on the file was rejected again: about 13,600
+rewrites is 63 days of the free tier at ~215 answers a day, and a long answer is not a wrong one.
+`AGENTS.md`, `DATA_LIMITATIONS.md` §1 and `DATA_CARD.md` now state that the 250-word median
+predates the target and that rows written or repaired from now on are deliberately shorter than
+their neighbours. The 440 rows (1.9%) under the 300-character floor stay queued as a quality
+rewrite: they are also the rows `validate()` would reject today, which is a separate problem from
+the target.
 
 ### 5 Dec 2026 — item 8 done: nine thin subjects lifted to 20, nothing merged
 

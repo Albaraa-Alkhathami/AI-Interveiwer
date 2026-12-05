@@ -25,6 +25,10 @@ multiple acceptable answers per question.
 | Median answer length | 250 words (1,486 characters) |
 | Rows flagged `limited data (<20 questions)` | 0 |
 
+The median is above the current length target on purpose: new answers are written to 120–220
+words, the bulk predates that target, and repaired rows are leaner than the ones they replace
+(`DATA_LIMITATIONS.md` §1).
+
 Schema (`combined_dataset.csv`, five required columns plus the flag):
 
 | Column | Meaning |

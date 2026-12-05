@@ -44,13 +44,30 @@ enforces the mechanical ones:
 
 | Rule | Detail |
 |---|---|
-| Length | 300–2,500 characters, target 120–220 words |
+| Length | Target 120–220 words, about 715–1,310 characters. Accepted range 300–2,500 characters |
 | Voice | First person, as the candidate ("I start by…") |
 | Format | Plain prose. No markdown, bold, headings, bullets or tables |
 | Opening | No filler ("Certainly.", "Sure.", "Of course.") |
 | Ending | Terminal punctuation; no assistant chatter ("Let me know if you need anything else") |
 | Content | No invented metrics, company names, dates or results |
 | Specificity | Name the technique, mechanism, trade-off or debugging step |
+
+The two length numbers are different things and must not be read as one rule. **120–220 words is
+the target** and the only length the prompt asks for. **300–2,500 characters is the acceptance
+window**, deliberately wider than the target: at the 5.95 characters per word measured over the
+23,490-row file, 120–220 words is 715–1,310 characters, so the window cannot be the target without
+contradicting it (2,500 characters is a ~420-word answer). `validate()` checks the window only,
+because a character count is a cheap guard against a degenerate two-line reply or a runaway draft;
+it cannot tell 200 words from 300, and it is not meant to. The word target is held by the prompt,
+not by a check.
+
+The corpus is older than the target and is not an exception to it. Median answer is 250 words
+(1,486 characters) and 58.0% of rows exceed 220 words, because most rows were written before the
+target existed. Every answer written or repaired from now on follows 120–220 words and will be
+**leaner than the rows around it**; that is intended (a repair replaces a long row with a tighter
+one, at roughly half the tokens), not drift to be padded back up. Do not enforce the target on the
+existing 23,490 rows: about 13,600 rewrites would cost 63 days of the free tier, and a long answer
+is not a wrong one.
 
 ## Quota discipline (Groq free tier)
 

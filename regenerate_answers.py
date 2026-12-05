@@ -66,6 +66,14 @@ USER_TMPL = (
     "Write the answer a strong candidate would give."
 )
 
+# The length contract, in two parts that are not the same rule. TARGET_WORDS is what the
+# prompt asks for; at the 5.95 characters per word measured over the 23,490-row file that is
+# about 715-1,310 characters. MIN_CHARS/MAX_CHARS is only an acceptance window, deliberately
+# wider, because a character count catches an empty or unbounded draft and nothing more.
+# See AGENTS.md, "Answer style contract".
+TARGET_WORDS = (120, 220)
+MIN_CHARS, MAX_CHARS = 300, 2500
+
 # Bump the number when the prompt's meaning changes; the digest changes by itself when
 # its wording does, so a run records the prompt it actually used (see run_log.py).
 PROMPT_VERSION = "regenerate_answers/1"
@@ -131,9 +139,9 @@ def validate(answer: str, seen: set[str]) -> str | None:
         # A coding question invites a snippet, but the contract is plain prose: 10 of the
         # 226 rewrites on 1 Dec came back fenced and had to be targeted again.
         return "contains a code fence"
-    if len(a) < 300:
+    if len(a) < MIN_CHARS:
         return "too short"
-    if len(a) > 2500:
+    if len(a) > MAX_CHARS:
         return "too long"
     tail = a.rstrip().rstrip('\"\'”’)').rstrip()
     if tail[-1:] not in '.!?…':
@@ -291,9 +299,11 @@ def correction_for(reason: str, draft: str, question: str) -> str:
                 "and no company or product names the question did not mention. Describe the "
                 "mechanism, the trade-off and how you would verify the result instead.")
     if reason == "too short":
-        return head + "It was under 300 characters. Write 120-220 words of flowing prose."
+        return (head + f"It was under {MIN_CHARS} characters. Write "
+                f"{TARGET_WORDS[0]}-{TARGET_WORDS[1]} words of flowing prose.")
     if reason == "too long":
-        return head + "It was over 2,500 characters. Cut it to 120-220 words."
+        return (head + f"It was over {MAX_CHARS:,} characters. Cut it to "
+                f"{TARGET_WORDS[0]}-{TARGET_WORDS[1]} words.")
     if reason == "unfinished sentence":
         return head + "It did not end with terminal punctuation. Finish the last sentence."
     if reason == "duplicate of another generated answer":
@@ -314,7 +324,7 @@ def call_llm(question: str, subject: str, difficulty: str,
             {"role": "user", "content": user_content},
         ],
         "temperature": 0.7,
-        "max_tokens": 900,  # enough for 220 words without truncating mid-sentence
+        "max_tokens": 900,  # enough for TARGET_WORDS[1] without truncating mid-sentence
     }).encode()
 
     last = None
