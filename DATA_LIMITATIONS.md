@@ -268,9 +268,9 @@ Measured on the current file with the cached BAAI/bge-small-en-v1.5 vectors (23,
 
 | Cosine threshold | >= 0.98 | >= 0.95 | >= 0.90 | >= 0.80 |
 |---|---:|---:|---:|---:|
-| question pairs | 0 | 83 | 5,864 | 476,714 |
-| rows with at least one such neighbour | 0 | 103 | 3,475 | 20,982 |
-| rows a star-rule pass would remove | **0** | **56** | **1,852** | **15,415** |
+| question pairs | 0 | 83 | 5,857 | 476,663 |
+| rows with at least one such neighbour | 0 | 103 | 3,466 | 20,973 |
+| rows a star-rule pass would remove | **0** | **56** | **1,848** | **15,408** |
 
 - **At 0.98 nothing remains.** The closest pair in the file is 0.9792 ("Can you tell me why is
   TameMini-GS important?" against "Please tell me what was your role in TameMini-GS?"), which
@@ -286,8 +286,17 @@ Measured on the current file with the cached BAAI/bge-small-en-v1.5 vectors (23,
   ConcurrentLinkedQueue, "What is the difference between VueJS and ReactJS?" against "What are
   the similarities between VueJS and ReactJS?". Re-measured after the pass, the band holds
   exactly those 56 rows, so every remaining candidate has been judged rather than counted.
+- **The 15 questions rewritten on 6 December 2026 were checked against this scale before the
+  table above was re-measured.** Their highest cosine to any other row is 0.8256, and no pair
+  involving one of them reaches 0.90, so the rewrite added nothing to any band. Their five
+  closest pairs are within the subject and between different scenarios ("A recruiter asks for
+  your phone number in the first message" against "What do you say when a job posting asks for
+  your phone number in the application form", 0.8256). The 0.90 and 0.80 counts fell slightly
+  against the pre-rewrite measurement (5,864 pairs and 1,852 removable at 0.90; 476,714 and
+  15,415 at 0.80) because the rows they replaced were contact-form fields that were near-identical
+  to each other: "What is your full name?" against "Could you tell me your name?".
 - **The similarity scale is compressed, so a low threshold measures the subject, not the
-  question.** The median row's nearest neighbour is 0.857 and 20,982 rows have a neighbour above
+  question.** The median row's nearest neighbour is 0.857 and 20,973 rows have a neighbour above
   0.80. Union-find at 0.80 chains those into one group of 19,092 rows, at which point the number
   describes the embedding space rather than duplication. The star rule is the only usable
   count: a row goes only when it is within the threshold of a row already kept, in dataset
@@ -303,7 +312,7 @@ Measured on the current file with the cached BAAI/bge-small-en-v1.5 vectors (23,
 | < 0.90 | distinct | no action |
 
 The asymmetry is deliberate. Rejecting a generated candidate at 0.90 costs one API call and no
-coverage; deleting a row at 0.90 would remove a distinct question permanently, and 1,852 rows
+coverage; deleting a row at 0.90 would remove a distinct question permanently, and 1,848 rows
 sit within 0.90 of another question. Read the cosine as a review filter, not a verdict.
 
 **Impact:** no row in the file is an unread near-duplicate: every question within 0.95 of another

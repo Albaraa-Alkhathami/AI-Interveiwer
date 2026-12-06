@@ -81,6 +81,20 @@ expectations and strategies to ensure an effective collaboration"). That is a ge
 a privacy one, and it is not fixed here. The eight Education rows asking for GPA, graduation year or
 school are legitimate interview questions; making their answers agree is item 15.
 
+**Duplicate check.** Fifteen new questions in one subject could have added near-duplicates, so they
+were measured against the cached vectors before section 11 of `DATA_LIMITATIONS.md` was re-taken.
+The highest cosine between any of them and any other row is 0.8256, and no pair involving one of
+them reaches 0.90, which is where `generate_questions.py` starts rejecting candidates. Their five
+closest pairs are inside the subject and between different scenarios ("A recruiter asks for your
+phone number in the first message" against "What do you say when a job posting asks for your phone
+number in the application form", 0.8256). The file-wide bands did move, in the direction the
+rewrite predicts: 0.90 falls from 5,864 pairs and 1,852 removable rows to 5,857 and 1,848, and 0.80
+from 476,714 and 15,415 to 476,663 and 15,408, because the rows replaced were contact-form fields
+that were near-identical to each other ("What is your full name?" against "Could you tell me your
+name?"). The 0.95 band is unchanged at 83 pairs and 56 removable rows, so the pass that was read in
+full on 5 December is still the same 56 candidates. `semantic_duplication.json` was regenerated on
+the current file, since it still described the 23,431-row one.
+
 ### 5 Dec 2026 — item 10 done: pool size to days, from what the runs actually measured
 
 `quota_forecast.py` takes pool sizes and prints calls, tokens, days, sessions and the request
