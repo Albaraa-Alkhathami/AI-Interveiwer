@@ -43,7 +43,8 @@ GENERATE_ROWS_PER_CALL = 61 / 20
 # The pools standing in the queue when this was written, so the default output is useful.
 QUEUED_POOLS = {
     "rewrite": [("sub-floor answers (<300 characters)", 440),
-                ("answers over the 220-word target", 13_629)],
+                ("answers over the 220-word target", 13_629),
+                ("duplicated-answer rows (2 families)", 296)],
     "generate": [],
 }
 

@@ -160,9 +160,13 @@ Difficulty was inherited from the sources and never re-checked against content
   sit within 0.95 of a *different* question kept - with 1,852 rows within 0.90 (limitations §11).
 - Per-subject benchmarking on the nine flagged subjects (9-19 questions each).
 - Training a model to answer truthfully: 78.7% of answers contain no unique sentence, and
-  827 rows share their answer text with another row, across 136 distinct texts. Both figures
-  were measured on the 23,954-row file before the last dedupe; see limitations §9 for the
-  template counts.
+  963 rows share their answer text with another row, across 136 texts (827 surplus copies);
+  see limitations §9 for the template counts.
+- Treating the answers as stylistically diverse: 20,525 rows (87.4%) open with one of 14
+  sentences shared with other answers, eight of which cover about 2,500 rows each. Accepted as a
+  documented limitation rather than regenerated - 96 sessions of the free tier would replace 86%
+  of the file - while the 296 rows whose whole answer repeats are queued for rewrite
+  (limitations §9).
 
 ## 6. Distribution
 

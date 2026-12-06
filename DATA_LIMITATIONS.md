@@ -197,13 +197,24 @@ The answers are machine-generated and were not fact-checked.
   457 figure counted the chained groups and overstated; run `python dedupe_answers.py` for the
   current numbers, or `--lens answer` for every answer-body scope (body duplicates are counted
   separately).
-- **21,145 answers (88.3%) open with a sentence that appears verbatim in another answer.**
-  There are about six stock openings, each covering roughly 2,500 rows ("Before choosing a
-  direction I would make the trade-off explicit..."). The bodies after them differ - the
-  largest opening group has 2,581 rows and 54 distinct continuations - so this is opening
-  boilerplate, not duplicated answers, and no existing check measured it: the `TEMPLATES`
-  list only matches whole-answer boilerplate (781 rows) and exact-duplicate counting sees
-  831 rows.
+- **20,525 answers (87.4%) share their first 80 characters with another answer**, across 14
+  openings of 50 or more rows; eight of those cover 2,384-2,579 rows each ("Before choosing a
+  direction I would make the trade-off explicit..."). The bodies differ - 2,565 distinct
+  remainders behind the largest opening and 2,371 behind the smallest of the eight - so this is
+  opening boilerplate, not duplicated answers, and the `TEMPLATES` list cannot see it (it matches
+  whole-answer boilerplate, 781 rows) nor can exact-duplicate counting (963 rows in 136 groups,
+  827 surplus copies).
+  **Policy, decided 6 December 2026: accepted, not regenerated.** Rewriting the eight families is
+  20,127 rows, 22,578 requests and 19.1M tokens - **95.4 days, 96 sessions** of the free tier at
+  the measured 215 rows a day - and would replace 86% of the file, including the provenance and
+  the style consistency the dataset is used for, with a batch written by the same prompt, whose
+  openings would concentrate again.
+- **What the policy does not accept** is the part of that concentration whose bodies do not
+  differ. `233 rows` open "I would solve this by first identifying the requirements" and hold
+  only 13 distinct answers, 83 of them identical; `63 rows` open "It is important because" and
+  hold 13 distinct answers across 14 subjects. Those 296 rows are duplicated answer text rather
+  than house style, so they are queued as the next rewrite (326 requests, 1.4 days, 2 sessions)
+  instead of being documented as a limitation.
 - **781 answers (3.3%) are still boilerplate** — the templated "A good answer should address the requirements…" / "X can be understood as a core concept…" text. These are being replaced in batches of ~220 per day, limited by the free-tier token budget. Until they are gone, any answer-length or answer-quality statistic is contaminated by them.
 - A mechanical cleanup (`clean_answers.py`) removed assistant chatter ("Let me know if you need anything else…") from 553 answers, leading filler ("Certainly.", "Sure.") and stray markdown bold. The residue it could not touch — mid-text chatter, filler openers, fenced code and answers missing terminal punctuation — was rewritten on 1 December: **41 rows taken to 0 on every one of those checks**. `validate()` also rejects a code fence, so a new rewrite cannot add one.
 - **No answer is under 100 characters** any more; the last 25 placeholders were rewritten on 1 December 2026.

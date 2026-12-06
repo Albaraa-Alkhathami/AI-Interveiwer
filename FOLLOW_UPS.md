@@ -22,7 +22,7 @@ Status values: `queued`, `in progress`, `blocked on <x>`, `done`, `dropped`.
 | 10 | Quota forecaster | Real numbers exist (48 requests for 41 small rows, ~215 answers/day); converts a pool size into days | Trivial | done — `quota_forecast.py` takes pool sizes and prints calls, tokens, days and sessions: the 440 sub-floor answers are 2.0 days / 3 sessions and the 13,629 over-target rows are 63.3 days / 64 sessions. Basis all measured: 845 tokens per rewrite request (billed per call, not per accepted row), 1.10 calls per row (337 calls / 306 rows across three runs), 3.05 generated rows per call (61 from 20 calls). Generation's token cost per call was never recorded, so `--kind generate` reports calls only and leaves the day figure blank unless `--tokens-per-row` is passed; 10 tests in `tests/test_forecast.py` |
 | 11 | Personal-data question cleanup | Measured at 28 rows (0.1%) — already nearly clean | Trivial | done - re-measured at 27 genuine rows on 6 December, and the drop was wrong about the shape: 15 of them are contact-form fields in Personal Information ("What is your full name?", "How can I email you?"), a subject that holds only 20 rows, so the defect covers three quarters of one subject rather than 0.1% of the file. All 15 were rewritten by hand as interview questions about handling requests for contact details, before/after in `personal_information_rewrites.csv`; the subject stays at 20 rows, coverage at 138/138, `data_flag` still empty, every replacement 120-220 words and ASCII. The index was rebuilt and both derived artefacts regenerated. Left alone on purpose: 8 Education rows on GPA / graduation year / school (the four-GPA conflict is item 15) and 4 rows that glue a salary question onto an unrelated scenario (logged below) |
 | 12 | Repair the defective answers the alignment scan found | 4 answers replied as the *source chatbot*; 44 contained a literal placeholder "n"; 2 invented a different person. The widened detector found **50** rows, not the 22 first reported | 92 rewrite calls over four capped passes | done - 50 rows repaired on 1 December, then re-checked on 6 December once 76 rows had changed: 0 chatbot leaks, 0 answers naming the persona (the item 11 rewrite left no name in any answer), and **3 rows that had reintroduced the placeholder `n`**, fixed by restoring the article; `tests/test_dataset.py` now pins the pattern so it cannot return silently |
-| 13 | Decide the policy for opening-template concentration | 16 openings share the first 80 characters of ~20,700 rows (88%); another 65 use an unmeasured "It is important because…" family | regeneration at scale, or document and accept | queued |
+| 13 | Decide the policy for opening-template concentration | 16 openings share the first 80 characters of ~20,700 rows (88%); another 65 use an unmeasured "It is important because…" family | regeneration at scale, or document and accept | done - measured 20,525 rows (87.4%) across 14 openings, eight of them covering 2,384-2,579 rows with **2,371-2,565 distinct remainders behind each**, so the bodies differ and this is house style, not a reused answer. **Decision: accept the eight and document them.** Regenerating them is 22,578 requests / 19.1M tokens = 95.4 days, 96 sessions, to replace 86% of the file with a batch written by the same prompt, whose openings would concentrate again. **Not accepted: the 296 rows whose whole answer repeats** - 233 rows on "I would solve this by first identifying the requirements" holding 13 answers (83 identical), 63 on "It is important because" holding 13 across 14 subjects - queued as the next rewrite at 326 requests, 1.4 days, 2 sessions. Policy in `DATA_LIMITATIONS.md` section 9 |
 | 14 | Review the 126 technical questions filed under Behavioral & Career | The lexical screen shows 23% of that subject is Angular/React/JavaScript/Java Q&A, so any per-subject slice or fine-tune on it measures the wrong thing | One reviewed relabel file, ~30 min, no tokens | queued - 4 rows fixed on 3 December; candidates from `python audit_soft_labels.py --json <out.csv>` |
 | 15 | Make the persona's self-reported facts consistent | Ten Education rows state a GPA and give four different values (3.6/4.0 once, 3.75 twice, 3.8 or "above 3.8" six times, 3.9 once), and one invented award appears under two wordings in three rows; a reviewer comparing two answers meets two different candidates | A hand edit of ~12 answers, no tokens, plus a chosen canonical value | queued - found by the item 3 scan |
 | 16 | Five answers are written as advice to the reader, not as an answer | "Answer honestly with concrete evidence:" and "Start by profiling the data:" break the first-person voice contract, and no guard catches the imperative opener | 5 rewrites, ~5 calls, or 5 hand edits | queued - found by the item 3 scan |
@@ -46,6 +46,33 @@ Status values: `queued`, `in progress`, `blocked on <x>`, `done`, `dropped`.
 - **Answer correctness:** no measurement exists at all — not small, absent.
 
 ## Log
+
+### 6 Dec 2026 — item 13 done: the eight dominant openings accepted, the 296 duplicated rows queued
+
+The queue asked for a policy on 16 openings sharing the first 80 characters of about 20,700 rows.
+Measured on the current file: **20,525 rows (87.4%)** share their first 80 characters with another
+row, across 14 openings of 50 or more rows. Eight openings cover 2,384-2,579 rows each; the rest
+are 233, 102, 83, 64, 52 and 52 rows.
+
+**Decision: accept the eight dominant openings and do not regenerate them.** The cost settles it.
+20,127 rows is 22,578 requests and 19.1M tokens, which is **95.4 days or 96 sessions** of the free
+tier at the measured 215 rows a day. Spending 96 sessions to replace 86% of the file would also
+discard what the file is used for - the provenance sidecar, the 138/138 coverage claim, the
+style consistency - and the replacement would be written by the same prompt, so its openings would
+concentrate again under the same mechanism. The measurement that makes this a style defect rather
+than a correctness one: the bodies differ. The largest opening has 2,565 distinct remainders behind
+2,579 rows, and the smallest of the eight has 2,371 behind 2,384.
+
+**Not accepted: the part whose bodies do not differ.** Two families inside that concentration are
+duplicated answer text. `233 rows` open "I would solve this by first identifying the requirements"
+and hold 13 distinct answers, 83 of them the same; `63 rows` open "It is important because" and
+hold 13 distinct answers across 14 subjects. Those 296 rows get a rewrite rather than a paragraph
+of disclosure: 326 requests, 1.4 days, 2 sessions. `quota_forecast.py` now lists that pool with the
+other queued ones.
+
+`DATA_LIMITATIONS.md` section 9 carries the policy, the opening counts and the cost arithmetic;
+`DATA_CARD.md` says plainly that the file is not stylistically diverse. Nothing in the dataset
+changed, so no rebuild was needed.
 
 ### 6 Dec 2026 — item 12 re-checked: three placeholders had returned, and no answer names the persona
 
