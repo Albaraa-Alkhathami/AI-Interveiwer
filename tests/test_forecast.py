@@ -79,6 +79,31 @@ def test_main_prints_the_basis_and_leaves_generation_days_blank(capsys):
     assert "x-ratelimit-remaining-tokens" in out
 
 
+def test_regenerate_dry_run_quotes_the_forecaster_not_its_own_arithmetic(capsys):
+    """440 rows * 845 is 1.9 days; the billed calls make it 484 requests and 2.0 days.
+
+    The dry run used to compute its own figure, so the two scripts disagreed on the same
+    pool. It has to report the forecaster's numbers.
+    """
+    import types
+
+    import regenerate_answers as ra
+
+    rows = [{"subject": "Java", "difficulty": "Easy", "question": f"q{i}?"}
+            for i in range(440)]
+    args = types.SimpleNamespace(only_suspicious=False, only_duplicated=False,
+                                 only_template=False, only_templated=False,
+                                 subject=None, workers=2, out="answers.csv")
+    ra.dry_run(rows, rows, args)
+    out = capsys.readouterr().out
+    f = qf.rewrite_pool(440)
+    assert f.calls == 484
+    assert f"~{f.calls:,}" in out
+    assert f"~{f.tokens:,}" in out
+    assert f"~{f.days:.1f} at {f.budget:,} tokens/day" in out
+    assert "~1.9" not in out
+
+
 def test_main_forecasts_the_queued_pools_without_arguments(capsys):
     assert qf.main([]) == 0
     out = capsys.readouterr().out

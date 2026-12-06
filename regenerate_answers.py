@@ -391,12 +391,21 @@ def dry_run(rows: list[dict], targets: list[dict], args) -> None:
     for name, count in Counter(r["subject"] for r in targets).most_common(8):
         print(f"  {count:5d}  {name}")
 
-    tokens = len(targets) * MEASURED_TOKENS_PER_ANSWER
-    seconds = len(targets) * MEASURED_SECONDS_PER_TARGET / max(args.workers, 1)
+    # Ask the forecaster instead of multiplying here. targets * 845 was a second answer to
+    # the same question, and the wrong one: it ignored the rejected drafts, which are billed
+    # requests, so it put 440 rows at 1.9 days where quota_forecast.py says 2.0. The import
+    # is deferred because quota_forecast imports this module for the measured constants.
+    from quota_forecast import REWRITE_CALLS_PER_ROW, rewrite_pool
+
+    f = rewrite_pool(len(targets))
+    seconds = f.seconds_serial / max(args.workers, 1)
     wall = f"~{seconds / 60:.0f} min" if seconds >= 120 else f"~{seconds:.0f} s"
     print()
-    print(f"estimated tokens      : ~{tokens:,} (input + reasoning + output, measured)")
-    print(f"free-tier days        : ~{tokens / 200_000:.1f} at 200k tokens/day")
+    print(f"estimated calls       : ~{f.calls:,} ({REWRITE_CALLS_PER_ROW:.2f} per accepted "
+          "row, rejected drafts billed too)")
+    print(f"estimated tokens      : ~{f.tokens:,} (input + reasoning + output, measured)")
+    print(f"free-tier days        : ~{f.days:.1f} at {f.budget:,} tokens/day "
+          f"({f.sessions} session(s))")
     print(f"wall time             : {wall} at {args.workers} workers")
 
     print()
