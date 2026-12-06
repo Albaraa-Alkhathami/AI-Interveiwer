@@ -208,7 +208,10 @@ The answers are machine-generated and were not fact-checked.
   20,127 rows, 22,578 requests and 19.1M tokens - **95.4 days, 96 sessions** of the free tier at
   the measured 215 rows a day - and would replace 86% of the file, including the provenance and
   the style consistency the dataset is used for, with a batch written by the same prompt, whose
-  openings would concentrate again.
+  openings would concentrate again. The acceptance is a decision, not an absence of one:
+  `generate_questions.py` recomputes the families once per run (one Counter pass, no API calls)
+  and rejects a candidate whose first 80 characters match a family of 2,000 or more rows, both
+  when generating and when applying a reviewed file, so the concentration cannot grow.
 - **What the policy does not accept** is the part of that concentration whose bodies do not
   differ. `233 rows` open "I would solve this by first identifying the requirements" and hold
   only 13 distinct answers, 83 of them identical; `63 rows` open "It is important because" and

@@ -1170,3 +1170,102 @@ def test_generate_questions_rejects_a_candidate_duplicating_one_accepted_in_the_
     assert len(ok) == 1, f"only the first of two identical candidates may be accepted: {rows}"
     assert len(rejected) == 1
     assert "near-duplicate" in rejected[0]["status"]
+
+
+# --------------------------------------------------------------------------- #
+# Item 13 guard: a generated row may not enlarge a dominant opening family
+# --------------------------------------------------------------------------- #
+# Longer than OPENING_CHARS on purpose: the guard compares the first 80 characters, so the
+# fixture's opening must fill them or the two answers would diverge inside the compared span.
+OPENING = ("Before choosing a direction I would make the trade-off explicit, because the "
+           "reasoning matters more than the preference ")
+
+
+def test_dominant_openings_counts_only_families_at_or_above_the_cutoff():
+    family = OPENING + "z" * 200
+    rows = [{"answer": family} for _ in range(3)]
+    rows.append({"answer": "A separate opening entirely, then the reasoning. " * 6})
+    assert gq.dominant_openings(rows, min_rows=3) == {gq.opening_of(family)}
+    assert gq.dominant_openings(rows, min_rows=4) == set()
+
+
+def test_generator_rejects_a_candidate_that_joins_a_dominant_family(tmp_path, monkeypatch):
+    """The acceptance the policy made must not be grown by the next run.
+
+    Three rows are enough to stand in for a 2,500-row family here: the cutoff is patched,
+    the mechanism is what is under test. The candidate is otherwise perfect - long enough,
+    a new question, orthogonal to the corpus - so only the opening can reject it.
+    """
+    import csv as _csv
+
+    import numpy as _np
+
+    existing = [{"prompt": "p", "question": f"Old {i}?", "answer": OPENING + "z" * 400,
+                 "subject": "Java", "difficulty": "Easy", "data_flag": ""} for i in range(3)]
+    monkeypatch.setattr(gq, "BASE", tmp_path)
+    monkeypatch.setattr(gq, "OUT", tmp_path / "questions.csv")
+    monkeypatch.setattr(gq, "DOMINANT_OPENING_ROWS", 3)
+    monkeypatch.setattr(gq.sa, "load_dataset", lambda *a, **k: (existing, {}))
+    monkeypatch.setattr(gq.sa, "cache_paths", lambda *a, **k: (tmp_path / "v.npy", None))
+    monkeypatch.setattr(gq.np, "load", lambda *a, **k: _np.array([[0.0, 1.0]]))
+
+    class FakeEmbedder:
+        def encode_one(self, text):
+            return _np.array([1.0, 0.0])
+
+    monkeypatch.setattr(gq.sa, "Embedder", FakeEmbedder)
+    answer = OPENING + "Then I name the trade-off and the check that would falsify it. " * 6
+    payload = json.dumps([{"question": "How would you sequence this migration?",
+                           "answer": answer}])
+    monkeypatch.setattr(gq, "call_llm", lambda *a, **k: payload)
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setattr(sys, "argv", ["generate_questions.py", "--subject", "Java",
+                                      "--difficulty", "Easy", "--count", "1",
+                                      "--budget", "1", "--run-log", "runs.csv"])
+    gq.STOP.clear()
+    gq.main()
+    gq.STOP.clear()
+
+    with open(tmp_path / "questions.csv", encoding="utf-8", newline="") as fh:
+        rows = list(_csv.DictReader(fh))
+    assert [r["status"] for r in rows] == ["rejected: joins a dominant opening"], rows
+
+
+def test_apply_refuses_a_reviewed_row_that_joins_a_dominant_family(tmp_path, monkeypatch,
+                                                                   capsys):
+    """A review file generated before the guard existed must not walk the row in."""
+    import csv as _csv
+
+    fields = ["prompt", "question", "answer", "subject", "difficulty", "data_flag"]
+    src = tmp_path / "combined_dataset.csv"
+    existing = [{"prompt": "p", "question": f"Old {i}?", "answer": OPENING + "z" * 400,
+                 "subject": "Java", "difficulty": "Easy", "data_flag": ""} for i in range(3)]
+    with open(src, "w", encoding="utf-8", newline="") as fh:
+        w = _csv.DictWriter(fh, fieldnames=fields)
+        w.writeheader()
+        w.writerows(existing)
+    review = tmp_path / "review.csv"
+    with open(review, "w", encoding="utf-8", newline="") as fh:
+        w = _csv.DictWriter(fh, fieldnames=gq.OUT_COLS)
+        w.writeheader()
+        w.writerow({"subject": "Java", "difficulty": "Easy", "question": "Joins the family?",
+                    "answer": OPENING + "and then it continues. " * 20,
+                    "nearest_score": "0.10", "status": "ok"})
+        w.writerow({"subject": "Java", "difficulty": "Easy", "question": "Stands alone?",
+                    "answer": "A genuinely different opening, then the reasoning. " * 12,
+                    "nearest_score": "0.10", "status": "ok"})
+
+    monkeypatch.setattr(gq, "BASE", tmp_path)
+    monkeypatch.setattr(gq, "SRC", src)
+    monkeypatch.setattr(gq, "DOMINANT_OPENING_ROWS", 3)
+    monkeypatch.setattr(gq.sa, "load_dataset", lambda *a, **k: (existing, {}))
+    monkeypatch.setattr(sys, "argv", ["generate_questions.py", "--apply", "review.csv"])
+    gq.STOP.clear()
+    gq.main()
+    gq.STOP.clear()
+
+    with open(src, encoding="utf-8", newline="") as fh:
+        rows = list(_csv.DictReader(fh))
+    assert [r["question"] for r in rows][-1] == "Stands alone?", rows
+    assert len(rows) == 4, "the row joining the family must not be appended"
+    assert "skipped 1 answer(s) that join a dominant opening" in capsys.readouterr().out

@@ -193,6 +193,12 @@ recorded fingerprint is stale - rebuild the artefact, do not delete the check.
   values; add new columns only with the user's agreement, since the five-column schema is part
   of the brief.
 - 136 answer texts are shared by more than one question, covering 827 rows beyond the first in each group — a known defect, not intent.
+- **A generated row must not join a dominant opening family.** Item 13 accepted, as house style, the
+  eight openings that each begin 2,384-2,579 answers (`DATA_LIMITATIONS.md` §9).
+  `generate_questions.py` recomputes them with one Counter pass and rejects any candidate whose
+  first 80 characters match one, both while generating and at `--apply`; the cutoff is 2,000 rows
+  so it blocks exactly those eight, not the smaller duplicate families that are queued for rewrite.
+  Do not remove it to make a batch pass — growing the concentration is the defect it prevents.
 - A figure or company name **supplied by the question** is context, not invention. Both
   `is_suspicious()` and `audit_dataset.py` ignore matches the question already contains; without
   that, rewrite targets loop forever because the prompt asks for what the guard bans.

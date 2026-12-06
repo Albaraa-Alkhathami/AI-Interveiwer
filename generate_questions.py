@@ -40,6 +40,13 @@ DIFFS = ("Easy", "Medium", "Hard")
 MIN_PER_SUBJECT = 30
 CELL_TARGET = 5
 DUP_THRESHOLD = 0.90
+
+# Item 13 accepted the eight dominant openings as house style, and only by choice: 20,127
+# rows already start with one of them. A generated row that joins a family that size would
+# grow the concentration the policy accepted, so it is rejected. The 2,000 cutoff keeps
+# those eight (2,384-2,579 rows each); the next family down has 233.
+DOMINANT_OPENING_ROWS = 2_000
+OPENING_CHARS = 80
 STOP = threading.Event()
 
 SYSTEM = (
@@ -66,6 +73,22 @@ def prompt_version() -> str:
 
 def norm(t: str) -> str:
     return " ".join(t.lower().split())
+
+
+def opening_of(text: str, chars: int = OPENING_CHARS) -> str:
+    """The first `chars` characters of an answer, whitespace-collapsed and case-folded."""
+    return " ".join((text or "").lower().split())[:chars]
+
+
+def dominant_openings(rows: list[dict], min_rows: int | None = None) -> set[str]:
+    """Openings already shared by `min_rows` or more answers.
+
+    One Counter pass over the dataset, with no embeddings and no API calls, so the guard
+    costs milliseconds per run rather than a request per candidate.
+    """
+    cutoff = DOMINANT_OPENING_ROWS if min_rows is None else min_rows
+    counts = Counter(opening_of(r["answer"]) for r in rows)
+    return {opening for opening, n in counts.items() if n >= cutoff}
 
 
 def build_plan(rows: list[dict]) -> list[tuple[str, str, int]]:
@@ -196,11 +219,19 @@ def main() -> None:
     args = ap.parse_args()
 
     rows, _ = sa.load_dataset()
+    # Computed once, from the corpus: the families a new row must not join.
+    openings = dominant_openings(rows)
 
     if args.apply:
         path = BASE / args.apply
         with open(path, encoding="utf-8", newline="") as fh:
             good = [r for r in csv.DictReader(fh) if r["status"] == "ok"]
+        # The reviewed file is the last door into the dataset, so a row generated before
+        # this guard existed (or edited by hand) is stopped here as well.
+        blocked = [r for r in good if opening_of(r["answer"]) in openings]
+        if blocked:
+            good = [r for r in good if opening_of(r["answer"]) not in openings]
+            print(f"skipped {len(blocked)} answer(s) that join a dominant opening")
         added, skipped = merge_generated(rows, good)
         counts = Counter(x["subject"] for x in rows)
         for x in rows:
@@ -272,6 +303,14 @@ def main() -> None:
                     key = norm(q)
                     if key in seen or len(a) < 300 or len(a) > 2500:
                         rejected += 1
+                        continue
+                    if opening_of(a) in openings:
+                        # Cheap check, before the embedding call: the family it would join
+                        # is the one item 13 accepted and this run must not enlarge.
+                        rejected += 1
+                        writer.writerow({"subject": subject, "difficulty": difficulty,
+                                         "question": q, "answer": a, "nearest_score": "",
+                                         "status": "rejected: joins a dominant opening"})
                         continue
                     vec = embedder.encode_one(q)
                     nearest = float((vectors @ vec).max())
