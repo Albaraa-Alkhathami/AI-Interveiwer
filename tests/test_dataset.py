@@ -69,6 +69,30 @@ GPA_CLAIM = re.compile(
 )
 
 
+# An answer must speak as the candidate. These are the openers that mean the text is
+# instructing the reader instead: item 16 found six such answers ("Start by measuring
+# where time is actually lost", "Answer with concrete scope: the problem studied").
+# "You should hire me because..." is deliberately not matched - it answers its question.
+ADVICE_OPENER = re.compile(
+    r"(?i)^(?:answer\b|start\b|begin\b|focus\b|consider\b|avoid\b|remember\b|"
+    r"make\s+sure\b|keep\s+in\s+mind\b)"
+)
+
+
+def test_no_answer_opens_with_instruction_to_the_reader(rows):
+    """A new answer must not open by telling the reader what to do.
+
+    The voice contract is first person ("I start by..."). Six answers broke it by
+    opening with an imperative; the phrase list that found the first five missed them
+    because it searched whole sentences rather than the first word. Checking the opener
+    is the cheap generalisation, and it cannot drift with the wording of the rest.
+    """
+    offenders = [r["question"] for r in rows if ADVICE_OPENER.match(r["answer"].strip())]
+    assert not offenders, (
+        f"{len(offenders)} answers open by instructing the reader, e.g. {offenders[:3]}"
+    )
+
+
 def test_persona_states_one_gpa(rows):
     """Item 15's choice of 3.8 must survive later rewrites of the same answers.
 
