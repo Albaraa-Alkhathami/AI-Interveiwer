@@ -23,7 +23,7 @@ Status values: `queued`, `in progress`, `blocked on <x>`, `done`, `dropped`.
 | 11 | Personal-data question cleanup | Measured at 28 rows (0.1%) — already nearly clean | Trivial | done - re-measured at 27 genuine rows on 6 December, and the drop was wrong about the shape: 15 of them are contact-form fields in Personal Information ("What is your full name?", "How can I email you?"), a subject that holds only 20 rows, so the defect covers three quarters of one subject rather than 0.1% of the file. All 15 were rewritten by hand as interview questions about handling requests for contact details, before/after in `personal_information_rewrites.csv`; the subject stays at 20 rows, coverage at 138/138, `data_flag` still empty, every replacement 120-220 words and ASCII. The index was rebuilt and both derived artefacts regenerated. Left alone on purpose: 8 Education rows on GPA / graduation year / school (the four-GPA conflict is item 15) and 4 rows that glue a salary question onto an unrelated scenario (logged below) |
 | 12 | Repair the defective answers the alignment scan found | 4 answers replied as the *source chatbot*; 44 contained a literal placeholder "n"; 2 invented a different person. The widened detector found **50** rows, not the 22 first reported | 92 rewrite calls over four capped passes | done - 50 rows repaired on 1 December, then re-checked on 6 December once 76 rows had changed: 0 chatbot leaks, 0 answers naming the persona (the item 11 rewrite left no name in any answer), and **3 rows that had reintroduced the placeholder `n`**, fixed by restoring the article; `tests/test_dataset.py` now pins the pattern so it cannot return silently |
 | 13 | Decide the policy for opening-template concentration | 16 openings share the first 80 characters of ~20,700 rows (88%); another 65 use an unmeasured "It is important because…" family | regeneration at scale, or document and accept | done - measured 20,525 rows (87.4%) across 14 openings, eight of them covering 2,384-2,579 rows with **2,371-2,565 distinct remainders behind each**, so the bodies differ and this is house style, not a reused answer. **Decision: accept the eight and document them.** Regenerating them is 22,578 requests / 19.1M tokens = 95.4 days, 96 sessions, to replace 86% of the file with a batch written by the same prompt, whose openings would concentrate again. **Not accepted: the 296 rows whose whole answer repeats** - 233 rows on "I would solve this by first identifying the requirements" holding 13 answers (83 identical), 63 on "It is important because" holding 13 across 14 subjects - queued as the next rewrite at 326 requests, 1.4 days, 2 sessions. Policy in `DATA_LIMITATIONS.md` section 9. Enforced: `generate_questions.py` rejects a candidate whose first 80 characters join a family of 2,000+ rows, at generation and at `--apply`, for 500 ms of Counter work per run; pinned by 3 tests |
-| 14 | Review the 126 technical questions filed under Behavioral & Career | The lexical screen shows 23% of that subject is Angular/React/JavaScript/Java Q&A, so any per-subject slice or fine-tune on it measures the wrong thing | One reviewed relabel file, ~30 min, no tokens | queued - 4 rows fixed on 3 December; candidates from `python audit_soft_labels.py --json <out.csv>` |
+| 14 | Review the 126 technical questions filed under Behavioral & Career | The lexical screen shows 23% of that subject is Angular/React/JavaScript/Java Q&A, so any per-subject slice or fine-tune on it measures the wrong thing | One reviewed relabel file, ~30 min, no tokens | done - the screen returns 125 candidates on the 6 December file, not 126, and all 125 were read: 57 JavaScript, 18 React, 13 Angular, 10 Java, 6 Front-end Development, 5 Vue.js, 4 Object-Oriented Programming, 4 Data Structures & Algorithms, 3 System Design, 2 SQL & Databases, 1 each Back-end Development / Cybersecurity / General Computer Science; reading the answers also caught 154 template answers naming `Career & Behavioral`, a subject that exists nowhere, which now name their own subject. `behavioral_career_relabels.csv` holds every question and both labels; Behavioral & Career falls 555 -> 430, cells stay 138/138, no subject falls under 20, row count unchanged. The index was rebuilt (subject is in the fingerprint). Only judgement call: "What is Style function?" went to React, because its answer describes a React style function taking props and a theme. It was filed as Angular on the first pass, then corrected in both the review file and the dataset, and the counts here are post-correction |
 | 15 | Make the persona's self-reported facts consistent | Ten Education rows state a GPA and give four different values (3.6/4.0 once, 3.75 twice, 3.8 or "above 3.8" six times, 3.9 once), and one invented award appears under two wordings in three rows; a reviewer comparing two answers meets two different candidates | A hand edit of ~12 answers, no tokens, plus a chosen canonical value | queued - found by the item 3 scan |
 | 16 | Five answers are written as advice to the reader, not as an answer | "Answer honestly with concrete evidence:" and "Start by profiling the data:" break the first-person voice contract, and no guard catches the imperative opener | 5 rewrites, ~5 calls, or 5 hand edits | queued - found by the item 3 scan |
 | 17 | Re-measure the `DATA_LIMITATIONS.md` snapshot table | The card work found its difficulty row off by 22 rows (8,513/7,891/7,131 quoted, 8,508/7,876/7,129 measured) and its minimum answer length stale (32 characters quoted, 103 measured); stale figures there are treated as bugs | One audit pass over §1 plus the narrative figures in §7 | done - §1 and §7 re-measured on the 5 December file (23,431 rows, 8,464/7,844/7,123, minimum answer 106 characters); §3's General Computer Science row now matches the audit instead of quoting 12 |
@@ -46,6 +46,48 @@ Status values: `queued`, `in progress`, `blocked on <x>`, `done`, `dropped`.
 - **Answer correctness:** no measurement exists at all — not small, absent.
 
 ## Log
+
+### 6 Dec 2026 — item 14 done: the 125 technical rows under Behavioral & Career read and moved
+
+The queue said 126; the lexical screen returns **125** on the current file, because four rows were
+repaired on 3 December after that count was taken. All 125 were read in full rather than sampled,
+and every one is a technical question with no behavioural content: Angular component and module
+questions, React lifecycle/state/Redux questions, Vue registration and directive questions, a long
+JavaScript block (arrays, strings, objects, promises, prototypes), Java strings/threads/exceptions
+generics, and a handful of system-design and web-platform questions.
+
+**Where they went.** 57 JavaScript, 18 React, 13 Angular, 10 Java, 6 Front-end Development, 5
+Vue.js, 4 Object-Oriented Programming, 4 Data Structures & Algorithms, 3 System Design, 2 SQL &
+Databases, and one each to Back-end Development ("What is a session in web development?"),
+Cybersecurity (session fixation) and General Computer Science (TCP). Behavioral & Career falls
+**555 -> 430**; JavaScript 337 -> 394, React 253 -> 271, Angular 179 -> 192, Java 421 -> 431.
+
+**One judgement call and how it was settled.** "What is Style function?" is ambiguous alone; I
+first filed it as Angular, next to the other Angular component questions. Its answer settles it
+- "In my work with React I use a style function... the function receives the component's props and
+a theme object" - so it went to React. That reversed one label after the pass had applied; the
+review file and the dataset were both corrected, and the counts above are post-correction.
+
+**What the answers revealed.** Reading the answers for the five uncertain rows turned up a defect
+the relabel would have made worse: 154 template answers say "can be understood as a core concept in
+Career & Behavioral", a subject name that appears in no subject column. 79 of them were in the rows
+this pass moved, so they would have named a subject they are no longer in. All 154 were rewritten to
+name their own subject (`career_behavioral_answer_fixes.csv`: question, subject, old, new); the
+111 that remain *Behavioral & Career* just gained the correct name. 190 further behavioral answers
+use lower-case "career & behavioral" as ordinary prose and were left alone. This does not make the
+template good - those answers are 61-80 words and remain in the 781-row boilerplate pool listed in
+`DATA_LIMITATIONS.md` section 11.
+
+**Verification.** The applier refuses a file that moves an unknown subject, matches a question
+more than once, or would empty a subject x difficulty cell, so the dry run is the check that
+matters: 125 moves, 138/138 cells, no subject under 20, row count unchanged at 23,490. The index
+was rebuilt because the fingerprint hashes subject and question together; workbook and provenance
+sidecar were regenerated to match.
+
+**What this does not fix.** The screen is lexical, so a technical row that also mentions a soft
+marker was never flagged and is still in the subject. Language-vs-language confusion (Java vs
+JavaScript vs C++) remains unmeasured, as the item-3 log recorded. Both are now stated in
+`DATA_LIMITATIONS.md` section 7 instead of the old "126 unreviewed" line.
 
 ### 6 Dec 2026 — item 13 done: the eight dominant openings accepted, the 296 duplicated rows queued
 

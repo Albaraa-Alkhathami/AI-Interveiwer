@@ -134,7 +134,7 @@ treat the dataset as internal until that is settled.
 | Answer length | no answer under 100 characters remains (minimum 106) | `audit_dataset.py` |
 | Fabricated specifics | 0 metric or company-name inventions remain; a figure the question supplies is context, not invention | `audit_dataset.py` |
 | Question dedupe | 523 rows removed: 441 by threshold passes, 82 confirmed by reading the 0.95-0.98 band; one representative kept per question | `dedupe_answers.py`, `semantic_duplicates_095.csv` |
-| Subject labels | 42 rows relabelled after two audits; 126 technical rows under *Behavioral & Career* are still unreviewed | `relabel_subjects.py`, `audit_soft_labels.py` |
+| Subject labels | 167 rows relabelled across reviewed passes; on 6 December the 125 technical rows the lexical screen found under *Behavioral & Career* were read and moved, leaving 430 behavioural rows there | `relabel_subjects.py`, `behavioral_career_relabels.csv` |
 | Persona | the six identity rows are policy questions and state no name: *Alex Petrov* is the intended convention, and no answer names the persona or any other person | item 12 log, 6 December re-check |
 
 Difficulty was inherited from the sources and never re-checked against content

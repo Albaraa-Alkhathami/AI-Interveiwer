@@ -42,30 +42,37 @@ long row with about half its tokens.
 7. **82 rows** were questions that a full read of the 0.95-0.98 similarity band confirmed were the same question as a row already kept → **23,431** (`semantic_duplicates_095.csv`, applied with `dedupe_answers.py --review ... --apply`). This was a reviewed pass, not a threshold pass: the other 56 rows in that band were read and judged different questions, and stayed.
 8. **61 rows** were generated on 5 December 2026 for the nine subjects the flag still marked. Twenty API calls returned 72 candidates: the generator refused 7 at the 0.90 threshold (5 against the corpus, 2 against rows it had accepted earlier in the same run, once that check existed), and a pre-apply gate refused 4 more (2 invented a metric or company name, 1 contained code, 1 repeated an existing question). Two of the 61 were the same question as each other and were deleted in review, leaving **23,490**. Every subject holds at least 20 questions, so `data_flag` is empty on all 23,490 rows.
 9. **15 rows** in Personal Information had their question and answer replaced by hand on 6 December 2026. They were contact-form fields ("What is your full name?", "How can I email you?") whose answers invented a name, a phone number and three different email addresses; they are now interview questions about handling requests for contact details, so the subject still holds 20 rows, coverage is still 138 of 138, and the row count is unchanged at **23,490**. The exact before-and-after text is in `personal_information_rewrites.csv`. Because the questions changed, the embedding index had to be rebuilt; no other figure in this document moved.
+10. **125 rows** moved out of Behavioral & Career on 6 December 2026, and **154 answers** were rewritten alongside them. The moves came from reading every row a lexical screen flagged as technical (125 of 555) and relabelling it (`behavioral_career_relabels.csv`); the rewrites replaced a template phrase that named a subject existing nowhere in the file, `Career & Behavioral`, with each row's own subject (`career_behavioral_answer_fixes.csv`). Row count stays **23,490**, coverage stays 138 of 138, no subject falls below 20, and the embedding index was rebuilt because subject is part of its fingerprint. Details in §7 and §11.
 
 Consequences of step 3 are covered in §4 and §5 and remain the most important limitation in this document.
 
 ## 3. Class imbalance — subjects
 
 - The twelve industry subjects (Cybersecurity, AI & Data Platforms, Drones & Aerial Platforms, E-Commerce & Global Trade, HealthTech & BioTech, FinTech, Gaming, AdTech, DefenseTech, SaaS & Cloud Platforms, Logistics & Supply Chain, FoodTech) hold **87.0%** of all rows.
-- The remaining 34 subjects share **12.7%**, and 15 of them have fewer than 30 questions.
+- The remaining 34 subjects share **13.0%**, and 15 of them have fewer than 30 questions.
 - **No subject holds fewer than 20 questions**, so the `data_flag` column is empty on every row. It was not always so: the 390-row dedupe of 1 December pushed four subjects across the threshold (C++ 19 → 12, Career Goals & Motivation 43 → 19, LLM Fine-Tuning 31 → 10, Leadership & Teamwork 35 → 12) and the reviewed 82-row pass of 5 December pushed three more (Personal Information 23 → 17, English Language 20 → 19, CUDA 20 → 19), leaving nine subjects and 137 flagged rows. Those nine were lifted to 20 by 51 generated questions on 5 December 2026 rather than merged into their parent subjects, so the 46 subject labels the coverage claim rests on are unchanged.
 
 | Subject | Questions |
 |---|---:|
-| LLM Fine-Tuning | 9 |
-| C++ | 11 |
-| Leadership & Teamwork | 11 |
-| General Computer Science | 16 |
-| Personal Information | 17 |
-| Version Control | 17 |
-| Career Goals & Motivation | 18 |
-| English Language | 19 |
-| CUDA | 19 |
+| CUDA | 20 |
+| DevOps | 20 |
+| Leadership & Teamwork | 20 |
+| Personal Information | 20 |
+| C++ | 21 |
+| Career Goals & Motivation | 21 |
+| English Language | 21 |
+| General Computer Science | 21 |
+| 3D Gaussian Splatting | 22 |
+| Software Testing | 24 |
+| Version Control | 24 |
+| Probability | 25 |
+| Machine Translation (Gwen) | 26 |
+| Python | 26 |
+| LLM Fine-Tuning | 29 |
 
-**Impact:** any per-subject statistic, model fine-tune or benchmark slice on these subjects is unreliable — 9 to 19 examples cannot represent a topic. Aggregate metrics are dominated by the twelve large subjects.
+**Impact:** any per-subject statistic, model fine-tune or benchmark slice on these subjects is unreliable — 20 to 29 examples cannot represent a topic. Aggregate metrics are dominated by the twelve large subjects.
 
-**Mitigation:** report per-subject metrics with sample sizes; exclude or pool the nine flagged subjects; never compare subject accuracy without weighting.
+**Mitigation:** report per-subject metrics with sample sizes; exclude or pool the fifteen subjects under 30; never compare subject accuracy without weighting.
 
 ## 4. Lost answer variants
 
@@ -103,15 +110,19 @@ Difficulty is inherited from the source and was not re-checked against content.
 
 - Hard is the smallest class (7,136, against 7,857 Medium and 8,497 Easy), but **every subject now carries all three levels** after the gap-filling pass.
 - Labels appear to track question type rather than measured complexity (Easy ≈ definitional, Medium ≈ comparison, Hard ≈ design/debug/scenario).
-- **Subject labels were inherited from the source files and were never audited until 1 December 2026.** A nearest-centroid check (`audit_subject_labels.py`) compares each question against every subject centroid; the soft-vs-technical subset found 39 rows whose *Behavioural & Career*, *Education* or *Machine Learning* label held plainly technical content. 38 were relabelled (`subject_relabels.csv`, applied by `relabel_subjects.py`): 37 out of Behavioral & Career, one Vue question out of Machine Learning. Three rows were kept because their soft label is correct.- **The soft/technical split is still not trustworthy, and the centroids cannot see
-  the gap.** A lexical screen (`audit_soft_labels.py`, 3 December 2026) finds **126 of
-  the 559** remaining *Behavioral & Career* rows (23%) to be plainly technical
-  questions - Angular, React, JavaScript, Java and general CS - with no behavioural
-  content at all. The other five soft subjects are clean at 0. The centroid check
-  missed every one of them because that subject's own centroid is a blend of the two
-  kinds of question. Four more labels were repaired on 3 December
-  (`subject_relabels_correctness.csv`). Treat `subject` as reliable for the other 45
-  subjects and **unreliable for Behavioral & Career** until the 126 are reviewed;
+- **Subject labels were inherited from the source files and were never audited until 1 December 2026.** A nearest-centroid check (`audit_subject_labels.py`) compares each question against every subject centroid; the soft-vs-technical subset found 39 rows whose *Behavioural & Career*, *Education* or *Machine Learning* label held plainly technical content. 38 were relabelled (`subject_relabels.csv`, applied by `relabel_subjects.py`): 37 out of Behavioral & Career, one Vue question out of Machine Learning. Three rows were kept because their soft label is correct.
+- **The soft/technical split was screened, then read in full on 6 December 2026.** The
+  centroid check cannot see it: a lexical screen (`audit_soft_labels.py`) found **125 of
+  the 555** *Behavioral & Career* rows (22.5%) to be plainly technical - Angular, React,
+  Vue, JavaScript, Java, system design - with no behavioural wording at all, while the
+  other five soft subjects were clean. All 125 were read and relabelled
+  (`behavioral_career_relabels.csv`, applied by `relabel_subjects.py`), leaving 430 rows
+  in the subject: 57 to JavaScript, 18 React, 13 Angular, 10 Java, 6 Front-end
+  Development, 5 Vue.js, 4 Object-Oriented Programming, 4 Data Structures & Algorithms,
+  3 System Design, 2 SQL & Databases, and one each to Back-end Development, Cybersecurity
+  and General Computer Science. Every move kept 138/138 cell coverage, left no subject
+  under 20 and did not touch the row count. The known defect is closed for every row the
+  screen could see; it cannot see a technical row that also uses behavioural wording, and
   language-vs-language confusion (Java, JavaScript, C++) remains unmeasured.
 - Row counts are not level-balanced within a subject: the generated cells were filled to a fixed target, not to proportional depth.
 
@@ -218,7 +229,7 @@ The answers are machine-generated and were not fact-checked.
   hold 13 distinct answers across 14 subjects. Those 296 rows are duplicated answer text rather
   than house style, so they are queued as the next rewrite (326 requests, 1.4 days, 2 sessions)
   instead of being documented as a limitation.
-- **781 answers (3.3%) are still boilerplate** — the templated "A good answer should address the requirements…" / "X can be understood as a core concept…" text. These are being replaced in batches of ~220 per day, limited by the free-tier token budget. Until they are gone, any answer-length or answer-quality statistic is contaminated by them.
+- **781 answers (3.3%) are still boilerplate** — the templated "A good answer should address the requirements…" / "X can be understood as a core concept…" text. These are being replaced in batches of ~220 per day, limited by the free-tier token budget. Until they are gone, any answer-length or answer-quality statistic is contaminated by them. The "core concept" variant used to name `Career & Behavioral`, a subject that exists nowhere in the file; on 6 December its 154 rows were rewritten to name their own subject (`career_behavioral_answer_fixes.csv`), 111 of them still *Behavioral & Career*. The wording is still template filler.
 - A mechanical cleanup (`clean_answers.py`) removed assistant chatter ("Let me know if you need anything else…") from 553 answers, leading filler ("Certainly.", "Sure.") and stray markdown bold. The residue it could not touch — mid-text chatter, filler openers, fenced code and answers missing terminal punctuation — was rewritten on 1 December: **41 rows taken to 0 on every one of those checks**. `validate()` also rejects a code fence, so a new rewrite cannot add one.
 - **No answer is under 100 characters** any more; the last 25 placeholders were rewritten on 1 December 2026.
 - 22,415 answers (93.6%) are written in first person and contain **invented personal and project details** (named publications, employer specifics). These are plausible-sounding but fabricated and must not be presented as real facts. The six identity rows were rewritten on 1 December 2026, after four of them were found answering as the source chatbot ("I am an AI assistant chatbot developed by Dinh Xuan Huy, fine-tuned on his resume") and two more invented different people, and again on 6 December as questions about handling requests for personal details. Those rewrites state no name, so **no answer in the file names the persona**: *Alex Petrov* describes the intended convention rather than text a reader can find, and the checkable property is that no second name appears anywhere. The 1 December pass also rewrote 44 answers that contained a literal placeholder letter `n` left by a broken template ("If I owned n event-driven architecture…"); a re-check on 6 December found three rows that had reintroduced it ("With n improved system on the line"), restored the article, and `tests/test_dataset.py` now fails if the pattern returns. The persona is not internally consistent, and that is a defect of its own: ten

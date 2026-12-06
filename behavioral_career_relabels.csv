@@ -1,0 +1,126 @@
+question,old_subject,new_subject
+What is the purpose of async pipe?,Behavioral & Career,Angular
+What is the difference between promise and observable?,Behavioral & Career,Angular
+What is the purpose of common module?,Behavioral & Career,Angular
+What is Style function?,Behavioral & Career,React
+What is an entry component?,Behavioral & Career,Angular
+What is a bootstrapped component?,Behavioral & Career,Angular
+Is it necessary for bootstrapped component to be entry component?,Behavioral & Career,Angular
+What is a routed entry component?,Behavioral & Career,Angular
+Why is not necessary to use entryComponents array every time?,Behavioral & Career,Angular
+What is a shared module?,Behavioral & Career,Angular
+What is Component Test Harnesses?,Behavioral & Career,Angular
+How to create a standalone component manually?,Behavioral & Career,Angular
+What are the caveats of array changes detection?,Behavioral & Career,Angular
+What are the caveats of object changes detection?,Behavioral & Career,Angular
+What are props?,Behavioral & Career,React
+What is the difference between local and global registration in module system?,Behavioral & Career,Vue.js
+What is function shorthand in directive hooks?,Behavioral & Career,Vue.js
+What is module local state?,Behavioral & Career,Vue.js
+What is the use of compile method?,Behavioral & Career,Vue.js
+Is recommended to use async for computed properties?,Behavioral & Career,Vue.js
+What is the purpose of callback function as an argument of setState()?,Behavioral & Career,React
+How to bind methods or event handlers in JSX callbacks?,Behavioral & Career,React
+Is lazy function supports named exports?,Behavioral & Career,React
+What is a switching component?,Behavioral & Career,React
+Why we need to pass a function to setState()?,Behavioral & Career,React
+How to listen to state changes?,Behavioral & Career,React
+How to make AJAX call and In which component lifecycle methods should I make an AJAX call?,Behavioral & Career,React
+How to reset state in Redux?,Behavioral & Career,React
+How to set initial state in Redux?,Behavioral & Career,React
+What is the benefit of component stack trace from error boundary?,Behavioral & Career,React
+What are default props?,Behavioral & Career,React
+How to prevent a function from being called multiple times?,Behavioral & Career,JavaScript
+How JSX prevents Injection Attacks?,Behavioral & Career,React
+How to prevent component from rendering?,Behavioral & Career,React
+What is dynamic import?,Behavioral & Career,JavaScript
+Is it prop must be named as render for render props?,Behavioral & Career,React
+How do you set default value for uncontrolled component?,Behavioral & Career,React
+How is the new JSX transform different from old transform?,Behavioral & Career,React
+What is the purpose of the array splice method,Behavioral & Career,JavaScript
+What is a first order function,Behavioral & Career,JavaScript
+What is a higher order function,Behavioral & Career,JavaScript
+What is a unary function,Behavioral & Career,JavaScript
+What is the currying function,Behavioral & Career,JavaScript
+What is IIFE(Immediately Invoked Function Expression),Behavioral & Career,JavaScript
+Why do you need a Cookie,Behavioral & Career,JavaScript
+"What are the differences between cookie, local storage and session storage",Behavioral & Career,JavaScript
+What are the methods available on session storage,Behavioral & Career,JavaScript
+Why do you need a promise,Behavioral & Career,JavaScript
+What is a callback function,Behavioral & Career,JavaScript
+What is promise chaining,Behavioral & Career,JavaScript
+What is NaN property,Behavioral & Career,JavaScript
+What is the purpose JSON stringify,Behavioral & Career,JavaScript
+How do you parse JSON string,Behavioral & Career,JavaScript
+Why do you need JSON,Behavioral & Career,JavaScript
+How do you check if a key exists in an object,Behavioral & Career,JavaScript
+How do you convert the first letter of a string to uppercase,Behavioral & Career,JavaScript
+How do you check if a string starts with another string,Behavioral & Career,JavaScript
+What is the way to find the number of parameters expected by a function,Behavioral & Career,JavaScript
+What are the recommendations to create new object,Behavioral & Career,JavaScript
+How do you search a string for a pattern,Behavioral & Career,JavaScript
+How do you determine two values same or not using object,Behavioral & Career,JavaScript
+What is the purpose of using object is method,Behavioral & Career,JavaScript
+What is the main difference between Object.values and Object.entries method,Behavioral & Career,JavaScript
+What are the different ways to access object properties,Behavioral & Career,JavaScript
+What are the function parameter rules,Behavioral & Career,JavaScript
+What is an error object,Behavioral & Career,JavaScript
+What are the different error names from error object,Behavioral & Career,JavaScript
+What are the properties of Intl object,Behavioral & Career,JavaScript
+How do you reversing an array,Behavioral & Career,JavaScript
+How do you get the prototype of an object,Behavioral & Career,JavaScript
+How do you set prototype of one object to another,Behavioral & Career,JavaScript
+How do you check whether an object can be extendable or not,Behavioral & Career,JavaScript
+How do you list all properties of an object,Behavioral & Career,JavaScript
+Is const variable makes the value immutable,Behavioral & Career,JavaScript
+What are enhanced object literals,Behavioral & Career,JavaScript
+What is the output of below spread operator array,Behavioral & Career,JavaScript
+What is the output of below string expression,Behavioral & Career,JavaScript
+What is the purpose of EvalError object,Behavioral & Career,JavaScript
+What is a thunk function,Behavioral & Career,JavaScript
+How to remove all line breaks from a string,Behavioral & Career,JavaScript
+How do you remove falsy values from an array,Behavioral & Career,JavaScript
+What is the purpose of dir method of console object,Behavioral & Career,JavaScript
+What is an event table,Behavioral & Career,JavaScript
+How do you check an object is a promise or not,Behavioral & Career,JavaScript
+What is the easiest way to ignore promise errors?,Behavioral & Career,JavaScript
+How to use await outside of async function prior to ES2022?,Behavioral & Career,JavaScript
+Are all Strings immutable?,Behavioral & Career,Java
+What are differences between String and StringBuffer?,Behavioral & Career,Java
+What is an object?,Behavioral & Career,Object-Oriented Programming
+What is behavior of an object?,Behavioral & Career,Object-Oriented Programming
+What is a static variable?,Behavioral & Career,Object-Oriented Programming
+What is the difference between error and exception?,Behavioral & Career,Java
+What happens when you throw a checked exception from a method?,Behavioral & Career,Java
+What are the default values in an array?,Behavioral & Career,Java
+How do you serialize an object using serializable interface?,Behavioral & Career,Java
+What are the different states of a thread?,Behavioral & Career,Java
+What is priority of a thread? How do you change the priority of a thread?,Behavioral & Career,Java
+What is a deadlock?,Behavioral & Career,Java
+"If `Cat` is an `Animal`, is `TakeCare<Cat>` a `TakeCare<Animal>`?",Behavioral & Career,Java
+When is a cache not useful or even dangerous?,Behavioral & Career,System Design
+What is CQRS (Command Query Responsibility Segregation)? How is it different from the oldest Command-Query Separation Principle?,Behavioral & Career,System Design
+What's the Object-Relational impedance mismatch?,Behavioral & Career,SQL & Databases
+Which principles would you apply to define the size of a cache?,Behavioral & Career,System Design
+What's the difference between `typeof` and `instanceof`?,Behavioral & Career,JavaScript
+"What is NaN, why do we need it, and when can it break the page?",Behavioral & Career,JavaScript
+Describe z-index and how stacking context is formed.,Behavioral & Career,Front-end Development
+What are `data-` attributes good for?,Behavioral & Career,Front-end Development
+"Describe the difference between `<script>`, `<script async>` and `<script defer>`.",Behavioral & Career,Front-end Development
+What is the difference between `canvas` and `svg`?,Behavioral & Career,Front-end Development
+Can you explain what `Function.call` and `Function.apply` do? What is the notable difference between the two?,Behavioral & Career,JavaScript
+"What is the difference between feature detection, feature inference, and using the UA string?",Behavioral & Career,Front-end Development
+Explain the difference between mutable and immutable objects.,Behavioral & Career,Object-Oriented Programming
+Can you give an example of a curry function and why this syntax offers an advantage?,Behavioral & Career,JavaScript
+What is a promise? Where and how would you use promise?,Behavioral & Career,JavaScript
+Do your best to describe the process from the time you type in a website's URL to it finishing loading on your screen.,Behavioral & Career,Front-end Development
+Explain the concept of recursion.,Behavioral & Career,Data Structures & Algorithms
+Explain how a hash table works.,Behavioral & Career,Data Structures & Algorithms
+What is a closure in programming?,Behavioral & Career,JavaScript
+Discuss the advantages and disadvantages of using an ORM tool.,Behavioral & Career,SQL & Databases
+"What is a cookie, and how does it work?",Behavioral & Career,JavaScript
+What is a session in web development?,Behavioral & Career,Back-end Development
+How do you protect against session fixation attacks?,Behavioral & Career,Cybersecurity
+Describe the process of memoization in programming.,Behavioral & Career,Data Structures & Algorithms
+Explain the workings of the TCP protocol for a low-latency network.,Behavioral & Career,General Computer Science
+Design and implement a concurrent hash map.,Behavioral & Career,Data Structures & Algorithms
