@@ -10,6 +10,7 @@ end to end rather than through a copy of the logic.
 from __future__ import annotations
 
 import csv
+import re
 import subprocess
 import sys
 from collections import Counter
@@ -56,6 +57,22 @@ def test_question_texts_are_unique(rows):
     counts = Counter(" ".join(r["question"].lower().split()) for r in rows)
     duplicates = {q: n for q, n in counts.items() if n > 1}
     assert not duplicates, f"{len(duplicates)} duplicate questions, e.g. {list(duplicates)[:2]}"
+
+
+def test_no_answer_keeps_the_broken_article_placeholder(rows):
+    """The `an` -> `n` template defect item 12 repaired must not come back.
+
+    "With n improved system on the line" is the same placeholder that took four repair
+    passes on 1 December. Three rows reintroduced it after that pass, so it is pinned here
+    rather than left to a scan nobody runs. The pattern is anchored to a sentence start on
+    purpose: "a network with n hidden layers" is a variable, not a dropped article.
+    """
+    pattern = re.compile(r"(?i)(?:^|\.\s+)(?:with|owned) n\s+[a-z]")
+    offenders = [r["question"] for r in rows if pattern.search(r["answer"])]
+    assert not offenders, (
+        f"{len(offenders)} answers keep the placeholder 'n' instead of 'an', "
+        f"e.g. {offenders[:3]}"
+    )
 
 
 def test_difficulty_values_are_the_three_levels(rows):

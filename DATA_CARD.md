@@ -130,12 +130,12 @@ treat the dataset as internal until that is settled.
 | Pass | What it did | Evidence |
 |---|---|---|
 | Typography and chatter | normalised curly quotes, non-breaking hyphens and em dashes; removed assistant chatter and filler openers; no markdown or code fences | `clean_answers.py`; `audit_dataset.py` reports 0 for each |
-| Defect rewrite | 50 defects repaired (4 chatbot persona leaks, 44 literal placeholders, 2 invented names); 52 answers accepted across four capped passes | `NEXT_SESSION.md`, item 12 |
+| Defect rewrite | 50 defects repaired (4 chatbot persona leaks, 44 literal placeholders, 2 invented names); 52 answers accepted across four capped passes; a re-check on 6 December found and fixed 3 placeholders it had missed | `NEXT_SESSION.md`, item 12; `tests/test_dataset.py` |
 | Answer length | no answer under 100 characters remains (minimum 106) | `audit_dataset.py` |
 | Fabricated specifics | 0 metric or company-name inventions remain; a figure the question supplies is context, not invention | `audit_dataset.py` |
 | Question dedupe | 523 rows removed: 441 by threshold passes, 82 confirmed by reading the 0.95-0.98 band; one representative kept per question | `dedupe_answers.py`, `semantic_duplicates_095.csv` |
 | Subject labels | 42 rows relabelled after two audits; 126 technical rows under *Behavioral & Career* are still unreviewed | `relabel_subjects.py`, `audit_soft_labels.py` |
-| Persona | the six identity answers now use one fictional name (Alex Petrov) | item 12 log |
+| Persona | the six identity rows are policy questions and state no name: *Alex Petrov* is the intended convention, and no answer names the persona or any other person | item 12 log, 6 December re-check |
 
 Difficulty was inherited from the sources and never re-checked against content
 (limitations §7). Subject labels are single-label and were only partly audited

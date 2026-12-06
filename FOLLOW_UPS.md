@@ -21,7 +21,7 @@ Status values: `queued`, `in progress`, `blocked on <x>`, `done`, `dropped`.
 | 9 | Restate or enforce the answer-length contract | Measured median 250 words, 58% above the documented 220-word target; every future rewrite pays ~2x the intended tokens | Doc edit | done — measured on the 23,490-row file: median 250 words (1,486 characters), mean 232, 58.0% above 220 words, 8.3% under 120. The "2x tokens" claim did not hold: rows written under the current prompt land at median 120 words (59 rows with a recorded run, max 162) and 131 words in `questions_generated.csv`, so the target was never being ignored by new work and a repair *halves* the row it replaces. The defect was that "300–2,500 characters, target 120–220 words" stated two bounds that disagree (220 words is ~1,310 characters, so the ceiling describes a 420-word answer and enforced nothing). Owner kept 120–220 words for new work: `AGENTS.md` now separates the target from the acceptance envelope, `regenerate_answers.py` carries `TARGET_WORDS` and `MIN_CHARS`/`MAX_CHARS`, and both docs say the 250-word bulk predates the target and that repairs are deliberately leaner. No prompt or `PROMPT_VERSION` change. The 440 sub-floor rows remain a separate queued rewrite |
 | 10 | Quota forecaster | Real numbers exist (48 requests for 41 small rows, ~215 answers/day); converts a pool size into days | Trivial | done — `quota_forecast.py` takes pool sizes and prints calls, tokens, days and sessions: the 440 sub-floor answers are 2.0 days / 3 sessions and the 13,629 over-target rows are 63.3 days / 64 sessions. Basis all measured: 845 tokens per rewrite request (billed per call, not per accepted row), 1.10 calls per row (337 calls / 306 rows across three runs), 3.05 generated rows per call (61 from 20 calls). Generation's token cost per call was never recorded, so `--kind generate` reports calls only and leaves the day figure blank unless `--tokens-per-row` is passed; 10 tests in `tests/test_forecast.py` |
 | 11 | Personal-data question cleanup | Measured at 28 rows (0.1%) — already nearly clean | Trivial | done - re-measured at 27 genuine rows on 6 December, and the drop was wrong about the shape: 15 of them are contact-form fields in Personal Information ("What is your full name?", "How can I email you?"), a subject that holds only 20 rows, so the defect covers three quarters of one subject rather than 0.1% of the file. All 15 were rewritten by hand as interview questions about handling requests for contact details, before/after in `personal_information_rewrites.csv`; the subject stays at 20 rows, coverage at 138/138, `data_flag` still empty, every replacement 120-220 words and ASCII. The index was rebuilt and both derived artefacts regenerated. Left alone on purpose: 8 Education rows on GPA / graduation year / school (the four-GPA conflict is item 15) and 4 rows that glue a salary question onto an unrelated scenario (logged below) |
-| 12 | Repair the defective answers the alignment scan found | 4 answers replied as the *source chatbot*; 44 contained a literal placeholder "n"; 2 invented a different person. The widened detector found **50** rows, not the 22 first reported | 92 rewrite calls over four capped passes | done |
+| 12 | Repair the defective answers the alignment scan found | 4 answers replied as the *source chatbot*; 44 contained a literal placeholder "n"; 2 invented a different person. The widened detector found **50** rows, not the 22 first reported | 92 rewrite calls over four capped passes | done - 50 rows repaired on 1 December, then re-checked on 6 December once 76 rows had changed: 0 chatbot leaks, 0 answers naming the persona (the item 11 rewrite left no name in any answer), and **3 rows that had reintroduced the placeholder `n`**, fixed by restoring the article; `tests/test_dataset.py` now pins the pattern so it cannot return silently |
 | 13 | Decide the policy for opening-template concentration | 16 openings share the first 80 characters of ~20,700 rows (88%); another 65 use an unmeasured "It is important because…" family | regeneration at scale, or document and accept | queued |
 | 14 | Review the 126 technical questions filed under Behavioral & Career | The lexical screen shows 23% of that subject is Angular/React/JavaScript/Java Q&A, so any per-subject slice or fine-tune on it measures the wrong thing | One reviewed relabel file, ~30 min, no tokens | queued - 4 rows fixed on 3 December; candidates from `python audit_soft_labels.py --json <out.csv>` |
 | 15 | Make the persona's self-reported facts consistent | Ten Education rows state a GPA and give four different values (3.6/4.0 once, 3.75 twice, 3.8 or "above 3.8" six times, 3.9 once), and one invented award appears under two wordings in three rows; a reviewer comparing two answers meets two different candidates | A hand edit of ~12 answers, no tokens, plus a chosen canonical value | queued - found by the item 3 scan |
@@ -46,6 +46,37 @@ Status values: `queued`, `in progress`, `blocked on <x>`, `done`, `dropped`.
 - **Answer correctness:** no measurement exists at all — not small, absent.
 
 ## Log
+
+### 6 Dec 2026 — item 12 re-checked: three placeholders had returned, and no answer names the persona
+
+Item 12's guarantee (0 chatbot leaks, 0 placeholders, 0 foreign names) was measured on the file as
+it stood on 1 December. Since then 61 generated rows and the 15 hand rewrites of item 11 changed
+the file, so the guarantee was re-tested rather than assumed. Two of the three classes held: no
+answer answers as the source chatbot, and no answer states a full name. The third had regressed in
+**three rows**, all on the same broken template that item 12 was meant to have cleared:
+"With n improved system on the line" (FinTech), "With n interactive simulation on the line"
+(Logistics & Supply Chain) and "With n existing fraud detection AI model on the line" (FoodTech).
+The placeholder is the dropped article from "an", so the repair was mechanical and cost no tokens:
+restore "With an", leave the rest of the answer alone, since the generic prose around it is item
+13's subject.
+
+Four other rows match "<word> n <word>" and are correct mathematics - "a network with n hidden
+layers", "one of n partners", "combinations of n positions" - which is why the checkable pattern is
+anchored to a sentence start ("With n X" or "owned n X") instead of to the letter on its own. That
+pattern is now a test in `tests/test_dataset.py`, which failed on the three rows before the fix and
+passes after it; the earlier defect survived because nothing ran the detector a second time.
+
+**The persona is no longer named anywhere.** Item 12's fix gave the six identity rows one name,
+Alex Petrov, and `DATA_CARD.md` and `DATA_LIMITATIONS.md` both said so. Item 11 then rewrote those
+same rows as policy questions about handing over personal details, and their answers deliberately
+state no name, so a scan now finds zero answers containing "Alex Petrov" and zero stating any other
+full name. Nothing inconsistent remains, which was the point of item 12, but the documents were
+claiming a name the file no longer contains. Both now say that *Alex Petrov* is the convention and
+that no answer asserts it, and the property a reader can check is that no second name appears.
+
+Result: 3 answers repaired, workbook and provenance sidecar regenerated, audit PASS, cleaner 0 to
+clean, 183 tests pass, freshness PASS on all three artefacts. The index fingerprint is unchanged,
+as it should be for an answer-only edit.
 
 ### 6 Dec 2026 — item 11 done: the contact-form block replaced, and the drop's premise corrected
 
