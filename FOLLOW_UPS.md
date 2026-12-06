@@ -20,7 +20,7 @@ Status values: `queued`, `in progress`, `blocked on <x>`, `done`, `dropped`.
 | 8 | Thin-subject decision: merge or generate | 9 subjects / 137 rows still carry the limited-data flag; blocks any "complete" claim | ~100 generated questions, or a relabel | done — owner chose generation: 59 net rows from 20 calls lifted all nine to 20, `data_flag` empty on every row, the 46 subject labels unchanged |
 | 9 | Restate or enforce the answer-length contract | Measured median 250 words, 58% above the documented 220-word target; every future rewrite pays ~2x the intended tokens | Doc edit | done — measured on the 23,490-row file: median 250 words (1,486 characters), mean 232, 58.0% above 220 words, 8.3% under 120. The "2x tokens" claim did not hold: rows written under the current prompt land at median 120 words (59 rows with a recorded run, max 162) and 131 words in `questions_generated.csv`, so the target was never being ignored by new work and a repair *halves* the row it replaces. The defect was that "300–2,500 characters, target 120–220 words" stated two bounds that disagree (220 words is ~1,310 characters, so the ceiling describes a 420-word answer and enforced nothing). Owner kept 120–220 words for new work: `AGENTS.md` now separates the target from the acceptance envelope, `regenerate_answers.py` carries `TARGET_WORDS` and `MIN_CHARS`/`MAX_CHARS`, and both docs say the 250-word bulk predates the target and that repairs are deliberately leaner. No prompt or `PROMPT_VERSION` change. The 440 sub-floor rows remain a separate queued rewrite |
 | 10 | Quota forecaster | Real numbers exist (48 requests for 41 small rows, ~215 answers/day); converts a pool size into days | Trivial | done — `quota_forecast.py` takes pool sizes and prints calls, tokens, days and sessions: the 440 sub-floor answers are 2.0 days / 3 sessions and the 13,629 over-target rows are 63.3 days / 64 sessions. Basis all measured: 845 tokens per rewrite request (billed per call, not per accepted row), 1.10 calls per row (337 calls / 306 rows across three runs), 3.05 generated rows per call (61 from 20 calls). Generation's token cost per call was never recorded, so `--kind generate` reports calls only and leaves the day figure blank unless `--tokens-per-row` is passed; 10 tests in `tests/test_forecast.py` |
-| 11 | Personal-data question cleanup | Measured at 28 rows (0.1%) — already nearly clean | Trivial | dropped (measurement says it is not a project) |
+| 11 | Personal-data question cleanup | Measured at 28 rows (0.1%) — already nearly clean | Trivial | done - re-measured at 27 genuine rows on 6 December, and the drop was wrong about the shape: 15 of them are contact-form fields in Personal Information ("What is your full name?", "How can I email you?"), a subject that holds only 20 rows, so the defect covers three quarters of one subject rather than 0.1% of the file. All 15 were rewritten by hand as interview questions about handling requests for contact details, before/after in `personal_information_rewrites.csv`; the subject stays at 20 rows, coverage at 138/138, `data_flag` still empty, every replacement 120-220 words and ASCII. The index was rebuilt and both derived artefacts regenerated. Left alone on purpose: 8 Education rows on GPA / graduation year / school (the four-GPA conflict is item 15) and 4 rows that glue a salary question onto an unrelated scenario (logged below) |
 | 12 | Repair the defective answers the alignment scan found | 4 answers replied as the *source chatbot*; 44 contained a literal placeholder "n"; 2 invented a different person. The widened detector found **50** rows, not the 22 first reported | 92 rewrite calls over four capped passes | done |
 | 13 | Decide the policy for opening-template concentration | 16 openings share the first 80 characters of ~20,700 rows (88%); another 65 use an unmeasured "It is important because…" family | regeneration at scale, or document and accept | queued |
 | 14 | Review the 126 technical questions filed under Behavioral & Career | The lexical screen shows 23% of that subject is Angular/React/JavaScript/Java Q&A, so any per-subject slice or fine-tune on it measures the wrong thing | One reviewed relabel file, ~30 min, no tokens | queued - 4 rows fixed on 3 December; candidates from `python audit_soft_labels.py --json <out.csv>` |
@@ -46,6 +46,40 @@ Status values: `queued`, `in progress`, `blocked on <x>`, `done`, `dropped`.
 - **Answer correctness:** no measurement exists at all — not small, absent.
 
 ## Log
+
+### 6 Dec 2026 — item 11 done: the contact-form block replaced, and the drop's premise corrected
+
+Item 11 was marked dropped on a 28-row measurement, on the reasoning that 0.1% of the file is not
+a project. Re-measured on the 23,490-row file the count holds (27 genuine rows, 32 before the five
+keyword false positives are read), but the distribution is the opposite of spread out: 15 of them
+are the contact-form fields that make up three quarters of the Personal Information subject. Their
+answers are also internally inconsistent, giving `john.doe@email.com` in one row, `john.doe@example.com`
+in two others, `interview@example.com` in a fourth and `(555) 123-4567` three times, so a reader
+comparing answers meets several different candidates. The subject had no room to lose the rows: at
+20 questions it sits exactly on the floor item 8 spent 20 generation calls establishing, and
+deletion would have re-broken the "no subject under 20" claim.
+
+**What was done.** All 15 questions and answers were replaced by hand, in the subject and at Easy
+difficulty, with interview questions about the same territory: what to disclose to a recruiter, how
+to correct a mispronounced name, which address to hand an employer, what to do when an unknown
+number calls mid-meeting. Each answer is 120-220 words, first person, plain ASCII prose, with no
+figures or company names, and no invented contact details. `personal_information_rewrites.csv`
+records every before-and-after pair; a throwaway applier refused any row whose old question did not
+match exactly once inside Personal Information, so no other subject could be touched.
+
+**What it cost.** A question edit invalidates the embedding cache, so the index was rebuilt, and
+both derived artefacts were regenerated: `final_dataset.xlsx` and `dataset_provenance.csv`. The
+provenance shift is the visible one: all 15 old questions came from `huy_interview_dataset`, so that
+origin falls from 151 to 136 rows and `unknown` rises from 377 to 392. Nothing else moved - every
+figure in `DATA_LIMITATIONS.md` section 1 is unchanged to the digit it is quoted at (mean 1,382
+characters, median 250 words, 58.0% over the target, 8.3% under it), because 15 longer-but-comparable
+answers cannot shift a 23,490-row mean by a character.
+
+**Left for the owner.** Four questions glue a salary expectation onto an unrelated scenario ("Given
+that our drone firm is about to release a new line of consumer drones ... What would be your salary
+expectations and strategies to ensure an effective collaboration"). That is a generation defect, not
+a privacy one, and it is not fixed here. The eight Education rows asking for GPA, graduation year or
+school are legitimate interview questions; making their answers agree is item 15.
 
 ### 5 Dec 2026 — item 10 done: pool size to days, from what the runs actually measured
 

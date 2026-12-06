@@ -59,17 +59,17 @@ sidecar[key(question_text)]["answer_origin"]   # "run_log" -> the model, time an
                                               # are in generation_runs.csv under that hash
 ```
 
-### Questions - 23,113 of 23,490 trace to a committed file
+### Questions - 23,098 of 23,490 trace to a committed file
 
 | Origin | Rows | Share | File |
 |---|---:|---:|---|
 | `interview_forge_v3` | 20,433 | 87.2% | `datasets/interview_forge_v3_complete.csv` |
 | `interviews_dataset_json` | 2,033 | 8.7% | `datasets/interviews_dataset.json` |
 | `interview_questions` | 393 | 1.7% | `datasets/interview_questions.csv` |
-| `huy_interview_dataset` | 151 | 0.6% | `datasets/huy_interview_dataset.csv` |
+| `huy_interview_dataset` | 136 | 0.6% | `datasets/huy_interview_dataset.csv` |
 | `generated_questions` | 103 | 0.4% | `questions_generated_all.csv` (`openai/gpt-oss-20b`, `generate_questions.py`) |
 | `software_questions` | 0 | 0.0% | `datasets/archive (1).zip!Software Questions.csv`; all 171 of its questions already appear in the corpora above |
-| `unknown` | 377 | 1.6% | mostly data-science question texts; the PDF lists in `datasets/archive (2).zip` are their only candidate source, but that is inferred from subject and wording, not a measured text match, and the sidecar does not parse PDFs |
+| `unknown` | 392 | 1.7% | mostly data-science question texts; the PDF lists in `datasets/archive (2).zip` are their only candidate source, but that is inferred from subject and wording, not a measured text match, and the sidecar does not parse PDFs. Also holds the 15 questions rewritten by hand on 6 December 2026, which now match no source file |
 
 ### Answers - 476 of 23,490 trace to a committed file
 
@@ -114,9 +114,13 @@ The corpus was assembled from public-style question files, then extended and rep
 5. 441 redundant questions were removed by `dedupe_answers.py` in reviewable passes, then a
    reviewed read of the whole 0.95-0.98 similarity band removed 82 more that were the same
    question as a row already kept, leaving 23,431 rows with every cell still covered, then 61 generated questions lifted the nine thin subjects to 20 and 2 of them were removed as same-question pairs, leaving 23,490.
+6. 15 contact-form questions in Personal Information ("What is your full name?", "How can I
+   email you?") were replaced by hand with interview questions and their answers rewritten on
+   6 December 2026, without changing the row count; the review file is
+   `personal_information_rewrites.csv`.
 
-The 104 generated questions and the 11 authored ones are 0.5% of the file and are
-concentrated in the thin subjects, where they matter most (limitations §6).
+The 104 generated questions and the 26 authored ones (11 that closed coverage gaps, 15 that
+replaced contact-form fields) are 0.6% of the file and are concentrated in the thin subjects, where they matter most (limitations §6).
 
 No licence file accompanies the source corpora. **Redistribution terms are unresolved**;
 treat the dataset as internal until that is settled.
@@ -205,7 +209,10 @@ with the CSV.
   are invented. They are also **not internally consistent**: four different GPAs appear
   across ten Education rows, and one invented award appears under two wordings (tracked as
   item 15 in `FOLLOW_UPS.md`).
-- 28 rows (0.1%) ask for personal details; the answers invent plausible details and are
-  not real credentials.
+- 12 rows (0.05%) still ask for personal details: eight Education rows about GPA, graduation
+  year or school, and four scenario questions that ask for salary expectations. Their answers
+  invent plausible details and are not real credentials. The 15 contact-form questions that
+  used to sit in Personal Information ("What is your full name?", "How can I email you?")
+  were rewritten on 6 December 2026 and no longer ask for contact details.
 - Some questions name real companies as scenario context. No company data or endorsement
   is implied.
