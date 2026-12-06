@@ -59,6 +59,36 @@ def test_question_texts_are_unique(rows):
     assert not duplicates, f"{len(duplicates)} duplicate questions, e.g. {list(duplicates)[:2]}"
 
 
+GPA_CLAIM = re.compile(
+    r"(?:\b(?P<slash>\d\.\d{1,2})\s*/\s*4\.0"
+    r"|\b(?P<before>\d\.\d{1,2})\s+GPA\b"
+    r"|\bGPA\s+(?:of|at)\s+(?P<after>\d\.\d{1,2})"
+    r"|\bGPA\s+(?:stands|sits)\s+at\s+(?P<verb>\d\.\d{1,2})"
+    r"|\bGPA\s+(?:above|over|near)\s+(?P<above>\d\.\d{1,2}))",
+    re.I,
+)
+
+
+def test_persona_states_one_gpa(rows):
+    """Item 15's choice of 3.8 must survive later rewrites of the same answers.
+
+    Seven Education answers state a GPA, and before item 15 they stated five different
+    numbers, so a reviewer comparing two answers met two candidates. The guard reads only
+    the figures a sentence ties to "GPA" or to the 4.0 scale: the course scores a standing
+    answer quotes (4.0 in foundational subjects, 3.9 in a capstone) are per-course marks
+    and are deliberately not matched.
+    """
+    claims = Counter()
+    for row in rows:
+        for match in GPA_CLAIM.finditer(row["answer"]):
+            claims[match.group(match.lastgroup)] += 1
+    assert claims, "no GPA claim found; the guard has lost its target"
+    assert set(claims) == {"3.8"}, (
+        f"the persona states {len(claims)} different GPAs: {dict(claims)} - item 15 fixed "
+        "this to 3.8, so a rewrite that states another value is the same defect returning"
+    )
+
+
 def test_no_answer_keeps_the_broken_article_placeholder(rows):
     """The `an` -> `n` template defect item 12 repaired must not come back.
 

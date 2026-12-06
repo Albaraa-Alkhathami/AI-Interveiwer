@@ -210,9 +210,10 @@ with the CSV.
 - **No human subjects.** The dataset contains interview questions and a fictional
   candidate's answers; no real person's data was collected.
 - The persona (Alex Petrov), the employers, projects and academic record in the answers
-  are invented. They are also **not internally consistent**: four different GPAs appear
-  across ten Education rows, and one invented award appears under two wordings (tracked as
-  item 15 in `FOLLOW_UPS.md`).
+  are invented but, as of 6 December 2026, internally consistent: one GPA (3.8) across
+  seven Education rows, one award name across three rows with no conference or date, and
+  one capstone project (item 15 in `FOLLOW_UPS.md`, edits in
+  `education_persona_rewrites.csv`). Consistent fiction is still fiction.
 - 12 rows (0.05%) still ask for personal details: eight Education rows about GPA, graduation
   year or school, and four scenario questions that ask for salary expectations. Their answers
   invent plausible details and are not real credentials. The 15 contact-form questions that
