@@ -146,7 +146,7 @@ edited prompt cannot reuse an old version label. `--run-log PATH` writes elsewhe
 
 Run this after **any** dataset or script change:
 
-1. `python -m pytest tests -q` — the full suite, no network and no API key needed. If you
+1. `python -m pytest tests local_interviewer/tests -q` — the full suite, no network and no API key needed. If you
    add tests, update this file rather than letting the count drift.
    `python audit_dataset.py combined_dataset.csv` runs before any token spend and again after a
    batch; it exits non-zero on empty fields, duplicate questions or invented specifics.
@@ -174,7 +174,7 @@ exception: it is the provenance record and must be committed.
 ## Continuous integration
 
 `.github/workflows/ci.yml` runs on every push to `main`, on pull requests and on demand:
-`python -m pytest tests -q`, `python audit_dataset.py combined_dataset.csv`, then
+`python -m pytest tests local_interviewer/tests -q`, `python audit_dataset.py combined_dataset.csv`, then
 `python check_freshness.py`.
 
 What it can and cannot see on a clean clone: `embeddings/` is gitignored, so the two
@@ -204,6 +204,22 @@ recorded fingerprint is stale - rebuild the artefact, do not delete the check.
   that, rewrite targets loop forever because the prompt asks for what the guard bans.
 
 ## Testing conventions
+
+- `local_interviewer/tests/test_review.py` covers honest connection status, readable error
+  causes, clearing stale diagnostics and restoring finished HTTP sessions without extra AI calls.
+  CI runs both the root and local-interviewer suites; none of those tests use live quota.
+
+- A Groq `400` with `json_validate_failed` is a failed completion, not proof of a bad
+  credential/configuration. Preserve the saved answer and permit a manual retry within
+  the existing allowance; never retry automatically or weaken daily-quota STOP.
+
+- `local_interviewer/tests/test_delivery.py` covers reference quarantine, same-row
+  question/reference pairing, optional-output isolation and safe user-facing service errors.
+  `local_interviewer/audit_practice_pool.py` exports a review inventory without changing the corpus.
+
+- `local_interviewer/tests/test_recovery.py` covers repeat-session diversity, mixed-level
+  randomization, failed-assessment retries, daily-stop protection and complete reports over
+  real loopback HTTP with a scripted provider. These tests never spend live quota.
 
 - `tests/test_dataset.py` — schema, uniqueness, coverage, exact filters, index fingerprint,
   cleaner guards.

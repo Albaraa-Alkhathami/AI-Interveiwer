@@ -72,20 +72,23 @@ def test_public_ai_status_explains_disabled_service_in_english():
 def test_public_ai_status_explains_missing_setup_without_exposing_values():
     status=FeedbackService(enabled=True).public_status()
     assert status['code']=='missing_config'
-    assert 'OPENAI_API_KEY' in status['message']
+    assert 'OPENAI_API_KEY' not in status['message']
     assert 'incomplete' in status['message']
 
 
 @pytest.mark.parametrize('bad',['missing','non_english','invented','short'])
-def test_improved_answer_must_be_valid_before_scoring(bad):
+def test_invalid_improved_answer_is_omitted_without_discarding_valid_analysis(bad):
     value=assessment()
     if bad=='missing':value.pop('improved_answer')
     elif bad=='non_english':value['improved_answer']='هذه إجابة ليست إنجليزية.'
     elif bad=='invented':value['improved_answer']=IMPROVED.replace('shared state','shared state at Google',1)
     else:value['improved_answer']='I use a mutex.'
-    with pytest.raises(ValueError):validate_assessment(value,'I use composition to reuse behavior.')
+    result=validate_assessment(value,'I use composition to reuse behavior.')
+    assert result['improved_answer'] is None and result['score']==75
+    assert result['study_notice']
 
 
 def test_followup_needs_a_real_specific_excerpt():
     value=assessment();value['follow_up']['evidence']='invented point'
-    with pytest.raises(ValueError):validate_assessment(value,'I use composition to reuse behavior.')
+    result=validate_assessment(value,'I use composition to reuse behavior.')
+    assert result['follow_up'] is None and result['score']==75

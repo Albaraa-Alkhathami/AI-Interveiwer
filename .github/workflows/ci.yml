@@ -33,7 +33,7 @@ jobs:
       # The two end-to-end CLI query tests need the gitignored embedding model and
       # skip on a clean clone; everything else runs offline.
       - name: Unit tests
-        run: python -m pytest tests -q
+        run: python -m pytest tests local_interviewer/tests -q
 
       - name: Dataset audit
         run: python audit_dataset.py combined_dataset.csv

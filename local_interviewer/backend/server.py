@@ -10,6 +10,7 @@ import argparse
 import socket
 from adapter import Adapter
 from interview import InterviewService
+from questions import QuestionSelector
 from startup import APP_ID, workspace_identity, start_or_reuse
 
 BASE = Path(__file__).resolve().parents[1]
@@ -135,9 +136,14 @@ class Handler(BaseHTTPRequestHandler):
                         session = {"csrf": secrets.token_urlsafe(32), "touched": time.monotonic(), "run": None}
                         self.server.sessions[sid] = session
                 a = self.server.adapter
+                if not getattr(a,'selector',None):a.selector=QuestionSelector(a)
+                for name,_ in a.subjects:a.selector.catalog(name)
                 return self.reply(200, {"app_id":'ai-interviewer-local',
+                    'test_mode':getattr(self.server,'test_mode',False),
                     "dataset":'combined_dataset.csv', "csrf": session["csrf"], "rows": len(a.rows),
-                    "subjects": [{"name": n, "count": c, "difficulties":a.subject_difficulties[n]} for n, c in a.subjects],
+                    "subjects": [{"name": n, "count": c, "difficulties":a.subject_difficulties[n],
+                        "eligible_difficulties":{d:sum(a.rows[i]['difficulty']==d for i in a.selector.catalog(n)[0])
+                            for d in ('Easy','Medium','Hard')}} for n, c in a.subjects],
                     "search": a.state, "run": session["run"],
                     "ai": self.server.interviews.feedback.public_status()},
                     cookie=f"interview_sid_{self.server.server_port}={sid}; HttpOnly; SameSite=Strict; Path=/; Max-Age=3600")
@@ -174,7 +180,7 @@ class Handler(BaseHTTPRequestHandler):
                 result=self.prepare_question(session,{'run_id':run['id'],'index':0})
             elif self.path == '/api/question':
                 result=self.prepare_question(session,data)
-            elif self.path == '/api/answer':
+            elif self.path in ('/api/answer','/api/retry-assessment'):
                 result = self.submit_answer(session, data)
             elif self.path == '/api/search':
                 # Inference and network calls must never hold the global session lock.
@@ -182,6 +188,8 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 with self.server.lock:
                     result = self.dispatch(session, data)
+            if isinstance(result,dict) and 'questions' in result:
+                result['ai_status']=self.server.interviews.feedback.public_status()
             self.reply(200, result)
         except HTTPError as e:
             self.reply(e.status, {"error": e.message})
@@ -238,14 +246,20 @@ class Handler(BaseHTTPRequestHandler):
         raise HTTPError(404, "Not found.")
 
     def submit_answer(self, session, data):
+        retry=self.path=='/api/retry-assessment'
         with self.server.lock:
-            run, index, reference = self.server.interviews.save_answer(session, data)
+            run, index, reference = (self.server.interviews.retry_assessment(session,data) if retry
+                                     else self.server.interviews.save_answer(session, data))
         try:
-            evaluation = self.server.interviews.evaluate(run, index, reference)
+            evaluation = self.server.interviews.evaluate(run, index, reference,retry=retry)
         except Exception:
             evaluation = {'status':'error','score':None,'message':'Assessment failed. Your answer is saved; no score was produced.'}
         with self.server.lock:
-            return self.server.interviews.complete_answer(session, run, index, evaluation)
+            result=self.server.interviews.complete_answer(session, run, index, evaluation)
+            if retry and run['finished']:
+                run['report']=None
+                result=self.server.interviews.finish(session,run['id'])
+            return result
 
     def prepare_question(self,session,data):
         with self.server.lock:

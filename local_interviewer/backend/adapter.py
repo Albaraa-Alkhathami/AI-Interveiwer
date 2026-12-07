@@ -6,6 +6,7 @@ import sys
 import threading
 from functools import partial
 from questions import english_text
+from reference_quality import screen_references
 
 BASE = Path(__file__).resolve().parents[1]
 ROOT = BASE.parent
@@ -21,6 +22,7 @@ engine.Embedder = partial(engine.Embedder, model_dir=BASE / "models", threads=4)
 class Adapter:
     def __init__(self):
         self.rows, self.report = engine.load_dataset()
+        self.excluded_ids=screen_references(self.rows)
         self.subjects = sorted(Counter(r["subject"] for r in self.rows).items())
         cells = Counter((r['subject'], r['difficulty']) for r in self.rows)
         self.subject_difficulties = {name:{d:cells[name,d] for d in engine.DIFFICULTIES}

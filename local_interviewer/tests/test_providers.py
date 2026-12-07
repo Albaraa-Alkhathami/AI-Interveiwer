@@ -103,3 +103,21 @@ def test_groq_gpt_oss_rejects_leftover_gemini_reasoning_settings():
         provider='groq',reasoning='none')
     assert service.availability() and 'reasoning' in service.availability().lower()
     assert service.calls==0
+
+
+def test_groq_json_generation_400_does_not_permanently_disable_assessment(monkeypatch):
+    service=client('groq','openai/gpt-oss-20b')
+    attempts=fail_with(service,monkeypatch,400,{'error':{'code':'json_validate_failed',
+        'message':'Failed to generate JSON. Please adjust your prompt.'}})
+    assert service.public_status()['error_code']=='invalid_completion'
+    assert not service.stop_reason and service.availability() is None
+    assert len(attempts)==1  # No automatic retry or quota spend.
+    assert 'unreadable' in service.user_message()
+
+
+def test_unknown_bad_request_is_explained_without_guessing_a_bad_key(monkeypatch):
+    service=client('groq','openai/gpt-oss-20b')
+    fail_with(service,monkeypatch,400,{'error':{'message':'Unsupported parameter'}})
+    assert service.stop_reason
+    message=service.user_message()
+    assert 'settings' in message and 'key' not in message

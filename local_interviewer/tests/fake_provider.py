@@ -61,6 +61,13 @@ class Handler(BaseHTTPRequestHandler):
         if self.server.assessment_scores:
             score=self.server.assessment_scores.pop(0)
             for criterion in result['criteria'].values():criterion['score']=score
+            explanation={4:'TEST FIXTURE: technically correct and sufficiently explained.',
+                         2:'TEST FIXTURE: partial answer; the mechanism needs explanation.',
+                         0:'TEST FIXTURE: incorrect claim about the mechanism.'}.get(score,'TEST FIXTURE: review the reasoning.')
+            for criterion in result['criteria'].values():criterion['reason']=explanation
+            result['strengths']=['TEST FIXTURE: identifies the synchronization mechanism.'] if score else []
+            result['gaps']=[] if score==4 else ['TEST FIXTURE: explain mutual exclusion and the shared invariant.']
+            result['recommendations']=[] if score==4 else ['TEST FIXTURE: trace two threads entering a critical section with and without the same mutex.']
             result['follow_up']=None
         if self.server.mode=='low': result['confidence']='low'
         if self.server.mode=='invalid': result['criteria']['coverage']['evidence']='invented evidence NOT IN ANSWER'

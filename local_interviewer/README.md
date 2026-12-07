@@ -4,6 +4,8 @@ See the [root README](../README.md) for Windows setup and masked Groq configurat
 
 ## Current execution map
 
+Latest practical review and secure live-test handoff: [PRACTICAL_REVIEW.md](PRACTICAL_REVIEW.md).
+
 | Browser feature | Route and implementation |
 |---|---|
 | Specialty / capability list | GET /api/bootstrap -> Handler.do_GET -> original Adapter dataset loader; FeedbackService.public_status does not probe Groq |
@@ -54,9 +56,15 @@ Groq uses the existing OPENAI_API_KEY / OPENAI_BASE_URL / OPENAI_MODEL environme
 
 Generation (maximum 700 output tokens) and assessment (maximum 2,600) use one shared process allowance, default 20, configurable 0–100 with INTERVIEW_AI_MAX_REQUESTS. Failures count. Calls are single-flight, never automatically retried, and use a 20-second socket timeout. GPT-OSS requests set reasoning_effort=low. A per-day 429 or 401/403 stops all subsequent provider calls. Do not restart to bypass provider limits or infer quota reset from a cheap probe. A request cap is not a price guarantee or a provider token bucket.
 
-Assessment JSON requires correctness/reasoning/coverage integer 0–4 scores, English explanations, actual answer excerpts, strengths, missing/incorrect concepts, specific study actions, confidence and a 120–220-word plain-prose first-person improved answer. The original answer guards are reused read-only for unsafe specifics/style checks. Typography is normalized. No reference-word/embedding similarity contributes to grades. An invalid schema, empty/truncated response, unsupported language, fabricated quote or invalid improved answer yields a saved answer and a clear error with score=null.
+Assessment JSON requires correctness/reasoning/coverage integer 0–4 scores, English explanations, actual answer excerpts, strengths, missing/incorrect concepts, specific study actions and confidence. Partial assessments require gaps and learning actions. No reference-word/embedding similarity contributes to grades. Invalid core assessments, empty/truncated responses and fabricated quotes preserve the answer but produce no grade. An optional improved answer must pass the 120–220-word first-person prose and original style/specifics guards before display; a bad optional draft or follow-up is omitted without discarding valid core analysis.
 
-A follow-up must cite an exact excerpt, connect its focus and question to that excerpt and share a technical point with the specialty's vocabulary. It is optional, nonrecursive, deduplicated against the session, and limited to one per interview. Parent question/answer context is included when assessing it. Skips are recorded but not graded. Final averages include only valid sufficiently confident assessments, with explicit graded/answered coverage and skip counts. Low-confidence findings are not aggregated as established conclusions.
+A follow-up must cite an exact excerpt, connect its focus and question to that excerpt and share a technical point with the specialty's vocabulary. It is optional, nonrecursive, deduplicated against the session, and limited to one per interview. Parent question/answer context is included when assessing it. Skips are recorded but not graded. Overall grades require every non-skipped answer to be confidently assessed. Low-confidence findings are not aggregated as established conclusions. Failed assessments can be explicitly retried from the saved answer, including after finishing, without adding new questions or bypassing quota stops.
+
+## Delivery verification
+
+See [DELIVERY_VERIFICATION.md](DELIVERY_VERIFICATION.md) for the current browser evidence and limitations; older acceptance reports are historical. [reference_quality.py](backend/reference_quality.py) quarantines obvious templates/reused references and [reviewed_references.json](reviewed_references.json) records the bounded human spot-check. Run `runtime/python/python.exe -B audit_practice_pool.py` from this folder to export the pool inventory and an ignored review CSV. Quarantine is read-only with respect to the original corpus. Passing its screen does not certify correctness.
+
+The assessment option starts enabled when the server is configured, and the start button explicitly names the AI report. The user can turn it off for ungraded practice. Production never imports the scripted provider. Browser test servers visibly display `TEST ONLY · SCRIPTED FEEDBACK`.
 
 No schema validator independently proves technical correctness or defeats all prompt injection. Inputs are quoted untrusted data, never executable instructions; outputs are never run or inserted as HTML. Real-model accuracy still requires separate, authorized evaluation.
 

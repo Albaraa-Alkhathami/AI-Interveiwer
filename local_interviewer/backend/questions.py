@@ -88,6 +88,7 @@ class QuestionSelector:
     def catalog(self,subject):
         if subject not in self.cache:
             ids=[i for i,r in enumerate(self.adapter.rows) if r['subject'].casefold()==subject.casefold()
+                 and i not in getattr(self.adapter,'excluded_ids',{})
                  and english_text(r['question']) and set(tokens(r['question']))-STOP
                  and (subject.casefold() not in PROGRAMMING_SUBJECTS or technical_programming_question(r['question']))]
             frequencies=Counter(w for i in ids for w in set(tokens(self.adapter.rows[i]['question']))-STOP)
@@ -122,20 +123,23 @@ class QuestionSelector:
                 if float(vectors[i]@vectors[j])>=0.92:return True
         return False
 
-    def select(self,subject,difficulty,count):
+    def select(self,subject,difficulty,count,recent=()):
         ids,_=self.catalog(subject)
         ids=[i for i in ids if difficulty=='Mixed' or self.adapter.rows[i]['difficulty']==difficulty]
         self.rng.shuffle(ids)
         remaining=[self.item(i) for i in ids]
         selected=[];topics=Counter()
         levels=[d for d in ('Easy','Medium','Hard') if any(q['difficulty']==d for q in remaining)]
+        self.rng.shuffle(levels)
+        last_seen={i:position for position,i in enumerate(recent)}
         for turn in range(count):
             target=levels[turn%len(levels)] if levels else None
-            ordered=sorted(remaining,key=lambda q:(q['difficulty']!=target,topics[q['topic']]))
+            ordered=sorted(remaining,key=lambda q:(q['difficulty']!=target,last_seen.get(q['dataset_id'],-1),topics[q['topic']]))
             candidate=next((q for q in ordered if not self.near(q,selected)),None)
             if candidate is None:
-                raise ValueError(f'Only {len(selected)} sufficiently different English questions are available. Reduce the count or choose Mixed difficulty.')
+                raise ValueError(f'Only {len(selected)} sufficiently different questions are available for this plan. Choose fewer questions or a different difficulty.')
             selected.append(candidate);topics[candidate['topic']]+=1;remaining.remove(candidate)
+        self.rng.shuffle(selected)
         return selected
 
     def keywords(self,slot,subject):

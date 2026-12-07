@@ -107,7 +107,8 @@ def test_partial_report_discloses_denominator(flow):
     run=answer(client,run,1)
     _,finished,_=client.request('/api/finish',{'run_id':run['id']})
     assert finished['report']['status']=='partial'
-    assert finished['report']['coverage']=='1/2' and finished['report']['score']==75
+    assert finished['report']['coverage']=='1/2' and finished['report']['score'] is None
+    assert finished['answers'][0]['evaluation']['score']==75
 
 
 def test_budget_is_counted_even_when_provider_fails(flow):

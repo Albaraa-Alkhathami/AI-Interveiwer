@@ -1,0 +1,128 @@
+[
+  {
+    "question_sha1": "9dbb60e18a20a2313822c0c58a4581eeed947b4f",
+    "subject": "Cybersecurity",
+    "question": "Imagine you've been tasked with implementing an OWASP Top Ten prevention control for a web application. Specifically, you need to enhance input validation using a framework. Explain your approach for choosing and configuring the OWASP Validation API (Owasp-validator) within a Spring Boot environment, including any necessary dependencies and configurations required for integration testing.",
+    "disposition": "hold",
+    "reason": "Does not describe the requested validation API or Spring Boot configuration."
+  },
+  {
+    "question_sha1": "0521b1b0c6395b97fc6edc7f8a8152b3f54c204c",
+    "subject": "Cybersecurity",
+    "question": "You're joining our Incident Response team and they need help with building a scalable, high-throughput event processing pipeline to handle massive volumes of logs from multiple sources. Our system is currently struggling to keep up during peak hours, causing delays in threat detection and response. Given that the logs contain sensitive customer data, we must adhere to strict HIPAA compliance rules. How would you approach building this system using an event-driven architecture, and what considerations would you take into account for scalability, reliability, and performance under high load?",
+    "disposition": "hold",
+    "reason": "Pipeline mechanisms present, but the requested handling of sensitive health data is missing."
+  },
+  {
+    "question_sha1": "7ca87ee488a1b975dd00b558135b3af0f6ce820c",
+    "subject": "Cybersecurity",
+    "question": "In a high-pressure situation where our company's new incident response system, built using Kubernetes and Prometheus, is experiencing critical alerts due to an unidentified threat during a major software release for a healthcare client that needs to meet HIPAA compliance, two of your teams disagree on the approach to take. One team argues for immediately patching the incident while the other insists on thoroughly investigating the cause first. The deadline for resolving the issue is tomorrow at 9 AM. You only have three hours left before making a decision. Walk me through your thought process, how you'd communicate the trade-offs to stakeholders, and what you would prioritize given the tight timeline, potential impact on client data, and conflicting expert opinions within your team.",
+    "disposition": "hold",
+    "reason": "Generic decision workflow does not address the named security/compliance mechanisms."
+  },
+  {
+    "question_sha1": "aec23e80a90f1716ccdc8151f48ca53e13ea0acc",
+    "subject": "Data Science",
+    "question": "How is Data Science different from traditional application programming?",
+    "disposition": "retain",
+    "reason": "Sample is question-relevant at a technical spot-check; not a complete correctness certification."
+  },
+  {
+    "question_sha1": "0c0bd50f89bea3d1d4014711df923edc95285e1a",
+    "subject": "Data Science",
+    "question": "How do you deal with some of your predictors being missing?",
+    "disposition": "retain",
+    "reason": "Sample is question-relevant at a technical spot-check; not a complete correctness certification."
+  },
+  {
+    "question_sha1": "37300844a622dde03f644177346c2cde26768a02",
+    "subject": "Data Science",
+    "question": "Let's say you are scheduling content for a content provider on television. How would you determine the best times to schedule content?",
+    "disposition": "retain",
+    "reason": "Sample is question-relevant at a technical spot-check; not a complete correctness certification."
+  },
+  {
+    "question_sha1": "c64c005e18006c64581f634832756cdebc8abe9a",
+    "subject": "Java",
+    "question": "What is the purpose of the 'CountDownLatch' class in Java?",
+    "disposition": "retain",
+    "reason": "Sample is question-relevant at a technical spot-check; not a complete correctness certification."
+  },
+  {
+    "question_sha1": "61acc652cd0713a4aa7eda07402b94d518e0c9fc",
+    "subject": "Java",
+    "question": "What is the purpose of the 'static' keyword in Java?",
+    "disposition": "retain",
+    "reason": "Sample is question-relevant at a technical spot-check; not a complete correctness certification."
+  },
+  {
+    "question_sha1": "74969aaae7564116b596ea4180a54938da24c30d",
+    "subject": "JavaScript",
+    "question": "What is a first class function",
+    "disposition": "retain",
+    "reason": "Sample is question-relevant at a technical spot-check; not a complete correctness certification."
+  },
+  {
+    "question_sha1": "131d979c48b7ddfe8d3f97b3480dec98c5b89200",
+    "subject": "JavaScript",
+    "question": "How to prevent a function from being called multiple times?",
+    "disposition": "retain",
+    "reason": "Sample is question-relevant at a technical spot-check; not a complete correctness certification."
+  },
+  {
+    "question_sha1": "c50b3c7c76c454bf4b1dd95f75246f06f6feac4a",
+    "subject": "Machine Learning",
+    "question": "What is regularization and where might it be helpful? What is an example of using regularization in a model?",
+    "disposition": "retain",
+    "reason": "Regularization explanation is relevant; L1 penalizes coefficient absolute magnitude, not just large values."
+  },
+  {
+    "question_sha1": "c51c4c15d62ba5c02b7de5e8198d2a9c5f5ffaa2",
+    "subject": "Machine Learning",
+    "question": "What is the Transformer architecture?",
+    "disposition": "retain",
+    "reason": "Relevant encoder-decoder Transformer mechanisms; variants and normalization placement may differ."
+  },
+  {
+    "question_sha1": "3724fd59d2427bf1063f6b4b642ab2ea6232b4e6",
+    "subject": "Machine Learning",
+    "question": "You are given an unfeasible number of predictors in a predictive modeling task. What are some ways to make the prediction more feasible?",
+    "disposition": "retain",
+    "reason": "Sample is question-relevant at a technical spot-check; not a complete correctness certification."
+  },
+  {
+    "question_sha1": "f4738a7cd7f3c62740ca52cbc6b0f4faa8e442b9",
+    "subject": "Python",
+    "question": "Write an algorithm that can calculate the square root of a number.",
+    "disposition": "retain",
+    "reason": "Core Newton method is sound; boundary cases and a nonzero initial guess need discussion."
+  },
+  {
+    "question_sha1": "c9e141436d13ef7c320a935b960fa31f2ce9e97b",
+    "subject": "Python",
+    "question": "Given a list of tweets, determine the top 10 most used hashtags.",
+    "disposition": "hold",
+    "reason": "Presented Python places a compound def statement after semicolons; snippet is not executable as written."
+  },
+  {
+    "question_sha1": "585e9ceff44058a5f4f290e83e9cc1537a81034a",
+    "subject": "SQL & Databases",
+    "question": "Do you know how to write database queries?",
+    "disposition": "retain",
+    "reason": "Sample is question-relevant at a technical spot-check; not a complete correctness certification."
+  },
+  {
+    "question_sha1": "fa239bb0b0923c13d1292fe1ce684b9cb4ea094f",
+    "subject": "SQL & Databases",
+    "question": "Why might a join on a subquery be slow, and how might you speed it up?",
+    "disposition": "retain",
+    "reason": "Plausible but incomplete: optimizer behavior depends on engine and query shape; reference is not an authority."
+  },
+  {
+    "question_sha1": "a595d2f3738b77939cf213cc6e9de3dc906de7b8",
+    "subject": "SQL & Databases",
+    "question": "Write a query that returns the name of each department and a count of the number of employees in each, given EMPLOYEES with Emp_ID and Emp_Name, EMPLOYEE_DEPT with Emp_ID and Dept_ID, and DEPTS with Dept_ID and Dept_Name.",
+    "disposition": "retain",
+    "reason": "Sample is question-relevant at a technical spot-check; not a complete correctness certification."
+  }
+]

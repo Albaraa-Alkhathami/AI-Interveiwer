@@ -49,6 +49,8 @@ def provider_error(http_status,raw,retry_after=None):
         return result('authorization','The provider rejected the environment API key as invalid or expired (HTTP 400). Enter a valid key for this provider in the server terminal. Further AI calls are stopped.',True)
     if http_status==400 and any(x in text for x in ('location is not supported','unsupported location','not available in your country','unsupported country')):
         return result('region_unavailable','The provider does not support this execution location/API plan. No billing change, retry or further AI call will be made automatically.',True)
+    if http_status==400 and any(x in text for x in ('json_validate_failed','failed to generate json','failed to validate json')):
+        return result('invalid_completion','The provider could not produce a valid structured assessment. The answer is saved without a score. A manual retry may be made within the remaining allowance; no automatic retry was sent.')
     if http_status==429:
         zero=bool(re.search(r'limit\s*:\s*0\b|"quotavalue"\s*:\s*"?0(?:"|\s|[,}])',text))
         if zero:

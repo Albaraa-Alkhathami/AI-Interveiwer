@@ -1,0 +1,166 @@
+{
+  "interviews": 12,
+  "unique_sequences": 12,
+  "unique_questions": 57,
+  "within_session_duplicates": 0,
+  "semantic_index": "ready",
+  "quarantined": 10324,
+  "runs": [
+    {
+      "ids": [
+        23134,
+        22928,
+        23014,
+        23129,
+        22978
+      ],
+      "difficulties": {
+        "Medium": 3,
+        "Easy": 2
+      }
+    },
+    {
+      "ids": [
+        23155,
+        23032,
+        23064,
+        23164,
+        23089
+      ],
+      "difficulties": {
+        "Medium": 2,
+        "Easy": 3
+      }
+    },
+    {
+      "ids": [
+        23121,
+        22971,
+        22979,
+        23087,
+        22945
+      ],
+      "difficulties": {
+        "Medium": 3,
+        "Easy": 2
+      }
+    },
+    {
+      "ids": [
+        23066,
+        23185,
+        22957,
+        23193,
+        22952
+      ],
+      "difficulties": {
+        "Easy": 3,
+        "Medium": 2
+      }
+    },
+    {
+      "ids": [
+        23161,
+        22982,
+        23097,
+        23023,
+        23073
+      ],
+      "difficulties": {
+        "Medium": 3,
+        "Easy": 2
+      }
+    },
+    {
+      "ids": [
+        23019,
+        23203,
+        23046,
+        22937,
+        23172
+      ],
+      "difficulties": {
+        "Easy": 3,
+        "Medium": 2
+      }
+    },
+    {
+      "ids": [
+        23117,
+        23063,
+        23145,
+        22953,
+        22999
+      ],
+      "difficulties": {
+        "Medium": 2,
+        "Easy": 3
+      }
+    },
+    {
+      "ids": [
+        23026,
+        22962,
+        23095,
+        23030,
+        22981
+      ],
+      "difficulties": {
+        "Easy": 3,
+        "Medium": 2
+      }
+    },
+    {
+      "ids": [
+        23178,
+        23069,
+        23091,
+        23201,
+        23025
+      ],
+      "difficulties": {
+        "Medium": 3,
+        "Easy": 2
+      }
+    },
+    {
+      "ids": [
+        22928,
+        23190,
+        22983,
+        23039,
+        23088
+      ],
+      "difficulties": {
+        "Easy": 3,
+        "Medium": 2
+      }
+    },
+    {
+      "ids": [
+        22945,
+        22986,
+        23048,
+        22979,
+        22940
+      ],
+      "difficulties": {
+        "Easy": 3,
+        "Medium": 2
+      }
+    },
+    {
+      "ids": [
+        22963,
+        22969,
+        23027,
+        22965,
+        23175
+      ],
+      "difficulties": {
+        "Easy": 3,
+        "Medium": 2
+      }
+    }
+  ]
+}

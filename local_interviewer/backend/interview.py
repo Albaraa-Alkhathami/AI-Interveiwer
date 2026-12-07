@@ -20,7 +20,9 @@ class InterviewService:
     def create(self,session,adapter,subject,difficulty,count,ai=False,source='dataset'):
         selector=getattr(adapter,'selector',None)
         if selector is None:selector=adapter.selector=QuestionSelector(adapter)
-        selected=selector.select(subject,difficulty,count)
+        recent=session.get('recent_ids',[])
+        selected=selector.select(subject,difficulty,count,recent)
+        session['recent_ids']=(recent+[q['dataset_id'] for q in selected])[-30:]
         session['selector']=selector
         session['ids']=[q['dataset_id'] for q in selected]
         session['references']=[q.pop('reference') for q in selected]
@@ -28,6 +30,7 @@ class InterviewService:
         for q in selected:
             q['generation_status']='awaiting_generation' if source=='ai' else 'not_requested'
         session['run']={'version':2,'id':secrets.token_urlsafe(16),'subject':subject,'difficulty':difficulty,
+            'selection_notice':'Questions vary between interviews. Some difficulty levels may have fewer questions available.',
             'provider_name':self.feedback.provider_name,
             'source':source,'ai':ai,'base_count':count,'follow_up_count':0,'finished':False,'report':None,
             'questions':selected,'answers':[]}
@@ -49,7 +52,7 @@ class InterviewService:
             except (ValueError,TypeError,KeyError):
                 error='The AI question failed English, relevance or duplication checks.'
         return {**slot,'source':'dataset_fallback','generation_status':'fallback',
-            'source_message':error+' A different, relevant dataset question is being used instead.'},session['references'][index]
+            'source_message':'AI question generation failed. A question from the practice library is shown instead.'},session['references'][index]
 
     def save_answer(self,session,data,skip=False):
         run=session['run'];index,answer=data.get('index'),data.get('answer')
@@ -74,7 +77,7 @@ class InterviewService:
         session['pending']=True
         return run,index,session['references'][index]
 
-    def evaluate(self,run,index,reference):
+    def evaluate(self,run,index,reference,retry=False):
         if not run['ai']:return {'status':'disabled','score':None,
             'message':'AI assessment was not enabled. Your answer is saved without a correctness score.'}
         question=run['questions'][index];context=None
@@ -82,7 +85,7 @@ class InterviewService:
             parent=question['parent_index']
             context={'question':run['questions'][parent]['question'],'answer':run['answers'][parent]['answer']}
         return self.feedback.evaluate(question,run['subject'],question['difficulty'],run['answers'][index]['answer'],
-            reference,question['kind']=='main' and run['follow_up_count']<1,context=context,
+            reference,not retry and question['kind']=='main' and run['follow_up_count']<1,context=context,
             used_questions=[q['question'] for q in run['questions']])
 
     def complete_answer(self,session,run,index,evaluation):
@@ -104,6 +107,17 @@ class InterviewService:
                 run['follow_up_count']+=1
         session['pending']=False
         return run
+
+    def retry_assessment(self,session,data):
+        run=session['run'];index=data.get('index')
+        if (not run or data.get('run_id')!=run['id'] or session.get('pending') or not run['ai'] or
+                type(index) is not int or not 0<=index<len(run['answers']) or
+                run['answers'][index]['evaluation']['status'] not in ('error','needs_review')):
+            raise ValueError('Only a failed or low-confidence assessment can be retried for this session.')
+        error=self.feedback.availability()
+        if error:raise ValueError(self.feedback.user_message())
+        session['pending']=True
+        return run,index,session['references'][index]
 
     def finish(self,session,run_id):
         run=session['run']
@@ -127,9 +141,10 @@ class InterviewService:
         run['finished']=True
         run['report']={'subject':run['subject'],'answered':answered,'skipped':skipped,'evaluated':len(scored),
             'provider_name':run.get('provider_name',self.feedback.provider_name),'ai_requested':run['ai'],
-            'score':round(sum(scored)/len(scored),1) if scored else None,'coverage':f'{len(scored)}/{answered}',
+            'score':round(sum(scored)/len(scored),1) if scored and len(scored)==answered else None,'coverage':f'{len(scored)}/{answered}',
             'status':'complete' if len(scored)==answered else 'partial' if scored else 'ungraded',
             'topics':list(topics.values()),'strengths':strengths,'gaps':gaps,'recommendations':recommendations,
-            'method':'Correctness, reasoning and coverage are equally weighted 0-4. Score = sum / 12 * 100. Overall/topic means exclude failures, skipped and low-confidence answers. No text similarity is used for grading.',
+            'review_topics':list(dict.fromkeys(item['topic'] for item in gaps)),
+            'method':'Correctness, reasoning and coverage are equally weighted 0-4. Each score = sum / 12 * 100. Overall = arithmetic mean of all non-skipped answer scores, available only when every answer is assessed confidently. Topic means cover assessed answers only. No text similarity is used for grading.',
             'notice':'Educational feedback may be wrong. Dataset references and AI-improved answers are study aids, not verified facts or hiring decisions.'}
         return run

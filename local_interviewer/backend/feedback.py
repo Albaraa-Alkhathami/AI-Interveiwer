@@ -69,10 +69,15 @@ def validate_assessment(value,answer,question=''):
         evidence=short_text(row.get('evidence'),500)
         if evidence not in answer:raise ValueError('Evidence does not occur in the answer')
         checked[name]={'score':row['score'],'reason':english_feedback(row.get('reason')),'evidence':evidence}
-    improved=normalise_typography(english_feedback(value.get('improved_answer'),2500))
-    if (not 120<=len(improved.split())<=220 or not improved.startswith('I ') or
-            answer_guards.validate(improved,set()) or answer_guards.is_suspicious(improved,question)):
-        raise ValueError('Improved answer violates the candidate answer style contract')
+    improved=None;notices=[]
+    try:
+        improved=normalise_typography(english_feedback(value.get('improved_answer'),2500))
+        if (not 120<=len(improved.split())<=220 or not improved.startswith('I ') or
+                answer_guards.validate(improved,set()) or answer_guards.is_suspicious(improved,question)):
+            raise ValueError('Invalid study draft')
+    except (ValueError,TypeError):
+        improved=None
+        notices.append('The optional study draft was omitted because it could not be validated.')
     result={'status':'needs_review' if value['confidence']=='low' else 'evaluated',
         'confidence':value['confidence'],'topic':english_feedback(value.get('topic'),100),
         'criteria':checked,'improved_answer':improved,
@@ -81,16 +86,23 @@ def validate_assessment(value,answer,question=''):
         items=value.get(field)
         if not isinstance(items,list) or len(items)>6:raise ValueError('Invalid feedback list')
         result[field]=[english_feedback(x) for x in items]
-    follow=value.get('follow_up');result['follow_up']=None
+    if any(row['score']<4 for row in checked.values()) and (not result['gaps'] or not result['recommendations']):
+        raise ValueError('Partial assessments require missing concepts and learning actions')
+    result['follow_up']=None
+    follow=value.get('follow_up')
     if follow is not None:
-        if not isinstance(follow,dict):raise ValueError('Invalid follow-up')
-        evidence=short_text(follow.get('evidence'),500)
-        focus=english_feedback(follow.get('focus'),100)
-        text=english_feedback(follow.get('question'),700)
-        point=set(tokens(evidence))-STOP
-        if evidence not in answer or len(evidence)<8 or not point or not point&set(tokens(text)) or not point&set(tokens(focus)):
-            raise ValueError('Follow-up is not grounded in a specific quoted answer point')
-        result['follow_up']={'question':text,'focus':focus,'evidence':evidence}
+        try:
+            if not isinstance(follow,dict):raise ValueError('Invalid follow-up')
+            evidence=short_text(follow.get('evidence'),500)
+            focus=english_feedback(follow.get('focus'),100)
+            text=english_feedback(follow.get('question'),700)
+            point=set(tokens(evidence))-STOP
+            if evidence not in answer or len(evidence)<8 or not point or not point&set(tokens(text)) or not point&set(tokens(focus)):
+                raise ValueError('Invalid follow-up grounding')
+            result['follow_up']={'question':text,'focus':focus,'evidence':evidence}
+        except (ValueError,TypeError):
+            notices.append('An optional follow-up was omitted because it was not grounded in your answer.')
+    result['study_notice']=' '.join(notices)
     return result
 
 
@@ -106,7 +118,7 @@ class CompletionError(ValueError):
 
 class FeedbackService:
     def __init__(self,enabled=False,key='',base_url='',model='',max_requests=20,provider='auto',reasoning=None):
-        self.enabled,self.key,self.model=enabled,key,model
+        self.enabled,self.key,self.model=enabled,key.strip() if isinstance(key,str) else '',model
         self.base_url=base_url.rstrip('/')
         self.max_requests,self.calls=max_requests,0
         self.lock=threading.Lock();self.active=threading.BoundedSemaphore(1);self.stop_reason=None
@@ -152,12 +164,34 @@ class FeedbackService:
         message=self.availability()
         code=('disabled' if not self.enabled else 'missing_config' if self.config_error or not self.key or not self.model or not self.valid_url
               else 'stopped' if self.stop_reason else 'cooldown' if time.monotonic()<self.next_allowed else 'budget_exhausted' if message else 'ready')
-        return {'available':message is None,'code':code,'message':message or
-                f'{self.provider_name} is configured. AI questions/assessment send session content to your provider and may incur charges.',
+        return {'available':message is None,'code':code,'message':self.user_message() if message else
+                'AI assessment is configured. Your answers will be sent to the provider; the connection is checked when you submit.',
                 'provider':self.provider,'provider_name':self.provider_name,
                 'error_code':self.last_error['code'] if self.last_error else None,
                 'retry_after_seconds':max(0,math.ceil(self.next_allowed-time.monotonic())),
                 'remaining_requests':max(0,self.max_requests-self.calls)}
+
+    def user_message(self):
+        if self.stop_reason:
+            code=(self.last_error or {}).get('code')
+            if code=='daily_quota':return 'The daily AI allowance has been reached. Your answers are safe, but assessment cannot continue today.'
+            if code=='authorization':return 'The assessment service could not verify access. Ask the session host to check the connection before starting another assessed interview.'
+            if code=='invalid_request':return 'The assessment provider rejected the selected AI settings. Ask the session host to check the model and request settings before restarting. No grade was produced.'
+            if code=='model_unavailable':return 'The selected AI model is unavailable for this session. Ask the session host to check the model before restarting.'
+            if code=='quota_unavailable':return 'No assessment allowance is currently available for this service. Your answer is saved, but assessment cannot continue.'
+            if code=='region_unavailable':return 'The assessment service is not available in this location. Your answer is saved, but assessment cannot continue.'
+            return 'AI assessment is unavailable. Ask the session host to check the service before trying again.'
+        if not self.enabled:return 'AI assessment is disabled. You can practice, but no answer analysis or grade will be produced.'
+        if self.config_error or not self.key or not self.model or not self.valid_url:
+            return 'AI assessment setup is incomplete. Ask the session host to enable it, or continue with practice only.'
+        if self.calls>=self.max_requests:return 'The assessment allowance for this session has been used. No further requests will be sent.'
+        if time.monotonic()<self.next_allowed:return 'The assessment service needs a short break. Your answer is saved; try again later.'
+        code=(self.last_error or {}).get('code')
+        if code=='connection_error':return 'We could not connect to the assessment service. Your answer is saved; check the connection and retry.'
+        if code in ('output_limit','empty_completion','invalid_completion','blocked_completion'):
+            return 'The assessment service returned an incomplete or unreadable response. Your answer is saved and has not been graded. Please retry.'
+        if code=='invalid_assessment':return 'The assessment response could not be verified. Your answer is saved and has not been graded. Please retry.'
+        return 'The assessment could not be completed. Your answer is saved; please retry.'
 
     def _request(self,payload):
         req=urllib.request.Request(self.base_url+'/chat/completions',data=json.dumps(payload).encode(),
@@ -185,7 +219,10 @@ class FeedbackService:
             'response_format':{'type':'json_object'},'messages':[{'role':'system','content':system},
             {'role':'user','content':json.dumps(user,ensure_ascii=False)}]}
         payload.update(payload_options(self.provider,self.model,max_tokens,self.reasoning))
-        try:return self._request(payload),None
+        try:
+            value=self._request(payload)
+            self.last_error=None
+            return value,None
         except urllib.error.HTTPError as error:
             details=provider_error(error.code,error.read(8192),error.headers.get('Retry-After') if error.headers else None)
             message=details['message']
@@ -200,20 +237,23 @@ class FeedbackService:
         except (ValueError,KeyError,TypeError,IndexError):
             message='AI returned empty, incomplete or invalid JSON.'
             self.last_error={'code':'invalid_completion','http_status':None}
-        except Exception:message='The AI service could not be reached or timed out.'
+        except Exception:
+            message='The AI service could not be reached or timed out.'
+            self.last_error={'code':'connection_error','http_status':None}
         finally:self.active.release()
         return None,message
 
     def evaluate(self,question,subject,difficulty,answer,reference,allow_follow_up,context=None,used_questions=None):
-        if not self.enabled:return {'status':'disabled','score':None,'message':self.availability()}
+        if not self.enabled:return {'status':'disabled','score':None,'message':self.user_message()}
         value,error=self.complete(SYSTEM,{'task':'assessment','question':question['question'],'subject':subject,
             'difficulty':difficulty,'answer':answer,'reference':reference,'allow_follow_up':allow_follow_up,
             'parent_context':context,'used_questions':used_questions or []})
-        if error:return {'status':'error','score':None,'message':error+' Your answer is saved; no score was produced.'}
+        if error:return {'status':'error','score':None,'message':self.user_message()+' No grade was produced.'}
         try:
             result=validate_assessment(value,answer,question['question'])
             if not allow_follow_up or result['confidence']=='low':result['follow_up']=None
             result['message']='Educational AI judgment, not a hiring decision. Verify technical claims.'
             return result
         except (ValueError,KeyError,TypeError):
-            return {'status':'error','score':None,'message':'AI feedback failed English, rubric, evidence or improved-answer validation. Your answer is saved; no score was produced.'}
+            self.last_error={'code':'invalid_assessment','http_status':None}
+            return {'status':'error','score':None,'message':'The assessment response could not be verified. Your answer is saved and has not been graded. Please retry.'}

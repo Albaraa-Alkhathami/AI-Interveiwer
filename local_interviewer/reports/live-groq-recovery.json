@@ -1,0 +1,11 @@
+{
+  "provider": "Groq",
+  "calls": 1,
+  "max_requests": 1,
+  "status": "error",
+  "score": null,
+  "message": "AI authentication/authorization failed (HTTP 401). Check the environment credential, API/project permissions and selected model. Further AI calls are stopped. Your answer is saved; no score was produced.",
+  "error_code": "authorization",
+  "automatic_retries": 0,
+  "credential_displayed_or_saved": false
+}

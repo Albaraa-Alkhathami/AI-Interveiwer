@@ -1,0 +1,572 @@
+{
+  "quarantined_rows": 10324,
+  "source_rows": 23490,
+  "policy": "Repeated references, obvious generic templates and explicit manual holds are excluded, not repaired. Passing the screen is not correctness certification.",
+  "subjects": [
+    {
+      "subject": "3D Gaussian Splatting",
+      "eligible": 22,
+      "levels": {
+        "Medium": 13,
+        "Easy": 4,
+        "Hard": 5
+      }
+    },
+    {
+      "subject": "AI & Data Platforms",
+      "eligible": 1217,
+      "levels": {
+        "Medium": 419,
+        "Easy": 363,
+        "Hard": 435
+      }
+    },
+    {
+      "subject": "AdTech",
+      "eligible": 1033,
+      "levels": {
+        "Hard": 370,
+        "Medium": 356,
+        "Easy": 307
+      }
+    },
+    {
+      "subject": "Angular",
+      "eligible": 65,
+      "levels": {
+        "Easy": 54,
+        "Medium": 11
+      }
+    },
+    {
+      "subject": "Back-end Development",
+      "eligible": 7,
+      "levels": {
+        "Medium": 3,
+        "Easy": 3,
+        "Hard": 1
+      }
+    },
+    {
+      "subject": "Behavioral & Career",
+      "eligible": 184,
+      "levels": {
+        "Easy": 125,
+        "Medium": 59
+      }
+    },
+    {
+      "subject": "C++",
+      "eligible": 12,
+      "levels": {
+        "Hard": 3,
+        "Medium": 3,
+        "Easy": 6
+      }
+    },
+    {
+      "subject": "CUDA",
+      "eligible": 17,
+      "levels": {
+        "Hard": 11,
+        "Easy": 5,
+        "Medium": 1
+      }
+    },
+    {
+      "subject": "Career Goals & Motivation",
+      "eligible": 21,
+      "levels": {
+        "Medium": 5,
+        "Easy": 6,
+        "Hard": 10
+      }
+    },
+    {
+      "subject": "Cybersecurity",
+      "eligible": 894,
+      "levels": {
+        "Easy": 288,
+        "Medium": 287,
+        "Hard": 319
+      }
+    },
+    {
+      "subject": "Data Science",
+      "eligible": 41,
+      "levels": {
+        "Hard": 14,
+        "Medium": 16,
+        "Easy": 11
+      }
+    },
+    {
+      "subject": "Data Structures & Algorithms",
+      "eligible": 7,
+      "levels": {
+        "Easy": 1,
+        "Hard": 1,
+        "Medium": 5
+      }
+    },
+    {
+      "subject": "Deep Learning",
+      "eligible": 116,
+      "levels": {
+        "Medium": 65,
+        "Easy": 27,
+        "Hard": 24
+      }
+    },
+    {
+      "subject": "DefenseTech",
+      "eligible": 803,
+      "levels": {
+        "Hard": 270,
+        "Medium": 281,
+        "Easy": 252
+      }
+    },
+    {
+      "subject": "DevOps",
+      "eligible": 10,
+      "levels": {
+        "Medium": 3,
+        "Easy": 1,
+        "Hard": 6
+      }
+    },
+    {
+      "subject": "Drones & Aerial Platforms",
+      "eligible": 953,
+      "levels": {
+        "Easy": 291,
+        "Hard": 327,
+        "Medium": 335
+      }
+    },
+    {
+      "subject": "E-Commerce & Global Trade",
+      "eligible": 898,
+      "levels": {
+        "Hard": 335,
+        "Easy": 267,
+        "Medium": 296
+      }
+    },
+    {
+      "subject": "Education",
+      "eligible": 37,
+      "levels": {
+        "Easy": 22,
+        "Medium": 5,
+        "Hard": 10
+      }
+    },
+    {
+      "subject": "English Language",
+      "eligible": 21,
+      "levels": {
+        "Easy": 6,
+        "Medium": 10,
+        "Hard": 5
+      }
+    },
+    {
+      "subject": "FinTech",
+      "eligible": 975,
+      "levels": {
+        "Medium": 341,
+        "Hard": 352,
+        "Easy": 282
+      }
+    },
+    {
+      "subject": "FoodTech",
+      "eligible": 886,
+      "levels": {
+        "Hard": 319,
+        "Easy": 269,
+        "Medium": 298
+      }
+    },
+    {
+      "subject": "Front-end Development",
+      "eligible": 10,
+      "levels": {
+        "Easy": 8,
+        "Medium": 2
+      }
+    },
+    {
+      "subject": "Gaming",
+      "eligible": 934,
+      "levels": {
+        "Hard": 333,
+        "Medium": 302,
+        "Easy": 299
+      }
+    },
+    {
+      "subject": "General Computer Science",
+      "eligible": 7,
+      "levels": {
+        "Easy": 5,
+        "Medium": 1,
+        "Hard": 1
+      }
+    },
+    {
+      "subject": "HealthTech & BioTech",
+      "eligible": 1019,
+      "levels": {
+        "Medium": 339,
+        "Easy": 321,
+        "Hard": 359
+      }
+    },
+    {
+      "subject": "Java",
+      "eligible": 227,
+      "levels": {
+        "Easy": 125,
+        "Medium": 102
+      }
+    },
+    {
+      "subject": "JavaScript",
+      "eligible": 12,
+      "levels": {
+        "Easy": 11,
+        "Medium": 1
+      }
+    },
+    {
+      "subject": "LLM Fine-Tuning",
+      "eligible": 29,
+      "levels": {
+        "Hard": 8,
+        "Medium": 8,
+        "Easy": 13
+      }
+    },
+    {
+      "subject": "Leadership & Teamwork",
+      "eligible": 20,
+      "levels": {
+        "Medium": 9,
+        "Easy": 6,
+        "Hard": 5
+      }
+    },
+    {
+      "subject": "Logistics & Supply Chain",
+      "eligible": 849,
+      "levels": {
+        "Hard": 302,
+        "Easy": 256,
+        "Medium": 291
+      }
+    },
+    {
+      "subject": "Machine Learning",
+      "eligible": 77,
+      "levels": {
+        "Hard": 26,
+        "Medium": 30,
+        "Easy": 21
+      }
+    },
+    {
+      "subject": "Machine Translation (Gwen)",
+      "eligible": 26,
+      "levels": {
+        "Hard": 7,
+        "Medium": 14,
+        "Easy": 5
+      }
+    },
+    {
+      "subject": "Magento",
+      "eligible": 54,
+      "levels": {
+        "Easy": 44,
+        "Medium": 5,
+        "Hard": 5
+      }
+    },
+    {
+      "subject": "Object-Oriented Programming",
+      "eligible": 7,
+      "levels": {
+        "Medium": 2,
+        "Easy": 5
+      }
+    },
+    {
+      "subject": "PHP",
+      "eligible": 25,
+      "levels": {
+        "Easy": 5,
+        "Medium": 6,
+        "Hard": 14
+      }
+    },
+    {
+      "subject": "Personal Information",
+      "eligible": 20,
+      "levels": {
+        "Easy": 15,
+        "Medium": 1,
+        "Hard": 4
+      }
+    },
+    {
+      "subject": "Probability",
+      "eligible": 25,
+      "levels": {
+        "Easy": 11,
+        "Medium": 6,
+        "Hard": 8
+      }
+    },
+    {
+      "subject": "Python",
+      "eligible": 17,
+      "levels": {
+        "Hard": 9,
+        "Medium": 8
+      }
+    },
+    {
+      "subject": "React",
+      "eligible": 84,
+      "levels": {
+        "Easy": 59,
+        "Medium": 24,
+        "Hard": 1
+      }
+    },
+    {
+      "subject": "SQL & Databases",
+      "eligible": 10,
+      "levels": {
+        "Easy": 3,
+        "Medium": 4,
+        "Hard": 3
+      }
+    },
+    {
+      "subject": "SaaS & Cloud Platforms",
+      "eligible": 870,
+      "levels": {
+        "Medium": 283,
+        "Hard": 313,
+        "Easy": 274
+      }
+    },
+    {
+      "subject": "Software Testing",
+      "eligible": 11,
+      "levels": {
+        "Hard": 11
+      }
+    },
+    {
+      "subject": "Statistics",
+      "eligible": 44,
+      "levels": {
+        "Hard": 13,
+        "Medium": 25,
+        "Easy": 6
+      }
+    },
+    {
+      "subject": "System Design",
+      "eligible": 0,
+      "levels": {}
+    },
+    {
+      "subject": "Version Control",
+      "eligible": 13,
+      "levels": {
+        "Hard": 6,
+        "Medium": 3,
+        "Easy": 4
+      }
+    },
+    {
+      "subject": "Vue.js",
+      "eligible": 40,
+      "levels": {
+        "Easy": 30,
+        "Medium": 9,
+        "Hard": 1
+      }
+    }
+  ],
+  "sample": [
+    {
+      "dataset_id": 18070,
+      "question_sha1": "b70aa94deb08e95d9b33c3a4b2d6cb6d1a95691a",
+      "subject": "Cybersecurity",
+      "difficulty": "Easy",
+      "question": "You've been tasked with investigating a series of anomalous credit card transactions that seem to originate from a compromised merchant account. The transactions are occurring at an alarming rate, and the fraud score is consistently high. Your team suspects a script-based attack using a headless browser for automated checkout. Given the urgency, you need to quickly identify if this theory holds water. Walk me through your approach to debugging this issue using Selenium with Python, focusing on how you would trace the execution flow, isolate potential vulnerabilities, and verify if the scripts are executing as intended.",
+      "answer": "I would put the constraints, options and consequences in front of the team, then commit to the option with the best risk-adjusted outcome. First I would scope the exposure: which data, which accounts and which entry point, because severity without scope is guesswork. Concretely, I would work through it like this: (1) prove impact with a minimal, harmless proof of concept and log exactly what was done, when, and which accounts were involved. (2) contain first, by disabling the vulnerable path, rotating anything that may have been exposed and raising monitoring on the affected endpoints. (3) fix the root cause with a defence-in-depth change and retest that path plus adjacent ones, so the whole class of bug is closed. The principle I would apply is to keep the smallest change that fixes the real cause, and to prove it with a measurement rather than an opinion. I would tell the team and the requester what is verified and what is still assumed, so nobody fills the gap with optimism.",
+      "review_status": "requires human technical review"
+    },
+    {
+      "dataset_id": 14145,
+      "question_sha1": "2cbbccf904c9a91b1fb2b279a5a90c23aaf49d01",
+      "subject": "Cybersecurity",
+      "difficulty": "Medium",
+      "question": "Given a hypothetical scenario where our mobile app is experiencing an increase in fraudulent transactions, what steps would you take to optimize the fraud scoring model using ML and AI techniques to reduce false positives and negatives while ensuring compliance with regulatory standards like GDPR? How would you set up monitoring and alerting for anomalies in transaction patterns, and what tools or frameworks would you leverage to achieve this efficiently?",
+      "answer": "I would put the constraints, options and consequences in front of the team, then commit to the option with the best risk-adjusted outcome. First I would establish a comparable baseline, because model problems are impossible to reason about while the measurement keeps changing. Practically, against the current deadline, I would work through this in order: (1) reproduce the behaviour on a fixed evaluation slice so every run is comparable to a baseline. (2) segment the errors by cohort, time and input source to locate where the change actually happened. (3) check the unglamorous causes before the exotic ones: label drift, training-serving skew, an upstream data change or a moved threshold. (4) agree the acceptance metric and the human review step for anything high-stakes. The trade-off I would state openly is speed against durability: the fast option buys the milestone but leaves interest to pay, so I would cap the debt we take and schedule its repayment. I would treat GDPR as a hard constraint: the controls shape the solution, and nothing ships that cannot be evidenced to an auditor. I would run it with the team rather than around them: one owner per workstream, a short daily checkpoint on evidence rather than status, and a written record of the decision so parallel teams are not working to different assumptions. I would record the decision in a short architecture note with the criteria and the alternatives, so the next team does not relitigate it from memory. The result is a decision the team understands, a date the business can plan around, and controls we can show an auditor.",
+      "review_status": "requires human technical review"
+    },
+    {
+      "dataset_id": 9762,
+      "question_sha1": "d226afcaec3ddb541ec188441cfd827ce0694f04",
+      "subject": "Cybersecurity",
+      "difficulty": "Hard",
+      "question": "During a high-profile customer data breach incident, you and your team have discovered that an attacker has gained access to sensitive data through a zero-day vulnerability in the company's custom-built data management system. The breach is ongoing, and customer trust is at stake. You have 48 hours before the situation becomes public. Your manager has assigned you to lead the incident response team, but your team is divided on how best to handle this issue. One team advocate for immediate patching of the vulnerability, while another insists on fully understanding and isolating the threat first. Time is running out and resources are limited. What's your approach to leading the team through this critical situation?",
+      "answer": "I would open with a short, time-boxed investigation so the decision rests on evidence. I would not accept the framing that this is a straight choice between the security finding and the date. First I would scope the exposure: which data, which accounts and which entry point, because severity without scope is guesswork. On the technical side, I would test the highest-risk assumption first and keep the existing system working while I do it, rather than commit to a redesign that cannot land inside the 48-hour window. The sequence I would drive, in order: (1) prove impact with a minimal, harmless proof of concept and log exactly what was done, when, and which accounts were involved. (2) contain first, by disabling the vulnerable path, rotating anything that may have been exposed and raising monitoring on the affected endpoints. (3) fix the root cause with a defence-in-depth change and retest that path plus adjacent ones, so the whole class of bug is closed. (4) report the finding with severity, evidence, remediation and a retest date. The trade-off I would state openly is speed against durability: the fast option buys the milestone but leaves interest to pay, so I would cap the debt we take and schedule its repayment. On scope, I would cut features before I cut verification, and I would say so in writing, because a silent reduction in testing is how a delivery problem becomes an incident. I would keep the escalation factual: impact, options, recommendation and the cost of each, logged where the business already tracks risk. My fallback is a reduced-scope release on the original date with the full version close behind, so the milestone is protected without pretending the work is finished. To prevent a recurrence I would add the check that would have caught this, whether a test, a review rule, a dashboard or a schema contract, and make it part of the definition of done. The result is a decision the team understands, a date the business can plan around, and controls we can show an auditor.",
+      "review_status": "requires human technical review"
+    },
+    {
+      "dataset_id": 2217,
+      "question_sha1": "aec23e80a90f1716ccdc8151f48ca53e13ea0acc",
+      "subject": "Data Science",
+      "difficulty": "Easy",
+      "question": "How is Data Science different from traditional application programming?",
+      "answer": "Data Science takes a fundamentally different approach to building systems that provide value. In traditional programming we analyse the input, figure out the expected output, and write code containing the rules needed to transform the input into the expected output. Those rules were not easy to write, especially for data that even computers had a hard time understanding, such as images and videos. Data Science shifts this process: we need access to large volumes of data containing the necessary inputs and their mappings to the expected outputs, and then use algorithms that generate the rules through mathematical analysis. This rule generation is called training, after which we test the system on data set aside beforehand. The generated rules are a black box, but if accuracy is good enough we can use the system as a model. In short, traditional programming requires us to write the rules, while Data Science learns them from data.",
+      "review_status": "requires human technical review"
+    },
+    {
+      "dataset_id": 2385,
+      "question_sha1": "0c0bd50f89bea3d1d4014711df923edc95285e1a",
+      "subject": "Data Science",
+      "difficulty": "Medium",
+      "question": "How do you deal with some of your predictors being missing?",
+      "answer": "First measure how much is missing and whether it is random or systematic. If a column is mostly missing, drop it; if only a few rows are affected, drop those rows. Otherwise impute: mean or median for simple cases, a model-based or nearest-neighbour imputation when other features predict the missing value, and add a missing-indicator column so the model can learn from the fact that the value was absent.",
+      "review_status": "requires human technical review"
+    },
+    {
+      "dataset_id": 2455,
+      "question_sha1": "37300844a622dde03f644177346c2cde26768a02",
+      "subject": "Data Science",
+      "difficulty": "Hard",
+      "question": "Let's say you are scheduling content for a content provider on television. How would you determine the best times to schedule content?",
+      "answer": "Model audience by time slot, day and genre from historical ratings, and account for lead-in effects where a strong programme lifts the following one. Optimize the schedule as an assignment problem that maximizes total expected viewers subject to episode and rights constraints, then validate the plan with a holdout of comparable slots before committing.",
+      "review_status": "requires human technical review"
+    },
+    {
+      "dataset_id": 23052,
+      "question_sha1": "c64c005e18006c64581f634832756cdebc8abe9a",
+      "subject": "Java",
+      "difficulty": "Easy",
+      "question": "What is the purpose of the 'CountDownLatch' class in Java?",
+      "answer": "The 'CountDownLatch' class in Java is a synchronization aid that allows one or more threads to wait until a set of operations being performed in other threads completes.",
+      "review_status": "requires human technical review"
+    },
+    {
+      "dataset_id": 22927,
+      "question_sha1": "61acc652cd0713a4aa7eda07402b94d518e0c9fc",
+      "subject": "Java",
+      "difficulty": "Medium",
+      "question": "What is the purpose of the 'static' keyword in Java?",
+      "answer": "In Java, the 'static' keyword is used to create members that belong to the class rather than to instances of the class. It can be applied to variables, methods, blocks, and nested classes. Variables declared with the 'static' keyword are called class variables or static variables, and they are shared among all instances of the class. Methods declared with the 'static' keyword are called class methods or static methods, and they can be invoked without creating an instance of the class. Static blocks are used to initialize static variables or perform one-time initialization tasks when the class is loaded into memory.",
+      "review_status": "requires human technical review"
+    },
+    {
+      "dataset_id": 1003,
+      "question_sha1": "74969aaae7564116b596ea4180a54938da24c30d",
+      "subject": "JavaScript",
+      "difficulty": "Easy",
+      "question": "What is a first class function",
+      "answer": "In JavaScript a function is a first-class value, which means it behaves like any other data type. I can assign it to a variable, store it in an array or object, pass it into another function, or return it from a function. This property lets me treat behavior as data, enabling patterns such as higher-order functions, callbacks, and functional composition. For example, I can write a `map` that receives a transformation function and apply it to each element, or I can create a factory that returns a function closed over specific configuration. Because functions are first-class, I can also use them to create lazy computations or to defer work until a later time. The main trade-off is that functions capture their surrounding scope, creating closures that may keep references alive and increase memory usage if not managed carefully. Debugging can be tricky because stack traces sometimes show anonymous functions or arrow functions. I usually give functions names, use `Function.prototype.name`, and rely on the browser's devtools to step through the call stack, inspecting the lexical environment to understand what variables are captured. This approach keeps the code expressive while maintaining clarity during debugging.",
+      "review_status": "requires human technical review"
+    },
+    {
+      "dataset_id": 915,
+      "question_sha1": "131d979c48b7ddfe8d3f97b3480dec98c5b89200",
+      "subject": "JavaScript",
+      "difficulty": "Medium",
+      "question": "How to prevent a function from being called multiple times?",
+      "answer": "When I need to guard against a function being invoked multiple times, I first determine whether the context is single-threaded UI event handling or a multithreaded service. For UI events I wrap the handler in a debounce or throttle, setting a timeout that resets on subsequent calls. I keep a simple boolean flag inside a closure to remember if the operation is already in progress; if it is, I return early. For concurrent environments I elevate that flag to an atomic or mutex-protected variable so that only one thread can enter the critical section. I also store the promise returned by an async operation in a cache keyed by the call parameters so duplicate invocations share the same result. The trade-off is between responsiveness and safety: a debounce delays the call, which can feel sluggish, while a mutex can block other work. I debug by instrumenting the guard with logs that record entry, exit, and skip events, and by writing unit tests that fire the function in rapid succession to verify that the body executes only once. This approach ensures idempotence without leaking resources or introducing race conditions.",
+      "review_status": "requires human technical review"
+    },
+    {
+      "dataset_id": 2409,
+      "question_sha1": "c50b3c7c76c454bf4b1dd95f75246f06f6feac4a",
+      "subject": "Machine Learning",
+      "difficulty": "Easy",
+      "question": "What is regularization and where might it be helpful? What is an example of using regularization in a model?",
+      "answer": "Regularization is useful for reducing variance in the model, meaning avoiding overfitting. For example, we can use L1 regularization in Lasso regression to penalize large coefficients.",
+      "review_status": "requires human technical review"
+    },
+    {
+      "dataset_id": 88,
+      "question_sha1": "c51c4c15d62ba5c02b7de5e8198d2a9c5f5ffaa2",
+      "subject": "Machine Learning",
+      "difficulty": "Medium",
+      "question": "What is the Transformer architecture?",
+      "answer": "I explain the Transformer as a sequence-to-sequence model built around self-attention and feed-forward layers, eliminating recurrence and convolution so that each token can attend to every other token in parallel. At its core, the encoder consists of stacked blocks, each containing a multi-head self-attention sub-layer followed by a position-wise feed-forward sub-layer. Residual connections around each sub-layer and layer normalization after each addition stabilize training and allow deep stacks. The decoder mirrors this structure but adds an encoder-decoder attention sub-layer that queries the encoder outputs, enabling the decoder to focus on relevant source positions. Self-attention works by projecting each token into query, key, and value vectors, computing scaled dot-products to produce attention weights, and aggregating values weighted by these scores. Multi-head attention splits the representation space into several sub-spaces, allowing the model to capture diverse relational patterns. Positional encodings-either fixed sinusoidal or learned-inject order information, which the attention mechanism otherwise lacks. Trade-offs arise in computation: attention scales quadratically with sequence length, so long documents demand sparse or local attention variants. Memory consumption is high, prompting techniques like gradient checkpointing. During debugging, I inspect attention matrices to confirm that the model attends to expected tokens, monitor gradient norms to catch vanishing or exploding gradients, and run small synthetic sequences to validate shape consistency before scaling up. This systematic approach ensures that the architecture trains reliably and that its expressive power is fully leveraged.",
+      "review_status": "requires human technical review"
+    },
+    {
+      "dataset_id": 2387,
+      "question_sha1": "3724fd59d2427bf1063f6b4b642ab2ea6232b4e6",
+      "subject": "Machine Learning",
+      "difficulty": "Hard",
+      "question": "You are given an unfeasible number of predictors in a predictive modeling task. What are some ways to make the prediction more feasible?",
+      "answer": "Reduce the feature space before modelling: drop near-constant and duplicate columns, use domain knowledge to keep plausible drivers, apply filter methods such as correlation or mutual information, and use embedded methods such as L1 regularization that select while fitting. Dimensionality reduction with PCA or an autoencoder is an alternative, as are tree ensembles that handle wide data reasonably well.",
+      "review_status": "requires human technical review"
+    },
+    {
+      "dataset_id": 2466,
+      "question_sha1": "f4738a7cd7f3c62740ca52cbc6b0f4faa8e442b9",
+      "subject": "Python",
+      "difficulty": "Medium",
+      "question": "Write an algorithm that can calculate the square root of a number.",
+      "answer": "Use Newton's method: start with a guess x, then repeatedly set x = (x + a/x) / 2 until the change is below a tolerance. It converges quadratically. A binary search between 0 and max(1, a) with a fixed number of iterations is an alternative when division is expensive.",
+      "review_status": "requires human technical review"
+    },
+    {
+      "dataset_id": 2463,
+      "question_sha1": "d45ea0aaac3fce9e6557c56e53928d25dd385493",
+      "subject": "Python",
+      "difficulty": "Hard",
+      "question": "Program an algorithm to find the best approximate solution to the knapsack problem in a given time.",
+      "answer": "Use a greedy or dynamic-programming approximation depending on size. For large inputs, sort items by value-to-weight ratio and add while capacity allows, which is a 2-approximation, or run DP on rounded weights: scale weights by a factor so the table stays small, solve exactly on the rounded instance and return that solution. Alternatively use branch and bound with a time limit and return the best incumbent when time runs out.",
+      "review_status": "requires human technical review"
+    },
+    {
+      "dataset_id": 30,
+      "question_sha1": "585e9ceff44058a5f4f290e83e9cc1537a81034a",
+      "subject": "SQL & Databases",
+      "difficulty": "Easy",
+      "question": "Do you know how to write database queries?",
+      "answer": "I start by clarifying the data model: I read the ER diagram, identify primary and foreign keys, and note any composite keys that could affect join performance. When writing a query, I first write the SELECT clause with the minimal set of columns needed, then build the FROM and JOIN clauses using explicit JOIN syntax rather than implicit commas, which makes the intent clearer. If the query needs filtering, I apply predicates in the WHERE clause and, if possible, push them down to the database engine by using indexed columns. For aggregations, I use GROUP BY only on the columns that drive the grouping and place HAVING clauses after the grouping to avoid unnecessary filtering. When the logic is complex, I use a CTE to break the query into readable steps, which also helps the optimizer reuse intermediate results. I always run EXPLAIN plans to spot full table scans or missing index usage, then add or adjust indexes accordingly. If a query returns duplicate rows, I check the join conditions and add DISTINCT or adjust the join keys. When performance is still an issue, I look for costly subqueries and replace them with JOINs or materialized views. This systematic approach keeps queries readable, maintainable, and efficient.",
+      "review_status": "requires human technical review"
+    },
+    {
+      "dataset_id": 2470,
+      "question_sha1": "fa239bb0b0923c13d1292fe1ce684b9cb4ea094f",
+      "subject": "SQL & Databases",
+      "difficulty": "Medium",
+      "question": "Why might a join on a subquery be slow, and how might you speed it up?",
+      "answer": "A join on a subquery can be slow because the subquery may be re-evaluated or materialized for many rows, preventing the optimizer from using indexes. The usual fix is to change the subquery into a join so the optimizer can plan it properly, and to ensure the join columns are indexed.",
+      "review_status": "requires human technical review"
+    },
+    {
+      "dataset_id": 2474,
+      "question_sha1": "a595d2f3738b77939cf213cc6e9de3dc906de7b8",
+      "subject": "SQL & Databases",
+      "difficulty": "Hard",
+      "question": "Write a query that returns the name of each department and a count of the number of employees in each, given EMPLOYEES with Emp_ID and Emp_Name, EMPLOYEE_DEPT with Emp_ID and Dept_ID, and DEPTS with Dept_ID and Dept_Name.",
+      "answer": "select d.Dept_Name, count(e.Emp_ID) as employee_count from DEPTS d left join EMPLOYEE_DEPT ed on d.Dept_ID = ed.Dept_ID left join EMPLOYEES e on ed.Emp_ID = e.Emp_ID group by d.Dept_Name. A left join from DEPTS keeps departments with no employees, which an inner join would silently drop.",
+      "review_status": "requires human technical review"
+    }
+  ]
+}
