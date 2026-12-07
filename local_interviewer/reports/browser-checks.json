@@ -1,0 +1,8 @@
+{
+  "browser": "integrated Chromium",
+  "base_url": "http://127.0.0.1:8765",
+  "verified": ["landing with real counts", "Java one-question configuration", "real dataset question", "answer submission", "stored reference answer", "session completion and review", "literal HTML injection rendering", "five real semantic search results"],
+  "mobile": {"emulated_viewport_width": 390, "pages": ["home", "configure", "room", "results"], "horizontal_overflow_observed": false},
+  "semantic_search": {"query": "Java inheritance", "subject": "Java", "difficulty": "Easy", "results": 5, "first_question": "Explain the concept of inheritance in Java.", "first_cosine_rounded": 0.859},
+  "not_tested": ["Firefox", "Safari", "physical mobile devices", "screen readers", "external LLM generation or evaluation (unsupported and not invoked)"]
+}
