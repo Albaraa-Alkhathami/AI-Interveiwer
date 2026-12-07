@@ -1,6 +1,6 @@
 ﻿# Interview Studio — architecture and security
 
-See the [root README](../README.md) for Windows setup and masked Groq configuration. This is the existing vanilla HTML/CSS/JavaScript application with a Python loopback API, not a separate frontend project. All interface text, status messages and reports are English. User-entered text remains unchanged when quoted.
+See the [root README](../README.md) for Windows setup and masked Groq configuration. This is the existing vanilla HTML/CSS/JavaScript application with a Python loopback API, not a separate frontend project. All interface text, status messages and reports are English. User-entered text remains unchanged when quoted. Current Groq migration evidence is in [GROQ_SWITCH.md](GROQ_SWITCH.md); [ACCEPTANCE.md](ACCEPTANCE.md) records the earlier Gemini task and must not be mistaken for a live Groq test.
 
 ## Current execution map
 
@@ -36,6 +36,20 @@ References are never certified as facts. Reused references and low lexical quest
 
 ## Groq and assessment contract
 
+[start-groq.ps1](start-groq.ps1) is the recommended launch configuration: masked terminal key input, explicit Groq URL/model parameters, a bounded process allowance, and a fresh server instance. The default does not silently reuse an environment credential from Gemini. `-UseEnvironmentKey` is an explicit opt-in for an already configured Groq key; `-DatasetOnly` needs no key; `-CheckAI` permits one capped diagnostic only. Keys never enter script arguments, files or browser responses.
+
+The generic launcher supports `--new-instance`. It preserves a running old-provider instance and uses a free loopback port for new settings, rather than returning an old Gemini server while pretending it has switched. Provider/known-host mismatches and incompatible inherited GPT-OSS reasoning settings are rejected before a credential-bearing call.
+
+Full HTTP integration tests explicitly run generic, Gemini and Groq profiles. A daily-quota test finishes the entire interview using dataset fallbacks with only the first failed provider request. A negation/score regression verifies that two different validated provider judgments on nearly identical wording are preserved, not replaced by a text-overlap score; it does not certify real-model semantic accuracy.
+
+### Gemini provider compatibility
+
+[providers.py](backend/providers.py) infers Gemini from the configured Google OpenAI-compatible host, or uses explicit OPENAI_PROVIDER=gemini|groq|openai. It never substitutes a model or provider. Gemini request options use max_completion_tokens and a model-family reasoning policy rather than blindly applying Groq GPT-OSS fields. Endpoint validation rejects a native generateContent/full completion URL where a base URL is expected. OPENAI_REASONING_EFFORT is an optional explicit override, not a hidden retry strategy.
+
+Gemini structured error handling recognizes invalid/expired keys reported as HTTP 400, model unavailability, authorization, zero free-tier quota and per-day quota. Permanent errors STOP subsequent generation/assessment; temporary limits use a hinted cooldown without background retries. Raw provider bodies, keys and headers are never logged. Only fixed error categories/provider names/HTTP status may appear in server output. A small probe does not demonstrate daily headroom or model-grading quality.
+
+Google currently deprecates/reroutes some historical Gemini model IDs. The gemini-2.5-flash string in scripted tests verifies a compatibility branch, not live availability. Use the exact model enabled for the user's project; production reads it from environment and does not auto-migrate it. The current live acceptance test selected gemini-3.5-flash-lite in a temporary process and was blocked by an invalid/expired inherited credential.
+
 Groq uses the existing OPENAI_API_KEY / OPENAI_BASE_URL / OPENAI_MODEL environment convention. Set INTERVIEW_AI_ENABLED=1 explicitly; otherwise local practice works and AI generation falls back with a visible notice. The app never loads a key file. The browser never receives the credential, provider URL or authorization header. HTTPS is required except loopback HTTP for a local/test provider; embedded URL credentials, query strings and redirects are rejected. Proxies are disabled for credential-bearing provider calls.
 
 Generation (maximum 700 output tokens) and assessment (maximum 2,600) use one shared process allowance, default 20, configurable 0–100 with INTERVIEW_AI_MAX_REQUESTS. Failures count. Calls are single-flight, never automatically retried, and use a 20-second socket timeout. GPT-OSS requests set reasoning_effort=low. A per-day 429 or 401/403 stops all subsequent provider calls. Do not restart to bypass provider limits or infer quota reset from a cheap probe. A request cap is not a price guarantee or a provider token bucket.
@@ -60,4 +74,4 @@ This is HTTP development on localhost, without TLS or user authentication. The O
 
 Use the root README commands for the complete offline/fake-provider test suite and original read-only dataset/freshness checks. New tests cover topic/difficulty diversity, lexical/vector duplicates, generated domain/duplication rejection, reference warnings, actual HTTP generation, schema/improved-answer rejection, budget and daily STOP sharing, idempotence, follow-up context and skipping, exclusive port binding and final report arithmetic. tests/conftest.py disables live AI. tests/run_demo.py is TEST ONLY and hosts the actual app against a scripted localhost provider; production never imports that fixture or uses it on failure.
 
-Read [ENGLISH_GROQ.md](ENGLISH_GROQ.md) for observed browser/test outcomes and limitations. Older delivery reports are historical. The frontend sources are currently untracked; they must be reviewed and published by the owner before colleagues can obtain them via git pull. This task does not commit or push.
+Read [ACCEPTANCE.md](ACCEPTANCE.md) for current browser/test outcomes and the live Gemini credential blocker. Older delivery reports are historical. The source was already tracked at local commit f855e29 when this task began; subsequent changes remain local and must be reviewed/published by the owner before colleagues obtain them via git pull. This task does not commit or push.

@@ -16,6 +16,7 @@ class Provider(ThreadingHTTPServer):
         self.mode='valid'
         self.calls=0
         self.payloads=[]
+        self.assessment_scores=[]
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -57,6 +58,10 @@ class Handler(BaseHTTPRequestHandler):
             'recommendations':['TEST FIXTURE: compare two approaches with an example.'],
             'improved_answer':IMPROVED,
             'follow_up':{'question':'How would you detect a deadlock when using a mutex to protect shared state?', 'focus':'mutex','evidence':'mutex to protect shared state'} if user['allow_follow_up'] else None}
+        if self.server.assessment_scores:
+            score=self.server.assessment_scores.pop(0)
+            for criterion in result['criteria'].values():criterion['score']=score
+            result['follow_up']=None
         if self.server.mode=='low': result['confidence']='low'
         if self.server.mode=='invalid': result['criteria']['coverage']['evidence']='invented evidence NOT IN ANSWER'
         content='' if self.server.mode=='empty' else json.dumps(result)

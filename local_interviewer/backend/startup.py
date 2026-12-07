@@ -32,10 +32,13 @@ def probe_existing(port,workspace_id):
     return None
 
 
-def start_or_reuse(preferred_port,factory,workspace_id,attempts=5,announce=print):
+def start_or_reuse(preferred_port,factory,workspace_id,attempts=5,announce=print,reuse_existing=True):
     for port in range(preferred_port,min(preferred_port+attempts,65536)):
         url=f'http://127.0.0.1:{port}'
         existing=probe_existing(port,workspace_id)
+        if existing and not reuse_existing:
+            announce(f'Existing instance at {url} was left unchanged. Selecting another port for fresh provider/environment settings.')
+            continue
         if existing:
             announce(f'Interview Studio is already running for this workspace: {url}')
             announce('No second server was started. The existing server keeps its original code and environment settings; new terminal settings are not applied to it.')
@@ -48,9 +51,9 @@ def start_or_reuse(preferred_port,factory,workspace_id,attempts=5,announce=print
             if error.errno not in (errno.EADDRINUSE,errno.EACCES) and getattr(error,'winerror',None) not in (10048,10013):
                 raise
             # Cover the race where another launcher bound just before this attempt.
-            if probe_existing(port,workspace_id):
+            if reuse_existing and probe_existing(port,workspace_id):
                 announce(f'Interview Studio is already running for this workspace: {url}')
                 announce('No second server was started. Existing environment settings remain in effect.')
                 return None,url
-            announce(f'Port {port} is busy or unavailable and is not verified as this workspace. No process was stopped; trying another loopback port.')
+            announce(f'Port {port} is busy or unavailable. No process was stopped; trying another loopback port.')
     raise RuntimeError(f'No available loopback port in {preferred_port}-{min(preferred_port+attempts-1,65535)}. No program was stopped. Choose another --port value.')

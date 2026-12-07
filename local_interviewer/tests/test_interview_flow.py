@@ -20,13 +20,13 @@ def adapter():
     return Adapter()
 
 
-@pytest.fixture(params=['openai','gemini'])
+@pytest.fixture(params=['openai','gemini','groq'])
 def flow(adapter,request):
     provider=Provider()
     threading.Thread(target=provider.serve_forever,daemon=True).start()
     feedback=FeedbackService(enabled=True,key='fixture-token-not-a-credential',
         base_url=f'http://127.0.0.1:{provider.server_port}/v1',
-        model='gemini-2.5-flash' if request.param=='gemini' else 'test-provider',
+        model={'gemini':'gemini-2.5-flash','groq':'openai/gpt-oss-20b','openai':'test-provider'}[request.param],
         max_requests=8,provider=request.param)
     app=Server(0,adapter,feedback=feedback)
     threading.Thread(target=app.serve_forever,daemon=True).start()
@@ -64,6 +64,7 @@ def test_full_ai_interview_with_followup_and_report(flow):
     assert status==200 and finished['finished']
     report=finished['report']
     assert report['score']==75 and report['coverage']=='2/2'
+    assert report['provider_name']==client.server.interviews.feedback.provider_name
     assert report['recommendations'] and report['strengths'] and report['gaps']
     assert report['topics'][0]['evaluated']==2
     assert provider.calls==2
@@ -170,3 +171,36 @@ def test_daily_stop_is_shared_by_generation_and_assessment(flow):
     assert feedback.stop_reason
     value,error=feedback.complete('test',{'task':'question_generation'})
     assert value is None and error and provider.calls==1
+
+
+def test_whole_ai_interview_finishes_locally_after_daily_quota(flow):
+    client,provider,_=flow
+    provider.mode='daily'
+    status,run,_=client.request('/api/practice',{'subject':'Java','difficulty':'Easy','count':2,'source':'ai','ai':True})
+    assert status==200 and run['questions'][0]['source']=='dataset_fallback'
+    run=answer(client,run,0)
+    status,run,_=client.request('/api/question',{'run_id':run['id'],'index':1})
+    assert status==200 and run['questions'][1]['source']=='dataset_fallback'
+    run=answer(client,run,1)
+    status,finished,_=client.request('/api/finish',{'run_id':run['id']})
+    assert status==200 and finished['report']['answered']==2
+    assert finished['report']['score'] is None and finished['report']['coverage']=='0/2'
+    assert provider.calls==1
+
+
+def test_provider_concept_judgment_is_not_replaced_by_word_overlap(flow):
+    """Preserve two deliberately different provider judgments on near-identical wording.
+
+    This proves application wiring, not the real model's semantic accuracy.
+    """
+    client,provider,_=flow
+    provider.assessment_scores=[4,0]
+    _,run,_=client.request('/api/practice',{'subject':'Java','difficulty':'Easy','count':2,'ai':True})
+    answers=['A mutex protects shared state between threads.', 'A mutex does not protect shared state between threads.']
+    for index,text in enumerate(answers):
+        status,run,_=client.request('/api/answer',{'run_id':run['id'],'index':index,'answer':text})
+        assert status==200
+    _,finished,_=client.request('/api/finish',{'run_id':run['id']})
+    assert [a['evaluation']['score'] for a in finished['answers']]==[100,0]
+    assert finished['report']['score']==50 and finished['report']['coverage']=='2/2'
+    assert provider.calls==2

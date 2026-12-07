@@ -74,3 +74,14 @@ def test_workspace_identity_does_not_expose_a_path(tmp_path):
     value=workspace_identity(tmp_path)
     assert len(value)==64 and str(tmp_path) not in value
     assert value!=workspace_identity(tmp_path/'another')
+
+
+def test_fresh_instance_does_not_reuse_old_provider_or_credential_settings(running,adapter):
+    chosen=None
+    try:
+        chosen,url=start_or_reuse(running.server_port,lambda p:Server(p,adapter),WORKSPACE_ID,
+            reuse_existing=False,announce=lambda _:None)
+        assert chosen is not None and chosen.server_port!=running.server_port
+        assert running.fileno()>=0
+    finally:
+        if chosen:chosen.server_close()

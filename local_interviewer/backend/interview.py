@@ -28,6 +28,7 @@ class InterviewService:
         for q in selected:
             q['generation_status']='awaiting_generation' if source=='ai' else 'not_requested'
         session['run']={'version':2,'id':secrets.token_urlsafe(16),'subject':subject,'difficulty':difficulty,
+            'provider_name':self.feedback.provider_name,
             'source':source,'ai':ai,'base_count':count,'follow_up_count':0,'finished':False,'report':None,
             'questions':selected,'answers':[]}
         return session['run']
@@ -125,6 +126,7 @@ class InterviewService:
         answered=len(run['answers'])-skipped
         run['finished']=True
         run['report']={'subject':run['subject'],'answered':answered,'skipped':skipped,'evaluated':len(scored),
+            'provider_name':run.get('provider_name',self.feedback.provider_name),'ai_requested':run['ai'],
             'score':round(sum(scored)/len(scored),1) if scored else None,'coverage':f'{len(scored)}/{answered}',
             'status':'complete' if len(scored)==answered else 'partial' if scored else 'ungraded',
             'topics':list(topics.values()),'strengths':strengths,'gaps':gaps,'recommendations':recommendations,

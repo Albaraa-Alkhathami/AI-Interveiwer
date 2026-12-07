@@ -106,7 +106,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def session(self):
         cookie = self.headers.get("Cookie", "")
-        sid = next((part.strip()[4:] for part in cookie.split(";") if part.strip().startswith("sid=")), "")
+        prefix=f'interview_sid_{self.server.server_port}='
+        sid = next((part.strip()[len(prefix):] for part in cookie.split(";") if part.strip().startswith(prefix)), "")
         now = time.monotonic()
         with self.server.lock:
             self.server.sessions = {k: v for k, v in self.server.sessions.items() if now - v["touched"] < 3600}
@@ -139,7 +140,7 @@ class Handler(BaseHTTPRequestHandler):
                     "subjects": [{"name": n, "count": c, "difficulties":a.subject_difficulties[n]} for n, c in a.subjects],
                     "search": a.state, "run": session["run"],
                     "ai": self.server.interviews.feedback.public_status()},
-                    cookie=f"sid={sid}; HttpOnly; SameSite=Strict; Path=/; Max-Age=3600")
+                    cookie=f"interview_sid_{self.server.server_port}={sid}; HttpOnly; SameSite=Strict; Path=/; Max-Age=3600")
             raise HTTPError(404, "Not found.")
         except HTTPError as e:
             self.reply(e.status, {"error": e.message})
@@ -274,6 +275,7 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument('--new-instance',action='store_true',help='Use a fresh server process/settings on a free loopback port; never reuse or stop an existing instance.')
     parser.add_argument('--check-ai',action='store_true',help='Check environment and make at most one small AI request if fully configured; never start a server.')
     args = parser.parse_args()
     if not 1<=args.port<=65535:parser.error('--port must be between 1 and 65535')
@@ -283,7 +285,7 @@ def main():
         return check_ai(FeedbackService.from_environment())
     try:
         server,_=start_or_reuse(args.port,lambda port:Server(port,None),WORKSPACE_ID,
-                               announce=lambda message:print(message,flush=True))
+                               announce=lambda message:print(message,flush=True),reuse_existing=not args.new_instance)
     except (OSError,RuntimeError) as error:
         print(f'Cannot start Interview Studio: {error}',flush=True)
         return 1

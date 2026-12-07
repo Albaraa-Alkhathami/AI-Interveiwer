@@ -22,6 +22,35 @@ TOPICS={
     'Models and learning':{'model','training','learning','gradient','inference','neural','loss','embedding'},
     'Language fundamentals':{'class','classes','super','static','final','constructor','constructors','keyword','overloading','overriding','syntax','scope'},
 }
+PROGRAMMING_SUBJECTS={name.casefold() for name in (
+    'Java','JavaScript','Python','C++','PHP','CUDA','Angular','React','Vue.js',
+    'Front-end Development','Back-end Development','General Computer Science',
+    'Object-Oriented Programming','Data Structures & Algorithms','Software Testing','System Design')}
+TECHNICAL_WORDS=set().union(*TOPICS.values())|set('''
+    jvm jdk jre compiler compilation runtime bytecode classloader classloading
+    type types primitive primitives subclass superclass constructor constructors
+    generic generics annotation annotations serialization deserialize deserialize
+    cohesion coupling orthogonality delegation polymorphic diamond interfaces
+    function functions variable variables closure closures lambda lambdas iterator
+    iterable generator generators coroutine coroutines async await callback callbacks
+    promise promises future futures servlet stream streams file files io nio
+    randomaccessfile forkjoinpool striped64 semaphore concurrenthashmap synchronization
+    arraylist linkedlist hashmap linkedhashmap hashset linkedhashset vector stack queue
+    recursion pointer pointers reference references binary graph graphs traversal
+    sql jdbc prepared database databases transaction http https websocket sockets tcp
+    api apis rest microservices dependency dependencies framework frameworks component
+    rendering render dom css html javascript python java php template templates
+    debugging debug bug bugs implementation algorithm architecture scalability
+    dtype tensor matrix gpu kernel kernels training neural loss gradient
+'''.split())
+
+
+def technical_programming_question(text):
+    terms=set(tokens(text))
+    if terms&(TECHNICAL_WORDS-{'java','python','javascript','php'}):return True
+    # Code identifiers quoted in the original question also provide a concrete
+    # programming anchor; generic business narratives contain neither.
+    return bool(re.search(r"[`'](?:[A-Za-z_][A-Za-z0-9_+.<>]*(?:\(\))?)[`']",text))
 
 
 def tokens(text):
@@ -59,7 +88,8 @@ class QuestionSelector:
     def catalog(self,subject):
         if subject not in self.cache:
             ids=[i for i,r in enumerate(self.adapter.rows) if r['subject'].casefold()==subject.casefold()
-                 and english_text(r['question']) and set(tokens(r['question']))-STOP]
+                 and english_text(r['question']) and set(tokens(r['question']))-STOP
+                 and (subject.casefold() not in PROGRAMMING_SUBJECTS or technical_programming_question(r['question']))]
             frequencies=Counter(w for i in ids for w in set(tokens(self.adapter.rows[i]['question']))-STOP)
             self.cache[subject]=(ids,frequencies)
         return self.cache[subject]
@@ -114,7 +144,7 @@ class QuestionSelector:
         quoted=set()
         for phrase in re.findall(r"['`\"]([A-Za-z][A-Za-z0-9_+#. ]{0,50})['`\"]",slot['question']):
             quoted.update(set(tokens(phrase))-STOP)
-        technical=words&set().union(*TOPICS.values())
+        technical=words&TECHNICAL_WORDS
         anchors=quoted|technical
         return sorted(anchors or words,key=lambda w:(w not in TOPICS.get(slot['topic'],set()),frequencies[w],-len(w),w))[:12]
 

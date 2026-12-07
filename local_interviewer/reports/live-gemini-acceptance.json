@@ -1,0 +1,12 @@
+{
+  "provider": "Gemini",
+  "model": "gemini-3.5-flash-lite",
+  "probe_succeeded": false,
+  "probe_requests": 1,
+  "maximum_calls_including_browser": 4,
+  "probe_error": "The provider rejected the configured model/request parameters (HTTP 400). Check endpoint, model and compatibility settings. Further calls are stopped; no retry was made.",
+  "error_code": "invalid_request",
+  "http_status": 400,
+  "key_displayed_or_saved": false,
+  "automatic_retries": 0
+}

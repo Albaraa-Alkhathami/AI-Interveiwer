@@ -118,12 +118,17 @@ class FeedbackService:
             self.config_error='OPENAI_REASONING_EFFORT must be none, minimal, low, medium or high.'
         try:
             parts=urlsplit(self.base_url)
+            detected=provider_for(self.base_url)
+            if detected in ('gemini','groq') and detected!=self.provider:
+                self.config_error='Configured provider and endpoint disagree. Set OPENAI_PROVIDER and OPENAI_BASE_URL for the same service before sending credentials.'
             self.valid_url=(parts.scheme=='https' or (parts.scheme=='http' and parts.hostname in ('127.0.0.1','localhost','::1')))
             self.valid_url=self.valid_url and bool(parts.hostname) and not(parts.username or parts.password or parts.query or parts.fragment)
             if parts.port is not None and not 1<=parts.port<=65535:self.valid_url=False
             if parts.hostname=='generativelanguage.googleapis.com' and parts.path.rstrip('/') not in ('/v1beta/openai','/v1/openai'):
                 self.config_error='Use the Gemini OpenAI-compatible base URL ending in /v1beta/openai/, not a native generateContent or full chat/completions URL.'
         except ValueError:self.valid_url=False
+        if self.provider=='groq' and 'gpt-oss' in self.model.casefold() and reasoning is not None and reasoning not in ('low','medium','high'):
+            self.config_error='Groq GPT-OSS reasoning must be low, medium or high. Clear OPENAI_REASONING_EFFORT or use low; Gemini settings cannot be reused.'
 
     @classmethod
     def from_environment(cls):
@@ -188,6 +193,7 @@ class FeedbackService:
                 self.last_error={'code':details['code'],'http_status':error.code}
                 if details['stop']:self.stop_reason=message
                 if details['cooldown']:self.next_allowed=time.monotonic()+details['cooldown']
+            print(f'AI provider error: {self.provider_name} / {details["code"]} / HTTP {error.code}; no automatic retry.',flush=True)
         except CompletionError as error:
             message=str(error)
             self.last_error={'code':error.code,'http_status':None}

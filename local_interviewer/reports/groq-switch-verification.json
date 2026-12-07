@@ -1,0 +1,11 @@
+﻿{
+  "requested_provider":"Groq",
+  "preserved_existing_gemini_instance":{"port":8768,"pid":1688,"stopped_by_this_task":false},
+  "local_dataset":{"questions":5,"unique":5,"levels":["Easy","Medium","Hard"],"references_hidden_until_answer":true,"review_cards":5},
+  "groq_profile_mock_browser":{"main_questions":3,"grounded_followups":1,"distinct_questions":4,"saved_answers":4,"improved_drafts":4,"coverage":"4/4","reported_provider":"Groq","browser_errors":0,"real_provider_quality_proved":false},
+  "quota_regression":{"whole_interview_finished":true,"provider_calls":1,"extra_calls_after_daily_stop":0,"fabricated_score":false},
+  "live_groq":{"requests_this_task":0,"connection_verified":false,"reason":"Awaiting the user's masked Groq credential entry / configured localhost URL; stale non-Groq environment credential was not sent"},
+  "tests":{"passed":314,"skipped":2},
+  "key_displayed_or_saved":false,
+  "github_push":false
+}

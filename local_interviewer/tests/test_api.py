@@ -211,3 +211,28 @@ def test_health_is_session_free_and_contains_no_secrets(client):
     assert data['port']==client.server.server_port
     assert set(data)=={'app_id','workspace_id','port','protocol_version'}
     assert 'Set-Cookie' not in headers and len(client.server.sessions)==before
+
+
+def test_references_are_not_revealed_before_an_answer(client):
+    _,run,_=client.request('/api/practice',{'subject':'Java','difficulty':'Easy','count':3,'ai':False})
+    assert run['answers']==[]
+    assert all('reference' not in question and 'answer' not in question for question in run['questions'])
+    saved=client.bootstrap()['run']
+    assert all('reference' not in question for question in saved['questions'])
+    _,after,_=client.request('/api/answer',{'run_id':run['id'],'index':0,'answer':'I explain and verify the relevant mechanism.'})
+    assert after['answers'][0]['reference']
+    assert len(after['answers'])==1
+
+
+def test_parallel_provider_ports_do_not_overwrite_each_others_browser_cookie(client):
+    _,run,_=client.request('/api/practice',{'subject':'Java','difficulty':'Easy','count':1,'ai':False})
+    app=Server(0,client.server.adapter)
+    threading.Thread(target=app.serve_forever,daemon=True).start()
+    try:
+        other=Client(app);other.bootstrap()
+        assert client.cookie.split('=')[0]!=other.cookie.split('=')[0]
+        merged=client.cookie+'; '+other.cookie
+        client.cookie=merged
+        assert client.bootstrap()['run']['id']==run['id']
+    finally:
+        app.shutdown();app.server_close()

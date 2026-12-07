@@ -1,0 +1,12 @@
+﻿{
+  "root_commit_at_start": "f855e29",
+  "localhost_startup": {"port":8765,"repeat_reuses_existing":true,"winerror_10048":false},
+  "local_browser": {"main_questions":5,"unique_questions":5,"difficulty_levels":["Easy","Medium","Hard"],"references_hidden_before_answer":true,"draft_restored":true,"previous_readonly":true,"saved_cards_after_reload":5,"console_or_page_errors":0},
+  "mock_gemini_browser": {"main_questions":3,"grounded_followups":1,"distinct_total_questions":4,"saved_answers":4,"followup_answer_saved":true,"improved_drafts":4,"report_coverage":"4/4","real_model_quality_proved":false,"browser_errors":0},
+  "live_gemini": {"model":"gemini-3.5-flash-lite","test_model_was_explicit_temporary_assumption":true,"http_requests":3,"completion_attempts":1,"read_only_diagnostics":2,"successful_live_generation":false,"final_blocker":"invalid_or_expired_inherited_environment_credential","automatic_retries":0,"key_displayed_or_saved":false},
+  "failure_browser": {"source":"Dataset fallback","ungraded_report":true,"score":null,"provider_calls_after_fallback":1},
+  "mobile_emulation": {"width":390,"pages":["home","configure","room","results"],"horizontal_overflow":false},
+  "tests": {"passed":288,"skipped":2},
+  "fresh_install": {"project_runtime_copied":false,"project_model_copied":false,"setup_completed":true,"interview_report_completed":true,"tests_passed":286,"tests_skipped":2,"separate_semantic_tests_excluded":2,"actual_github_pull_claimed":false},
+  "github_push":false
+}

@@ -70,3 +70,15 @@ def test_false_in_scope_claim_is_not_enough_for_generated_question():
     with pytest.raises(ValueError,match='grounding'):
         validate_generated_question({'subject':'Java','difficulty':slot['difficulty'],'topic':slot['topic'],
             'question':'How do plants use photosynthesis to produce glucose from sunlight?'},slot,'Java',[],selector)
+
+
+def test_programming_interview_excludes_mislabelled_generic_management_rows():
+    data=rows()+[{'subject':'Java','difficulty':'Medium','answer':'A generic answer.',
+        'question':'You are responsible for coordinating external vendors and partners. How would you maintain effective partnerships with stakeholders?'}]
+    selector=QuestionSelector(SimpleNamespace(rows=data,vectors=None))
+    ids,_=selector.catalog('Java')
+    assert len(data)-1 not in ids
+    data[-1]['question']='Your Java team is coordinating external vendors and partners. How would you maintain partnerships with stakeholders?'
+    prefixed=QuestionSelector(SimpleNamespace(rows=data,vectors=None))
+    assert len(data)-1 not in prefixed.catalog('Java')[0]
+    assert selector.select('Java','Medium',2)

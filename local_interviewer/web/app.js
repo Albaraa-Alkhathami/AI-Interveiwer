@@ -61,7 +61,7 @@ function configure() {
     const specialty = config.subjects.find(s => s.name === $('#subject').value);
     const level = $('select[name=difficulty]').value;
     const available = specialty ? (level === 'Mixed' ? specialty.count : specialty.difficulties[level]) : 0;
-    $('#pool-size').textContent = specialty ? `${available} corpus questions before similarity screening. A smaller pool may support fewer distinct questions.` : 'Choose a specialty to see its question pool.';
+    $('#pool-size').textContent = specialty ? `${available} corpus questions before relevance and repetition screening. A smaller pool may support fewer distinct questions.` : 'Choose a specialty to see its question pool.';
     const aiSource = $('select[name=source]').value === 'ai';
     $('#source-note').textContent = aiSource ? `${config.ai.provider_name || "AI"} generates each question when needed. ${config.ai.message} Invalid or unavailable generation uses a labelled dataset fallback.` : 'Local dataset selection: no question-generation API calls. References are unverified study material.';
     $('#setup button[type=submit]').textContent = aiSource ? 'Generate AI question & start →' : 'Start interview →';
@@ -176,7 +176,7 @@ function results() {
   if (!report) { $('#summary').textContent = 'Finish the interview to build its report.'; const button = node('button', 'Finish interview & build report', 'button'); button.onclick = () => finishRun(button); $('#review').append(button); }
   else {
     $('#summary').textContent = `${report.answered} answer${report.answered === 1 ? '' : 's'} in ${report.subject} · ${report.skipped || 0} optional follow-up${report.skipped === 1 ? '' : 's'} skipped.`;
-    $('#report-notice').textContent = report.notice;
+    $('#report-notice').textContent = `${report.notice} ${report.ai_requested ? 'Assessment provider configured: ' + report.provider_name + '.' : 'AI assessment was not requested for this session.'}`;
     const overview = node('section', undefined, 'panel'); overview.append(node('h2', 'Your final interview report'), node('p', report.score === null ? 'Not graded — no overall numeric score' : `${report.score}/100 across assessed answers only`), node('p', `Assessment coverage: ${report.coverage}. Report status: ${report.status}.`), node('p', report.method, 'small'));
     const table = node('table', undefined, 'topic-table'), heading = node('tr');
     for (const text of ['Topic', 'Assessed / answered', 'Score']) heading.append(node('th', text)); table.append(heading);

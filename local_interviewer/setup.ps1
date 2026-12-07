@@ -1,5 +1,6 @@
 # Explicit one-time setup. Downloads public software, never user data or credentials.
 $ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue' # Windows PowerShell progress rendering makes large model downloads unnecessarily slow.
 $basePath = $PSScriptRoot
 $pythonPath = Join-Path $basePath 'runtime/python/python.exe'
 New-Item -ItemType Directory -Force -Path (Join-Path $basePath 'runtime'),(Join-Path $basePath 'models'),(Join-Path $basePath 'cache'),(Join-Path $basePath 'reports') | Out-Null

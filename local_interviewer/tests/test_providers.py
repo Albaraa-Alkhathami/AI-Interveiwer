@@ -73,3 +73,33 @@ def test_unavailable_model_is_a_clear_permanent_error(monkeypatch):
     fail_with(service,monkeypatch,404,{'error':{'status':'NOT_FOUND','message':'Model not found'}})
     assert service.stop_reason and service.public_status()['error_code']=='model_unavailable'
     assert 'model' in service.availability().lower()
+
+
+def test_gemini_invalid_key_400_is_not_misreported_as_payload_error(monkeypatch,capsys):
+    service=client()
+    fail_with(service,monkeypatch,400,{'error':{'status':'INVALID_ARGUMENT',
+        'message':'API key not valid. Please pass a valid API key.',
+        'details':[{'reason':'API_KEY_INVALID'}]}})
+    assert service.public_status()['error_code']=='authorization' and service.stop_reason
+    assert 'invalid or expired' in service.availability()
+    assert 'fixture-credential-not-real' not in capsys.readouterr().out
+
+
+def test_unsupported_execution_location_is_a_clear_error(monkeypatch):
+    service=client()
+    fail_with(service,monkeypatch,400,{'error':{'status':'FAILED_PRECONDITION','message':'User location is not supported for the API use.'}})
+    assert service.public_status()['error_code']=='region_unavailable' and service.stop_reason
+
+
+def test_groq_cannot_send_credentials_to_a_leftover_gemini_endpoint():
+    service=FeedbackService(True,'fixture-only','https://generativelanguage.googleapis.com/v1beta/openai/',
+        'openai/gpt-oss-20b',4,provider='groq')
+    assert service.availability() and 'disagree' in service.availability()
+    assert service.calls==0
+
+
+def test_groq_gpt_oss_rejects_leftover_gemini_reasoning_settings():
+    service=FeedbackService(True,'fixture-only','https://api.groq.com/openai/v1','openai/gpt-oss-20b',4,
+        provider='groq',reasoning='none')
+    assert service.availability() and 'reasoning' in service.availability().lower()
+    assert service.calls==0
