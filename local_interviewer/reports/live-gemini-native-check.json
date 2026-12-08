@@ -1,0 +1,17 @@
+{
+  "operation": "final_single_native_read_only_model_lookup",
+  "requests": 1,
+  "completion_requests": 0,
+  "success": false,
+  "http_status": 400,
+  "error_code": "authorization",
+  "message": "The provider rejected the environment API key as invalid or expired (HTTP 400). Enter a valid key for this provider in the server terminal. Further AI calls are stopped.",
+  "diagnostic_flags": {
+    "api key": true,
+    "location": false,
+    "model": false,
+    "quota": false,
+    "billing": false,
+    "unsupported": false
+  }
+}

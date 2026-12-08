@@ -1,0 +1,14 @@
+﻿{
+  "default_port": 8765,
+  "old_error_reproduced": "WinError 10048 on a second launch while the known project instance held the port",
+  "internal_duplicate_launch": false,
+  "new_same_workspace_launch": {"reused_existing": true, "url": "http://127.0.0.1:8765", "second_server_started": false},
+  "unknown_port_owner": {"automatically_stopped": false, "fallback_verified": true},
+  "initial_environment": {"key_present": true, "base_url_present": false, "model_present": false, "ai_enabled": false},
+  "real_groq_ui_test": {"requests": 1, "assessment_requests": 0, "automatic_retries": 0, "result": "authentication_or_authorization_failure", "visible_source": "Dataset fallback", "service_stopped": true, "remaining_allowance": 0},
+  "diagnostic_in_incomplete_environment": {"provider_requests": 0},
+  "final_local_browser": {"answer_saved": true, "report_rendered": true},
+  "tests": {"passed": 264, "skipped": 2},
+  "key_displayed_or_saved": false,
+  "github_push": false
+}

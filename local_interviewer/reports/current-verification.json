@@ -1,0 +1,11 @@
+﻿{
+  "external_ai_requests": 0,
+  "paid_ai_requests": 0,
+  "provider_test": "Loopback scripted HTTP fixture only; NOT a real model quality test",
+  "ai_browser_flow": {"base_questions": 1, "follow_up_questions": 1, "assessed_fixture_answers": 2, "finished_report": true},
+  "clean_checkout": {"existing_project_runtime_copied": false, "existing_project_model_copied": false, "setup_downloads_completed": true, "index_ready": true, "simulation_not_git_pull": true},
+  "no_key_browser_flow": {"subject": "Java", "difficulty": "Easy", "questions": 3, "answered": 3, "assessment_coverage": "0/3", "numeric_score": null, "report_restored_after_reload": true, "html_rendered_as_text": true},
+  "mobile_report": {"emulated_viewport_width": 390, "horizontal_overflow": false},
+  "tests": {"passed": 231, "skipped": 2},
+  "not_verified": ["Live provider authentication/compatibility", "Live model grading accuracy", "Firefox/Safari", "Physical mobile devices", "Screen readers"]
+}

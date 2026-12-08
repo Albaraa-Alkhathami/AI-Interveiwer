@@ -1,0 +1,12 @@
+﻿{
+  "ai_before": {"type": "checkbox", "disabled": true, "click_handler": false, "change_handler": false, "server_available": false},
+  "ai_after": {"button_clicked": true, "arabic_reason_visible": true, "selection_remained_off": true, "external_provider_called": false},
+  "initial_server_connection": "ERR_CONNECTION_REFUSED, then started through start.ps1",
+  "static_server_simulation": {"loopback_only": true, "served_only": "web directory", "api_available": false, "arabic_startup_help_visible": true},
+  "five_question_browser_flow": {"subject": "Java", "difficulty": "Easy", "answered": 5, "report_cards": 5, "previous_readonly": true, "draft_restored": true, "html_rendered_as_text": true, "report_coverage": "0/5", "numeric_score": null},
+  "mobile": {"emulated_width": 390, "pages": ["home", "configure", "room", "results"], "horizontal_overflow": false, "question_elements": 1, "answer_boxes": 1},
+  "tests": {"passed": 236, "skipped": 2},
+  "real_credentials_used": false,
+  "paid_or_external_ai_requests": 0,
+  "github_push": false
+}

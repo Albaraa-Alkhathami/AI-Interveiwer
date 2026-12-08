@@ -1,0 +1,377 @@
+﻿[
+    {
+        "path":  ".gitignore",
+        "bytes":  957,
+        "sha256":  "9fa7d75034bd034366fdb9bda35caca7169120274bac9596e8f2e8b749f7016d"
+    },
+    {
+        "path":  "advice_voice_rewrites.csv",
+        "bytes":  9214,
+        "sha256":  "d3e8eebfdf88fbdf8dfd8d51dd23b4e9191dfb1e63556960749ef1c3f4930936"
+    },
+    {
+        "path":  "AGENTS.md",
+        "bytes":  20321,
+        "sha256":  "4cb3b511d4cb86cf78d021d4150823b2d0a4bdbf0fd6b1f2148e61e1697e97e2"
+    },
+    {
+        "path":  "answers_regenerated.csv",
+        "bytes":  677429,
+        "sha256":  "712b2f45ff87b44490ee433d992f1b7168d715d88578eb9b69b5896298f3334b"
+    },
+    {
+        "path":  "answers_suspicious.csv",
+        "bytes":  166303,
+        "sha256":  "51aff2653be7fdd13202060a634e52b4634b1ae6893c5aad30d638229e006d5a"
+    },
+    {
+        "path":  "audit_alignment.py",
+        "bytes":  6784,
+        "sha256":  "37ba064572705d254ff78037ff992f84e4b5ab3571f3aefff9d5fe8bdd730b13"
+    },
+    {
+        "path":  "audit_dataset.py",
+        "bytes":  11286,
+        "sha256":  "f480f6417b70f490f14bc2ad0307ba3059f21878e281e7a21d7ab6c4cc2d7d1a"
+    },
+    {
+        "path":  "audit_soft_labels.py",
+        "bytes":  5441,
+        "sha256":  "7b5d08b385a18b45bb12b9f5d3e7f0e9102e8b9332506483de8710525beedfa6"
+    },
+    {
+        "path":  "audit_subject_labels.py",
+        "bytes":  4243,
+        "sha256":  "113241ea4c3a398f826767063e9154a997c8e459f6967c3b9c556f69d25c29ae"
+    },
+    {
+        "path":  "behavioral_career_relabels.csv",
+        "bytes":  10031,
+        "sha256":  "2e4076d3660efc15493eed7d8aa9b5830476c0936417c3ac18e14b1419202e35"
+    },
+    {
+        "path":  "build_final_workbook.py",
+        "bytes":  27769,
+        "sha256":  "fcd17144755d6afdad8ae5e875bc0c6d8e320a30f48766b3412a497c942a3952"
+    },
+    {
+        "path":  "build_provenance.py",
+        "bytes":  9541,
+        "sha256":  "1e4765633c22cb0cc22b485b882cf324ead46cc9911cd0fcda52c088869f48de"
+    },
+    {
+        "path":  "career_behavioral_answer_fixes.csv",
+        "bytes":  129467,
+        "sha256":  "85d0f45ca1b18166ef36b92b4a8b19b5322194e62b6914e97d1850eb0fef3e4e"
+    },
+    {
+        "path":  "check_freshness.py",
+        "bytes":  9045,
+        "sha256":  "5e14ca1002d9689b3b1a8a0b2a97af7bbc26251e1757078841e5f156785bafa8"
+    },
+    {
+        "path":  "clean_answers.py",
+        "bytes":  6684,
+        "sha256":  "e4f9e889a2f468c27a47645315f7d954b300408a051047c8e2a5e90320d0ccbf"
+    },
+    {
+        "path":  "cluster_duplicates.py",
+        "bytes":  13028,
+        "sha256":  "c0eef405dc72ab7eb0f2203ea29cc1318c0f3e50699ebf3e686eb17af9f3fd9c"
+    },
+    {
+        "path":  "combined_dataset.csv",
+        "bytes":  63616448,
+        "sha256":  "a5298ca6f749abf7c53ac399edb92ad40b12f0fa9f3836690447f24fdb9deaac"
+    },
+    {
+        "path":  "correctness_grades_200.csv",
+        "bytes":  59712,
+        "sha256":  "db1ddd1d553a0b2fa0ff8748008cf426ab96f59c02c959d979dcd2c647fe40ca"
+    },
+    {
+        "path":  "correctness_pilot_grades.csv",
+        "bytes":  12436,
+        "sha256":  "7eec701240696a2d325c808acfd8831d77d4602e224d8c21e5c22e4f7f66288e"
+    },
+    {
+        "path":  "CORRECTNESS_RUBRIC.md",
+        "bytes":  13313,
+        "sha256":  "a0cd81b23cbf5fe14883bce22d685b2a5dbe29f1ad953af65e2ccf450c02e836"
+    },
+    {
+        "path":  "dataset_provenance.csv",
+        "bytes":  1632600,
+        "sha256":  "e89122bc42423aa16c1bbbcf7afa5f7c49a4ae327646c8be0c70840d011abac5"
+    },
+    {
+        "path":  "DATA_CARD.md",
+        "bytes":  14347,
+        "sha256":  "17716689d7d9d5867d5f7959e3c24148fe6b9f238ffd3c64b6dbd7094aec58d6"
+    },
+    {
+        "path":  "DATA_LIMITATIONS.md",
+        "bytes":  37813,
+        "sha256":  "3bac29768c581e1d9ace4249c309b18e5edfb6a622674a2d20905bd92ede0137"
+    },
+    {
+        "path":  "dedupe_answers.py",
+        "bytes":  19564,
+        "sha256":  "49501151179be54dba1f22d4d622d9f74f1b9a68dd80fffcab8f788a4baa650f"
+    },
+    {
+        "path":  "education_persona_rewrites.csv",
+        "bytes":  19890,
+        "sha256":  "707d65541162eaf11eb088090d4fb71a34d49ae0b5f0d1b7b72f104192d743d3"
+    },
+    {
+        "path":  "evaluate_retrieval.py",
+        "bytes":  6413,
+        "sha256":  "dfe7755e587743dff0a8d3840925df9daa5b38eeb72c899d1738eb5ba64d8f21"
+    },
+    {
+        "path":  "evaluation qustions.py",
+        "bytes":  0,
+        "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+        "path":  "final_dataset.xlsx",
+        "bytes":  10025401,
+        "sha256":  "4ce9b2f27764d4472f3abd924f88bc298616286dd598a58a22fa7cfd1855dd44"
+    },
+    {
+        "path":  "FOLLOW_UPS.md",
+        "bytes":  60149,
+        "sha256":  "80a7df9afb7fd6892f6ac7de924d070d354cc51a1b7e97b1941588cd8c2b7c81"
+    },
+    {
+        "path":  "generate_questions.py",
+        "bytes":  15461,
+        "sha256":  "b19e23102150ffef492e6f3a0f356b7d86588e6d7ddfbb11bfaa7592d7a66be6"
+    },
+    {
+        "path":  "generation_runs.csv",
+        "bytes":  9420,
+        "sha256":  "e9cab9db7acf52565c2bc344868429f17687093c22afa51c90fdd099fc0a3473"
+    },
+    {
+        "path":  "huy_interview_dataset.csv",
+        "bytes":  978368,
+        "sha256":  "9f1f44a4564b3862322c1733b1300fd23a507acbb6c577c638d73022e191e037"
+    },
+    {
+        "path":  "index_fingerprint.txt",
+        "bytes":  42,
+        "sha256":  "69ec570c4cc50b6852ec54961c84ca1e36ce1db49dfc1e5c1c05af16cec2b7d9"
+    },
+    {
+        "path":  "interviews_dataset.json",
+        "bytes":  368265,
+        "sha256":  "5149cb5f5a3c3d3e0bd42f92708b500275ebb183949e2d90e653b41fae3aa8e0"
+    },
+    {
+        "path":  "interview_questions.csv",
+        "bytes":  256985,
+        "sha256":  "fae7ff9f79b8fe6966e106163fa9be10a58de5f71da1f78c40d2f0616e1b4716"
+    },
+    {
+        "path":  "make_release.py",
+        "bytes":  3664,
+        "sha256":  "a39a2d427f07bd295964b8fc494b7bc8b3cab4eb134454b30ca0efeba40798d3"
+    },
+    {
+        "path":  "measure_semantic_duplication.py",
+        "bytes":  11983,
+        "sha256":  "a3921460d0c136895ca3a4484e4de0a10858f16c3705a6c1d89bcf728d73d7e2"
+    },
+    {
+        "path":  "NEXT_SESSION.md",
+        "bytes":  23010,
+        "sha256":  "7fd5ad7baeae160225e8fe3292cef1e14ef13d1073a80898e09e33d9da8e7e50"
+    },
+    {
+        "path":  "personal_information_rewrites.csv",
+        "bytes":  14352,
+        "sha256":  "4d2b2a2b94bc70314b1f9c97ca2f24c3a4a75c6e970cf4503e891e96d7c1397c"
+    },
+    {
+        "path":  "PROTOTYPE_README.md",
+        "bytes":  4911,
+        "sha256":  "24540ff927286a40e7950809c2354f30235941040aae31e3a42582fcb800ac68"
+    },
+    {
+        "path":  "questions_generated.csv",
+        "bytes":  172389,
+        "sha256":  "899a6a7f8e8f7d7de183ecaa96b2e48d3fca3bfe8d0877dbc564d30fb7dbd987"
+    },
+    {
+        "path":  "questions_generated_all.csv",
+        "bytes":  105085,
+        "sha256":  "50e9f60d17a11fa459ae9b4951c5a820031d74ce1cba23a4c79c46fa4ca0508d"
+    },
+    {
+        "path":  "quota_forecast.py",
+        "bytes":  9732,
+        "sha256":  "7606d2b5f899d592c79765a7b01221fe7343cec2c92874fd86343bad99add147"
+    },
+    {
+        "path":  "README.md",
+        "bytes":  16,
+        "sha256":  "1f5b6cf205c24f6d2a5fcbbb93660790611ee7cc0f2dfc4e0c814d82477b25b4"
+    },
+    {
+        "path":  "regenerate_answers.py",
+        "bytes":  33503,
+        "sha256":  "e7461965029487e1b86c295e295982e0a686385413aab434125b3b02343ff01a"
+    },
+    {
+        "path":  "relabel_subjects.py",
+        "bytes":  4532,
+        "sha256":  "12c0857efe990b8bff56c8c9987527b2e9205e7cb88d2735ab61b3338a7f71de"
+    },
+    {
+        "path":  "requirements-dev.txt",
+        "bytes":  32,
+        "sha256":  "79fcf6d8599cf488527ed37f5bc267fb22cebe70795f0945edf84cc14c3c1c16"
+    },
+    {
+        "path":  "requirements.txt",
+        "bytes":  65,
+        "sha256":  "92c8b54ef2a3bd85c0b03434cb1ddeec7f04f405f44cb70cf8d01940b1044425"
+    },
+    {
+        "path":  "retrieval_queries.csv",
+        "bytes":  29268,
+        "sha256":  "52bbb76c327bf4c4b062fbca0a712837f82aadf27f212b480c843345690d88fb"
+    },
+    {
+        "path":  "run_log.py",
+        "bytes":  4420,
+        "sha256":  "35bf9680a204684f24be4b01f6d5f61ff7b47ac7c10e0faffff0eb0e559c01af"
+    },
+    {
+        "path":  "sample_correctness.py",
+        "bytes":  3756,
+        "sha256":  "a5e41484ba463ca9579bf77f01883944a7ca8c0386f8e3608699794287fffde1"
+    },
+    {
+        "path":  "search_app.py",
+        "bytes":  13776,
+        "sha256":  "488675bcc38ba9c2383cfb38e055fe0fe63ae63775cd7caede9eb39274fc937b"
+    },
+    {
+        "path":  "semantic_duplicates_095.csv",
+        "bytes":  67385,
+        "sha256":  "147626fe164ac1e198edcf7b179ce55e34d4f9b611798c117b0002e997592ff0"
+    },
+    {
+        "path":  "semantic_duplication.json",
+        "bytes":  1079,
+        "sha256":  "a053563b6858033e20801fcb5122f874cce9da02227c568c2793dadc40ce206e"
+    },
+    {
+        "path":  "subject_relabels.csv",
+        "bytes":  4558,
+        "sha256":  "640e5e9695f90271e32a45e0ecce7c36c17f7c086326998d8e9442f9a84b4941"
+    },
+    {
+        "path":  "subject_relabels_correctness.csv",
+        "bytes":  346,
+        "sha256":  "184cd2ed761e34d4f35c7090482ca6cc51debf50cca98e828f6cf2d6be0cbe87"
+    },
+    {
+        "path":  "unification.py",
+        "bytes":  0,
+        "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+        "path":  ".github/workflows/ci.yml",
+        "bytes":  1079,
+        "sha256":  "97c9fbd4c81b3a06506c6f9246e9971d15bb637960d40c2362db4785fa45a8c8"
+    },
+    {
+        "path":  "datasets/archive (1).zip",
+        "bytes":  12326,
+        "sha256":  "ad4c16956664112800806ce24e2a79e72cb7a59621c96b013d6e52cabf6eebae"
+    },
+    {
+        "path":  "datasets/archive (2).zip",
+        "bytes":  1022264,
+        "sha256":  "bfcda5662ec6a1c1220ba60a216dafb5328f49c99be7082ea16006f196955e86"
+    },
+    {
+        "path":  "datasets/archive.zip",
+        "bytes":  22,
+        "sha256":  "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85"
+    },
+    {
+        "path":  "datasets/huy_interview_dataset.csv",
+        "bytes":  978368,
+        "sha256":  "9f1f44a4564b3862322c1733b1300fd23a507acbb6c577c638d73022e191e037"
+    },
+    {
+        "path":  "datasets/interviews_dataset.json",
+        "bytes":  368265,
+        "sha256":  "5149cb5f5a3c3d3e0bd42f92708b500275ebb183949e2d90e653b41fae3aa8e0"
+    },
+    {
+        "path":  "datasets/interview_forge_v3_complete.csv",
+        "bytes":  27776542,
+        "sha256":  "fed39b9bca11b88eaf4697a15e2e64a0f8bf162ee3d49244904f10671396d3fc"
+    },
+    {
+        "path":  "datasets/interview_questions.csv",
+        "bytes":  256985,
+        "sha256":  "fae7ff9f79b8fe6966e106163fa9be10a58de5f71da1f78c40d2f0616e1b4716"
+    },
+    {
+        "path":  "tests/test_audit.py",
+        "bytes":  6467,
+        "sha256":  "aac5f2d2ece24098459570e5917543750c7c08c99ed3f1b393dcded3364de0dd"
+    },
+    {
+        "path":  "tests/test_cluster.py",
+        "bytes":  5830,
+        "sha256":  "e53cf623301e72bee87c8a68f214ecdc4a3cd86856255d5c9f38ce639850c854"
+    },
+    {
+        "path":  "tests/test_dataset.py",
+        "bytes":  14312,
+        "sha256":  "0af96bcb8c31d9c36ea8ddd011943e14c374464b35a9fb5b2031e392ce91e982"
+    },
+    {
+        "path":  "tests/test_dedupe.py",
+        "bytes":  9765,
+        "sha256":  "e7e64dbf51d9b0730da383020dd868b8fc2bef3f434fac0794b0670c82119826"
+    },
+    {
+        "path":  "tests/test_forecast.py",
+        "bytes":  4032,
+        "sha256":  "447d8afee908ecb5f80a6f68eb150ce42761fd7c7a44b10a00cb23868c9d75d0"
+    },
+    {
+        "path":  "tests/test_freshness.py",
+        "bytes":  4037,
+        "sha256":  "bae20d5faa59b482c7f993e863bfeb229a6d5564090ea84e9ace143a8976abb2"
+    },
+    {
+        "path":  "tests/test_generation.py",
+        "bytes":  57824,
+        "sha256":  "ebdba235f5a13997683aecfd02ab44b1307c432baae9eef8c4f1a352efd117ad"
+    },
+    {
+        "path":  "tests/test_provenance.py",
+        "bytes":  4695,
+        "sha256":  "9c5d61f0249fc8de6de2594ae087db473d5ebedc61f7529294a99e8af1b9c262"
+    },
+    {
+        "path":  "tests/test_run_log.py",
+        "bytes":  3562,
+        "sha256":  "c1fe37f26e0295aea9c7df3e846f84b20336c0564d694601284d6fb644a065ea"
+    },
+    {
+        "path":  "tests/test_semantic_duplication.py",
+        "bytes":  2404,
+        "sha256":  "24eca268860a8519319226d046228db904b53986a83c4392e3fd8b0c27e9618a"
+    }
+]
