@@ -17,3 +17,175 @@
 [lang=en] .brand{gap:0;letter-spacing:-1px}[lang=en] .brand-mark{margin-inline:0 10px}[lang=en] h1{letter-spacing:-1.8px;line-height:1.15}[lang=en] h2{letter-spacing:-.5px}[lang=en] .eyebrow{font-size:11px;letter-spacing:1.6px}.spaced{margin-top:24px}.question-tags{display:flex;flex-wrap:wrap;gap:9px}.source-note{font-size:13px;line-height:1.8}.question-panel .question-text{font-weight:550;line-height:1.55}.question-panel .reference{margin-block:22px}.question-panel .reference h4{margin-block:20px 6px}.reference .small{color:var(--muted)}.session-guide li::marker{color:var(--accent);font-weight:700}.ai-settings button{font-size:13px}.start-button{font-size:14px}.topic-table td:first-child{max-width:300px}.result-card h3{overflow-wrap:anywhere}
 @media(min-width:1000px){.hero{gap:65px}.hero-copy h1{font-size:56px}.layout{grid-template-columns:minmax(0,1.75fr) minmax(260px,1fr)}.topbar nav{gap:32px}}
 @media(max-width:620px){[lang=en] .topbar nav{gap:22px}.hero-copy h1{font-size:40px}.question-tags{gap:6px}.topic-table{font-size:11px}.topic-table th,.topic-table td{padding:8px 4px}.result-card{padding:18px}}
+#lang{background:none;border:0;padding:6px 0;font-size:13px}
+main:focus{outline:none}
+[dir=rtl] .eyebrow{letter-spacing:0}
+[dir=rtl] .hero h1{letter-spacing:0;line-height:1.35}
+.question-text,.answer-text{unicode-bidi:plaintext}
+[dir=rtl] .brand{direction:ltr}
+[dir=rtl] .brand .brand-mark{margin:0 11px 0 0}
+/* تحسينات عرض اللغة العربية (RTL) */
+[dir=rtl] body {
+font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif;
+}
+
+[dir=rtl] .hero-actions,
+[dir=rtl] .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+[dir=rtl] .button-arrow,
+[dir=rtl] .arrow {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+[dir=rtl] #lang {
+  font-family: system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+}
+/* تحسينات عامة للوضوح، الفواصل، وتجربة القراءة */
+:root {
+  --muted: #556662; /* تباين أوضح للنصوص الثانوية فوق الخلفية الفاتحة */
+  --line: #d4ddd5;
+}
+
+.actions {
+  gap: 14px;
+}
+
+.button {
+  transition: background-color 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+.subject-card,
+.panel,
+.result-card {
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.subject-card:hover,
+.result-card:hover {
+  box-shadow: 0 8px 24px #172c290c;
+}
+
+/* ضبط الفاصل في الإحصائيات والتنقل تحت RTL */
+[dir="rtl"] .stat {
+  border-right: 0;
+  border-left: 1px solid var(--line);
+  padding-left: 0;
+  padding-right: 24px;
+}
+
+[dir="rtl"] .stat:last-child {
+  border-left: 0;
+}
+
+[dir="rtl"] .preview-note,
+[dir="rtl"] .notice-inline {
+  border-left: 0;
+  border-right: 3px solid var(--accent);
+  padding-left: 0;
+  padding-right: 14px;
+}
+
+/* إبراز بصري خفيف لبطاقات التقرير والملاحظات */
+.reference {
+  background: #f3f7f2;
+  border-color: #cde0cb;
+}
+
+.result-card details summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.result-card details summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (max-width: 620px) {
+  [dir="rtl"] .stat {
+    border-left: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 0 0 14px 0;
+  }
+
+  [dir="rtl"] .stat:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+}
+/* تنسيقات صفحة تسجيل الدخول (login.html) */
+.auth-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-block: 56px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 470px;
+  padding: 36px;
+}
+
+.auth-title {
+  font-size: 32px;
+  margin: 14px 0 10px;
+  letter-spacing: -1px;
+}
+
+[dir="rtl"] .auth-title {
+  letter-spacing: 0;
+}
+
+.auth-sub {
+  font-size: 14px;
+  line-height: 1.75;
+  margin-bottom: 24px;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 5px;
+  margin-bottom: 24px;
+}
+
+.auth-tab {
+  border: 0;
+  background: transparent;
+  padding: 10px 12px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.auth-tab.active {
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 2px 8px #172c2912;
+}
+
+.auth-footer {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+}

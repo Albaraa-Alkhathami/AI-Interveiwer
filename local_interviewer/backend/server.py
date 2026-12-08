@@ -17,6 +17,7 @@ BASE = Path(__file__).resolve().parents[1]
 WORKSPACE_ID=workspace_identity(BASE.parent)
 STATIC = {"/": ("index.html", "text/html; charset=utf-8"),
           "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+          "/i18n.js": ("i18n.js", "text/javascript; charset=utf-8"),
           "/styles.css": ("styles.css", "text/css; charset=utf-8")}
 
 

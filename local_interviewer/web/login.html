@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign in — interview studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">i<span>.</span></span>
+      <span>interview <span class="brand-light">studio</span></span>
+    </a>
+    <nav>
+      <a href="index.html">Overview</a>
+      <a href="index.html#start">Start interview</a>
+      <a href="index.html#library">Question library</a>
+    </nav>
+    <div class="local-badge"><i></i><span>LOCAL WORKSPACE</span></div>
+    <button id="lang" type="button">العربية</button>
+  </header>
+
+  <main class="auth-main">
+    <section class="auth-card panel">
+      <div class="eyebrow">ACCOUNT ACCESS</div>
+      <h1 class="auth-title">Welcome back.</h1>
+      <p class="auth-sub">Sign in to keep your interview history, saved answers, and progress organized across sessions.</p>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" data-mode="signin" aria-selected="true">Sign in</button>
+        <button type="button" class="auth-tab" data-mode="signup" aria-selected="false">Create account</button>
+      </div>
+
+      <form id="auth-form" novalidate>
+        <label class="field auth-name-field" hidden>
+          <span>Full name</span>
+          <input type="text" id="auth-name" placeholder="e.g. Abdulrahman Al-Hamdan" autocomplete="name" />
+        </label>
+
+        <label class="field">
+          <span>Email address</span>
+          <input type="email" id="auth-email" placeholder="you@example.com" autocomplete="email" required />
+        </label>
+
+        <label class="field">
+          <span>Password</span>
+          <input type="password" id="auth-password" placeholder="••••••••" autocomplete="current-password" required />
+        </label>
+
+        <div id="auth-error" class="error"></div>
+
+        <button type="submit" class="button start-button" id="auth-submit">Continue to workspace →</button>
+      </form>
+
+      <div class="auth-footer">
+        <a href="index.html" class="text-link">Continue locally without an account</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>interview studio — Frontend preview</span>
+    <span>Local &amp; Cloud ready</span>
+  </footer>
+
+  <script src="i18n.js"></script>
+  <script>
+    (function () {
+      const form = document.getElementById('auth-form');
+      const tabs = document.querySelectorAll('.auth-tab');
+      const nameField = document.querySelector('.auth-name-field');
+      const title = document.querySelector('.auth-title');
+      const sub = document.querySelector('.auth-sub');
+      const submitBtn = document.getElementById('auth-submit');
+      const errorBox = document.getElementById('auth-error');
+      let mode = 'signin';
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          mode = tab.dataset.mode;
+          tabs.forEach((t) => {
+            t.classList.toggle('active', t === tab);
+            t.setAttribute('aria-selected', String(t === tab));
+          });
+          const isSignup = mode === 'signup';
+          nameField.hidden = !isSignup;
+          title.textContent = isSignup ? 'Create your workspace account.' : 'Welcome back.';
+          sub.textContent = isSignup
+            ? 'Set up a personal account to save interview reports and track your growth.'
+            : 'Sign in to keep your interview history, saved answers, and progress organized across sessions.';
+          submitBtn.textContent = isSignup ? 'Create account & continue →' : 'Continue to workspace →';
+          errorBox.textContent = '';
+        });
+      });
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        errorBox.textContent = '';
+
+        const name = document.getElementById('auth-name').value.trim();
+        const email = document.getElementById('auth-email').value.trim();
+        const password = document.getElementById('auth-password').value;
+
+        if (mode === 'signup' && !name) {
+          errorBox.textContent = document.documentElement.lang === 'ar'
+            ? 'يرجى إدخال الاسم الكامل.'
+            : 'Please enter your full name.';
+          return;
+        }
+        if (!email || !email.includes('@')) {
+          errorBox.textContent = document.documentElement.lang === 'ar'
+            ? 'يرجى إدخال بريد إلكتروني صحيح.'
+            : 'Please enter a valid email address.';
+          return;
+        }
+        if (password.length < 6) {
+          errorBox.textContent = document.documentElement.lang === 'ar'
+            ? 'يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.'
+            : 'Password must be at least 6 characters.';
+          return;
+        }
+
+        // محاكاة تسجيل الدخول في الواجهة الأمامية فقط (Frontend demo)
+        try {
+          localStorage.setItem('demo_user', JSON.stringify({
+            name: name || email.split('@')[0],
+            email
+          }));
+        } catch {}
+
+        window.location.href = 'index.html';
+      });
+    })();
+  </script>
+</body>
+</html>
